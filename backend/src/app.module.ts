@@ -1,8 +1,16 @@
 import { Module } from '@nestjs/common';
-import { SystemConfigModule } from './config.module';
-import { FeatureModule } from './modules/feature.module';
+import { ConfigModule } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { appConfig } from './configs/app.config';
+import { FeaturesModule } from './modules/features.module';
 
 @Module({
-  imports: [SystemConfigModule, FeatureModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    TypeOrmModule.forRoot(appConfig.database),
+    FeaturesModule,
+  ],
 })
 export class AppModule {}

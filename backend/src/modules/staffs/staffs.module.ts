@@ -4,6 +4,6 @@ import { StaffsController } from './staffs.controller';
 
 @Module({
   providers: [StaffsService],
-  controllers: [StaffsController]
+  controllers: [StaffsController],
 })
 export class StaffsModule {}

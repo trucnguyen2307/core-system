@@ -1,3 +1,4 @@
+import { DEFAULT_ORDER } from 'src/constants/app.constant';
 import {
   Repository,
   ObjectLiteral,
@@ -5,7 +6,6 @@ import {
   FindOptionsWhere,
   DeepPartial,
 } from 'typeorm';
-import { DEFAULT_ORDER } from '../constants/app.constant';
 
 export class BaseService<T extends ObjectLiteral> {
   constructor(private readonly repo: Repository<T>) {}
@@ -13,6 +13,11 @@ export class BaseService<T extends ObjectLiteral> {
   async create(data: DeepPartial<T>): Promise<T> {
     const entity = this.repo.create(data);
     return await this.repo.save(entity);
+  }
+
+  async createMany(data: any[]): Promise<T[]> {
+    const entities = this.repo.create(data);
+    return await this.repo.save(entities);
   }
 
   async update(id: any, data: DeepPartial<T>): Promise<T | null> {

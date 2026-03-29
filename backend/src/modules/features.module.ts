@@ -8,4 +8,4 @@ import { PermissionsModule } from './permissions/permissions.module';
   imports: [UsersModule, RolesModule, PermissionsModule, StaffsModule],
   exports: [UsersModule, RolesModule, PermissionsModule, StaffsModule],
 })
-export class FeatureModule {}
+export class FeaturesModule {}
