@@ -31,5 +31,6 @@ export const appConfig = {
   server: {
     port: parseInt(process.env.PORT, 10) || 3000,
     env: process.env.NODE_ENV,
+    frontendUrl: process.env.FRONTEND_URL || 'http://localhost:4200',
   },
 };
