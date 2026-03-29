@@ -2,7 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { appConfig } from './configs/app.config';
-import { FeaturesModule } from './modules/features.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { ClientModule } from './modules/client/client.module';
 
 @Module({
   imports: [
@@ -10,7 +11,8 @@ import { FeaturesModule } from './modules/features.module';
       isGlobal: true,
     }),
     TypeOrmModule.forRoot(appConfig.database),
-    FeaturesModule,
+    AdminModule,
+    ClientModule,
   ],
 })
 export class AppModule {}
