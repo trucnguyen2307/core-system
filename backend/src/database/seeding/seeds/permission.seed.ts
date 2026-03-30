@@ -1,37 +1,37 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Permission } from 'src/modules/permissions/permissions.entity';
+import { Permission } from 'src/modules/admin/permissions/permissions.entity';
 import { Repository } from 'typeorm';
 
 @Injectable()
-export class PermissionSeeder {
+export class PermissionSeed {
   constructor(
     @InjectRepository(Permission)
     private readonly permissionRepo: Repository<Permission>,
   ) {}
 
-  async run() {
+  async run(): Promise<void> {
     const count = await this.permissionRepo.count();
     if (count > 0) return;
 
-    const permissions = [
+    const permissions: Partial<Permission>[] = [
       { name: 'View users', url: '/api/users', method: 'GET', sort: 1 },
-      { name: 'Create Staff', url: '/api/users', method: 'POST', sort: 2 },
-      { name: 'Update Staff', url: '/api/users/:id', method: 'PUT', sort: 3 },
+      { name: 'Create staff', url: '/api/users', method: 'POST', sort: 2 },
+      { name: 'Update staff', url: '/api/users/:id', method: 'PUT', sort: 3 },
       {
-        name: 'Delete Staff',
+        name: 'Delete staff',
         url: '/api/users/:id',
         method: 'DELETE',
         sort: 4,
       },
       {
-        name: 'Change Password',
+        name: 'Change password',
         url: '/api/users/change-password',
         method: 'PATCH',
         sort: 5,
       },
       {
-        name: 'Block Staff',
+        name: 'Block staff',
         url: '/api/users/block/:id',
         method: 'PATCH',
         sort: 6,
@@ -39,6 +39,5 @@ export class PermissionSeeder {
     ];
 
     await this.permissionRepo.save(this.permissionRepo.create(permissions));
-    console.log('Seeding permissions completed');
   }
 }

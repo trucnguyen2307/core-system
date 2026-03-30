@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Permission } from 'src/modules/permissions/permissions.entity';
-import { Role } from 'src/modules/roles/roles.entity';
+import { Permission } from 'src/modules/admin/permissions/permissions.entity';
+import { Role } from 'src/modules/admin/roles/roles.entity';
 import { Repository } from 'typeorm';
 
 @Injectable()
-export class RoleSeeder {
+export class RoleSeed {
   constructor(
     @InjectRepository(Role)
     private readonly roleRepo: Repository<Role>,
@@ -13,13 +13,13 @@ export class RoleSeeder {
     private readonly permissionRepo: Repository<Permission>,
   ) {}
 
-  async run() {
+  async run(): Promise<void> {
     const count = await this.roleRepo.count();
     if (count > 0) return;
 
     const allPermissions = await this.permissionRepo.find();
 
-    const roles = [
+    const roles: Partial<Role>[] = [
       {
         name: 'Admin',
         description: 'Full access to all system functions',
@@ -35,7 +35,5 @@ export class RoleSeeder {
     ];
 
     await this.roleRepo.save(this.roleRepo.create(roles));
-
-    console.log('Seeding roles completed');
   }
 }

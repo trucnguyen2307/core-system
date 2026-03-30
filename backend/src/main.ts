@@ -1,18 +1,16 @@
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
-import { appConfig } from './configs/app.config';
+import { ServerConfig } from './config/server.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const configService = app.get(ConfigService);
+  const serverConfig = configService.getOrThrow<ServerConfig>('server');
 
-  /**
-   * CORS CONFIGURATION
-   * Origins are managed in src/configs/app.config.ts
-   * which reads from the FRONTEND_URL variable in your .env file.
-   */
-  const allowedOrigins = appConfig.server.frontendUrl
+  const allowedOrigins = serverConfig.frontendUrl
     .split(',')
     .map((url) => url.trim());
 
@@ -34,6 +32,6 @@ async function bootstrap() {
   // FORMAT RESPONSE ERROR
   app.useGlobalFilters(new AllExceptionsFilter());
 
-  await app.listen(appConfig.server.port);
+  await app.listen(serverConfig.port);
 }
 void bootstrap();

@@ -63,23 +63,59 @@ File thực thi riêng để đổ dữ liệu mẫu từ terminal, chạy độ
 ### 3. Hệ thống Scripts
    Sử dụng lệnh npm run [tên_lệnh] để tương tác với hệ thống qua terminal.
 
+Trước khi chạy migrations/seed lần đầu:
+- Cấu hình `backend/.env` (DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DB_NAME, ...)
+- Tạo database `DB_NAME` trên DB server nếu chưa có
+
 Quản lý cấu trúc bảng (Migrations)
 
-npm run db:show: Xem trạng thái các bản Migration.
+- `npm run db:show`
+  - Xem trạng thái các bản migration (đã chạy/chưa chạy).
 
-npm run db:gen -- src/database/migrations/[Tên]: Tạo file cập nhật dựa trên thay đổi của Entity.
+- `npm run db:gen -- src/database/migrations/<TenMigration>`
+  - Generate migration dựa trên thay đổi trong entity.
+  - Ví dụ: `npm run db:gen -- src/database/migrations/AddStaffNewField`
+  - Luôn mở file migration vừa tạo để review SQL trước khi chạy.
 
-npm run db:run: Thực thi cập nhật cấu trúc vào database.
+- `npm run db:create -- src/database/migrations/<TenMigration>`
+  - Tạo migration rỗng để tự viết SQL/QueryRunner khi cần.
 
-npm run db:revert: Hoàn tác một bước Migration gần nhất.
+- `npm run db:run`
+  - Chạy tất cả migration chưa chạy để tạo/cập nhật bảng trong database.
+
+- `npm run db:revert`
+  - Hoàn tác 1 migration gần nhất (rollback 1 bước).
 
 Quản lý dữ liệu mẫu (Seeders)
 
-npm run db:seed: Đổ dữ liệu mặc định vào database.
+- `npm run db:seed`
+  - Đổ dữ liệu mẫu/mặc định (idempotent: nếu đã có dữ liệu thì bỏ qua).
 
 Làm mới môi trường (Development)
 
-npm run db:fresh: Xóa toàn bộ bảng, chạy lại Migration và đổ dữ liệu Seed.
+- `npm run db:drop`
+  - Xoá toàn bộ schema (tất cả bảng).
+
+- `npm run db:fresh`
+  - Reset toàn bộ: `db:drop` -> `db:run` -> `db:seed`.
+
+Tình huống: bảng đang bình thường, thêm 1 field mới vào `staffs`, muốn cập nhật bảng `staffs` cho mới nhất
+
+1. Sửa entity `Staff` (thêm field).
+2. Generate migration:
+   - `npm run db:gen -- src/database/migrations/UpdateStaffTable`
+3. Chạy migration:
+   - `npm run db:run`
+
+Các bảng khác có bị ảnh hưởng không?
+- Thông thường **không**: migration sẽ chỉ `ALTER TABLE staffs ...`.
+- Các bảng khác chỉ bị ảnh hưởng nếu bạn thay đổi quan hệ/constraint/index liên quan (foreign key, unique index, join table, ...).
+- Bạn luôn có thể kiểm tra nội dung file migration trước khi chạy để biết chính xác nó động vào bảng nào.
+
+Nếu bạn muốn “tạo lại bảng staffs từ đầu”:
+- Không khuyến nghị vì sẽ mất dữ liệu và có thể ảnh hưởng ràng buộc khoá ngoại.
+- Cách an toàn là dùng migration để `ALTER TABLE` (thêm/sửa cột).
+- Nếu buộc phải recreate, hãy tạo migration thủ công để drop/create đúng ý, hoặc reset toàn DB bằng `npm run db:fresh` (sẽ ảnh hưởng tất cả bảng).
 
 ------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -93,4 +129,3 @@ Module: Mọi module mới phải được khai báo vào features.module.ts.
 Database: Tuyệt đối không dùng synchronize: true. Mọi thay đổi cấu trúc bảng phải thực hiện qua Migration.
 
 Clean Code: Sử dụng hằng số từ thư mục constants thay vì viết cứng giá trị vào logic xử lý.
-
