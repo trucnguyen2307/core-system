@@ -4,6 +4,7 @@ import { AppModule } from './app.module';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
 import { ServerConfig } from './config/server.config';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -32,6 +33,27 @@ async function bootstrap() {
   // FORMAT RESPONSE ERROR
   app.useGlobalFilters(new AllExceptionsFilter());
 
+  app.setGlobalPrefix('api/admin');
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Core System API')
+    .setDescription('API documentation for Core System')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+
+  SwaggerModule.setup('docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  });
+
   await app.listen(serverConfig.port);
+
+  console.log(
+    `🚀 Swagger running at http://localhost:${serverConfig.port}/docs`,
+  );
 }
 void bootstrap();
