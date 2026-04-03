@@ -1,13 +1,13 @@
-import { Controller, Body, Post, Put, Param } from '@nestjs/common';
+import { Body, Controller, Param, Post, Put } from '@nestjs/common';
+import { ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
-import { Staff } from './staffs.entity';
-import { StaffsService } from './staffs.service';
 import { CreateStaffDto } from './dto/CreateStaffDto';
 import { UpdateStaffDto } from './dto/UpdateStaffDto';
-import { ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Staff } from './staffs.entity';
+import { StaffsService } from './staffs.service';
 
 @ApiTags('Staffs')
-@Controller('admin/staffs')
+@Controller('/staffs')
 export class StaffsController extends BaseController<
   Staff,
   CreateStaffDto,

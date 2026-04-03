@@ -1,4 +1,4 @@
-import { Body, Param, Get, Post, Put, Delete, Query } from '@nestjs/common';
+import { Body, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { BaseService } from './base.service';
 
 export class BaseController<

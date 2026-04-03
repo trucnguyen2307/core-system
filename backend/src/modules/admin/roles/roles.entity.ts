@@ -1,5 +1,5 @@
 import { BaseEntity } from 'src/common/base/base.entity';
-import { Entity, Column, ManyToMany, JoinTable } from 'typeorm';
+import { Column, Entity, JoinTable, ManyToMany } from 'typeorm';
 import { Permission } from '../permissions/permissions.entity';
 
 @Entity('roles')

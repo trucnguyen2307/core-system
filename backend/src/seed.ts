@@ -1,7 +1,7 @@
-import { NestFactory } from '@nestjs/core';
 import { Logger } from '@nestjs/common';
-import { SeedingService } from './database/seeding/seeding.service';
+import { NestFactory } from '@nestjs/core';
 import { SeedingModule } from './database/seeding/seeding.module';
+import { SeedingService } from './database/seeding/seeding.service';
 
 async function bootstrap() {
   const appContext = await NestFactory.createApplicationContext(SeedingModule);
