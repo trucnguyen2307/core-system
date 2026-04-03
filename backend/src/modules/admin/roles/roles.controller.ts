@@ -1,10 +1,10 @@
 import { Controller } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
-import { Role } from './roles.entity';
 import { CreateRoleDto } from './dto/CreateRoleDto';
 import { UpdateRoleDto } from './dto/UpdateRoleDto';
+import { Role } from './roles.entity';
 import { RolesService } from './roles.service';
-import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Roles')
 @Controller('roles')

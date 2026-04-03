@@ -1,12 +1,12 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import {
-  Repository,
   DeepPartial,
+  EntityManager,
   FindManyOptions,
   FindOneOptions,
-  EntityManager,
   FindOptionsWhere,
+  Repository,
 } from 'typeorm';
-import { NotFoundException, BadRequestException } from '@nestjs/common';
 
 export class BaseService<
   T extends { id?: IdType; deletedAt?: Date | null },
@@ -106,7 +106,12 @@ export class BaseService<
     limit = 10,
   ): Promise<{
     data: T[];
-    meta: { total: number; page: number; limit: number; totalPages: number };
+    meta: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    };
   }> {
     page = Number(page);
     limit = Number(limit);

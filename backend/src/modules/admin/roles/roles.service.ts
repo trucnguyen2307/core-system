@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { BaseService } from 'src/common/base/base.service';
-import { Role } from './roles.entity';
 import { InjectRepository } from '@nestjs/typeorm';
+import { BaseService } from 'src/common/base/base.service';
 import { Repository } from 'typeorm';
+import { Role } from './roles.entity';
 
 @Injectable()
 export class RolesService extends BaseService<Role> {

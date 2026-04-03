@@ -1,10 +1,11 @@
+import { StaffStatus } from 'src/common/enums/staff-status.enum';
 import {
-  Entity,
   Column,
-  ManyToOne,
-  JoinColumn,
-  PrimaryGeneratedColumn,
   CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Role } from '../roles/roles.entity';
@@ -26,8 +27,12 @@ export class Staff {
   @Column({ select: false })
   password: string;
 
-  @Column({ default: false })
-  is_blocked: boolean;
+  @Column({
+    type: 'enum',
+    enum: StaffStatus,
+    default: StaffStatus.ACTIVE,
+  })
+  status: StaffStatus;
 
   @Column({ default: 0 })
   token_version: number;
