@@ -27,6 +27,11 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
   }
 
   handleRequest(err: any, user: any, info: any) {
+    console.log('JWT Auth Guard - handleRequest called');
+    console.log('Error:', err);
+    console.log('User:', user);
+    console.log('Info:', info);
+
     if (err || !user) {
       if (info?.message === 'jwt expired') {
         throw new UnauthorizedException('Token đã hết hạn');

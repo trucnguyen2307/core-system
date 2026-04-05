@@ -14,8 +14,8 @@ import { Role } from '../roles/roles.entity';
 
 @Entity('staffs')
 export class Staff {
-  @PrimaryGeneratedColumn('increment')
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column({ unique: true })
   email: string;
@@ -33,6 +33,17 @@ export class Staff {
   })
   status: StaffStatus;
 
+  // 🔗 RELATION
+  @Column()
+  role_id: number;
+
+  @ManyToOne(() => Role, (role) => role.staffs)
+  @JoinColumn({ name: 'role_id' })
+  role: Role;
+
+  @OneToMany(() => RefreshToken, (rt) => rt.staff)
+  refreshTokens: RefreshToken[];
+
   @Column({ type: 'timestamp', nullable: true })
   lastLoginAt: Date;
 
@@ -41,13 +52,4 @@ export class Staff {
 
   @UpdateDateColumn()
   updatedAt: Date;
-
-  // 🔗 RELATION
-
-  @ManyToOne(() => Role, (role) => role.staffs)
-  @JoinColumn({ name: 'role_id' })
-  role: Role;
-
-  @OneToMany(() => RefreshToken, (rt) => rt.staff)
-  refreshTokens: RefreshToken[];
 }

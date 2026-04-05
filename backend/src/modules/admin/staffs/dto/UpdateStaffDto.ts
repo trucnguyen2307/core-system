@@ -2,7 +2,6 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
   IsEnum,
-  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
@@ -10,11 +9,6 @@ import {
 import { StaffStatus } from 'src/common/enums/staff-status.enum';
 
 export class UpdateStaffDto {
-  @ApiProperty({ example: 1 })
-  @IsNumber()
-  @IsNotEmpty()
-  id: number;
-
   @ApiProperty({ example: 'John Doe' })
   @IsString()
   @IsOptional()
