@@ -28,7 +28,7 @@ export class CreateStaffDto {
   @ApiProperty({ example: 1, description: 'ID của role mà staff thuộc về' })
   @IsNumber()
   @IsNotEmpty()
-  roleId: number;
+  role_id: number;
 
   @ApiProperty({ example: StaffStatus.ACTIVE, enum: StaffStatus })
   @IsEnum(StaffStatus)

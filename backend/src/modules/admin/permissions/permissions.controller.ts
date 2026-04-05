@@ -7,7 +7,7 @@ import { PermissionsService } from './permissions.service';
 import { ApiTags, ApiBody, ApiResponse } from '@nestjs/swagger';
 
 @ApiTags('Permissions')
-@Controller('permissions')
+@Controller('admin/permissions')
 export class PermissionsController extends BaseController<
   Permission,
   CreatePermissionDto,

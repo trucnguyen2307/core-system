@@ -6,7 +6,7 @@ import { AuthService } from './auth.service';
 import { Public } from 'src/common/decorators/public.decorator';
 
 @ApiTags('Admin Auth')
-@Controller('/auth')
+@Controller('/admin/auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 

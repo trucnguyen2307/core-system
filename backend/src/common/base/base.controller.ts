@@ -1,6 +1,8 @@
 import { Body, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { BaseService } from './base.service';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
+@ApiBearerAuth()
 export class BaseController<
   T,
   CreateDto,

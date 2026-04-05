@@ -7,7 +7,7 @@ import { Staff } from './staffs.entity';
 import { StaffsService } from './staffs.service';
 
 @ApiTags('Staffs')
-@Controller('/staffs')
+@Controller('/admin/staffs')
 export class StaffsController extends BaseController<
   Staff,
   CreateStaffDto,

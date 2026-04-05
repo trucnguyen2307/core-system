@@ -7,7 +7,7 @@ import { Role } from './roles.entity';
 import { RolesService } from './roles.service';
 
 @ApiTags('Roles')
-@Controller('roles')
+@Controller('admin/roles')
 export class RolesController extends BaseController<
   Role,
   CreateRoleDto,
