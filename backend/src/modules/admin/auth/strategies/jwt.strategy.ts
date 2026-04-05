@@ -4,6 +4,19 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { JwtConfig } from 'src/config/jwt.config';
 
+export interface JwtStaff {
+  id: string;
+  email: string;
+  role: {
+    id: number;
+    name: string;
+  };
+  permissions: {
+    code: string;
+    url: string;
+  }[];
+}
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(configService: ConfigService) {
@@ -15,7 +28,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: any) {
-    return { userId: payload.sub, username: payload.username };
+  validate(payload: JwtStaff): JwtStaff {
+    return payload;
   }
 }

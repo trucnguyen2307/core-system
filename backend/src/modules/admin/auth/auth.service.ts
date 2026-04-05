@@ -3,13 +3,14 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
+import { Request } from 'express';
 import { StaffStatus } from 'src/common/enums/staff-status.enum';
 import { JwtConfig } from 'src/config/jwt.config';
 import { Repository } from 'typeorm';
+import { UAParser } from 'ua-parser-js';
 import { RefreshToken } from '../refresh-token/refresh-token.entity';
-import { StaffsService } from '../staffs/staffs.service';
 import { StaffLoginDto } from '../staffs/dto/StaffLoginDto';
-
+import { StaffsService } from '../staffs/staffs.service';
 
 @Injectable()
 export class AuthService {
@@ -54,7 +55,14 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  async login(dto: StaffLoginDto) {
+  async login(dto: StaffLoginDto, req: Request) {
+    const userAgent = req.headers['user-agent'];
+    const ip = req.ip;
+    const parser = new UAParser(userAgent);
+    const device = parser.getDevice().model || 'PC';
+    const browser = parser.getBrowser().name;
+    const os = parser.getOS().name;
+
     const staff = await this.staffsService.findOne({
       where: { email: dto.email },
       relations: ['role', 'role.permissions'],
@@ -74,17 +82,15 @@ export class AuthService {
     }
 
     const payload = {
-      sub: staff.id,
+      id: staff.id,
       email: staff.email,
       role: {
         id: staff.role.id,
         name: staff.role.name,
       },
       permissions: staff.role.permissions.map((p) => ({
-        id: p.id,
         code: p.code,
         url: p.url,
-        module: p.module,
       })),
     };
 
@@ -94,10 +100,15 @@ export class AuthService {
 
     await this.refreshTokenRepo.save({
       staff,
-      token: refreshToken,
+      token: await bcrypt.hash(refreshToken, 10),
       expiresAt: new Date(
         Date.now() + this.parseExpiresIn(jwt.refreshTokenExpiresIn),
       ),
+      ipAddress: ip,
+      userAgent,
+      device,
+      browser,
+      os,
     });
 
     // 7. Return

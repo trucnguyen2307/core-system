@@ -32,7 +32,7 @@ async function bootstrap() {
   // FORMAT RESPONSE ERROR
   app.useGlobalFilters(new AllExceptionsFilter());
 
-  app.setGlobalPrefix('api/admin');
+  app.setGlobalPrefix('api');
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Core System API')

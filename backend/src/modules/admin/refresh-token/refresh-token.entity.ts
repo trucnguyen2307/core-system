@@ -27,6 +27,21 @@ export class RefreshToken {
   @CreateDateColumn()
   createdAt: Date;
 
+  @Column({ nullable: true })
+  ipAddress: string;
+
+  @Column({ nullable: true })
+  userAgent: string;
+
+  @Column({ nullable: true })
+  device: string;
+
+  @Column({ nullable: true })
+  browser: string; // Chrome, Firefox...
+
+  @Column({ nullable: true })
+  os: string; // Windows, MacOS...
+
   // 🔗 RELATION
 
   @ManyToOne(() => Staff, (staff) => staff.refreshTokens, {
