@@ -14,7 +14,6 @@ async function bootstrap() {
   const allowedOrigins = serverConfig.frontendUrl
     .split(',')
     .map((url) => url.trim());
-
   app.enableCors({
     origin: (origin, callback) => {
       if (!origin || allowedOrigins.includes(origin)) {

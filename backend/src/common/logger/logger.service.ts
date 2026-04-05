@@ -15,16 +15,22 @@ function getLogFilePath() {
 
 export class LoggerService {
   private static logger = pino({
-    level: 'info',
+    level: 'debug',
+
+    timestamp: pino.stdTimeFunctions.isoTime,
+
     transport: {
       targets: [
         {
           target: 'pino-pretty',
-          level: 'info',
+          level: 'debug',
           options: {
             colorize: true,
+            translateTime: 'SYS:standard',
+            ignore: 'pid,hostname',
           },
         },
+
         {
           target: 'pino/file',
           level: 'error',
