@@ -24,7 +24,8 @@ export function validateEnv(env: Env): Env {
 
   env.DB_PORT = toNumber(env.DB_PORT, 3306);
 
-  required(env, 'JWT_SECRET');
+  required(env, 'JWT_ACCESS_SECRET');
+  required(env, 'JWT_REFRESH_SECRET');
   env.JWT_EXPIRES = env.JWT_EXPIRES ?? '1d';
 
   env.PORT = toNumber(env.PORT, 3000);

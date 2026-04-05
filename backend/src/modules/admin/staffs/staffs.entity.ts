@@ -5,27 +5,26 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { RefreshToken } from '../refresh-token/refresh-token.entity';
 import { Role } from '../roles/roles.entity';
 
 @Entity('staffs')
 export class Staff {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  full_name: string;
-
-  @Column({ unique: true })
-  username: string;
+  @PrimaryGeneratedColumn('increment')
+  id: number;
 
   @Column({ unique: true })
   email: string;
 
-  @Column({ select: false })
+  @Column()
   password: string;
+
+  @Column({ nullable: true })
+  name: string;
 
   @Column({
     type: 'enum',
@@ -34,25 +33,21 @@ export class Staff {
   })
   status: StaffStatus;
 
-  @Column({ default: 0 })
-  token_version: number;
+  @Column({ type: 'timestamp', nullable: true })
+  lastLoginAt: Date;
 
-  @Column({ type: 'text', nullable: true, select: false })
-  refresh_token: string;
-
-  @Column({ nullable: true })
-  last_login: Date;
-
-  @Column()
-  roleId: number;
-
-  @ManyToOne(() => Role)
-  @JoinColumn({ name: 'roleId' })
-  role: Role;
-
-  @CreateDateColumn({ type: 'timestamp' })
+  @CreateDateColumn()
   createdAt: Date;
 
-  @UpdateDateColumn({ type: 'timestamp' })
+  @UpdateDateColumn()
   updatedAt: Date;
+
+  // 🔗 RELATION
+
+  @ManyToOne(() => Role, (role) => role.staffs)
+  @JoinColumn({ name: 'role_id' })
+  role: Role;
+
+  @OneToMany(() => RefreshToken, (rt) => rt.staff)
+  refreshTokens: RefreshToken[];
 }

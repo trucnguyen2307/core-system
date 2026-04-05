@@ -3,7 +3,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { StaffStatus } from 'src/common/enums/staff-status.enum';
 import { Role } from 'src/modules/admin/roles/roles.entity';
-
 import { Staff } from 'src/modules/admin/staffs/staffs.entity';
 import { Repository } from 'typeorm';
 
@@ -30,34 +29,28 @@ export class StaffSeed {
     }
 
     const saltRounds = 10;
-    const rawStaffs = [
+
+    const rawStaffs: Array<Partial<Staff>> = [
       {
-        full_name: 'Administrators',
-        username: 'admin',
+        name: 'Administrators',
         email: 'admin@gmail.com',
         password: 'admin#123',
-        roleId: adminRole.id,
+        role: adminRole,
         status: StaffStatus.ACTIVE,
       },
       {
-        full_name: 'Staff',
-        username: 'staff',
+        name: 'Staff',
         email: 'staff1@gmail.com',
         password: 'staff#123',
-        roleId: staffRole?.id ?? adminRole.id,
+        role: staffRole ?? adminRole,
         status: StaffStatus.ACTIVE,
       },
     ];
 
-    const staffData = await Promise.all(
+    const staffData: Partial<Staff>[] = await Promise.all(
       rawStaffs.map(async (s) => ({
-        full_name: s.full_name,
-        username: s.username,
-        email: s.email,
+        ...s,
         password: await bcrypt.hash(s.password, saltRounds),
-        roleId: s.roleId,
-        status: s.status,
-        token_version: 0,
       })),
     );
 

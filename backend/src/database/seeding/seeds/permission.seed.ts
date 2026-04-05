@@ -15,26 +15,29 @@ export class PermissionSeed {
     if (count > 0) return;
 
     const permissions: Partial<Permission>[] = [
-      { name: 'View users', url: '/api/users', method: 'GET', sort: 1 },
-      { name: 'Create staff', url: '/api/users', method: 'POST', sort: 2 },
-      { name: 'Update staff', url: '/api/users/:id', method: 'PUT', sort: 3 },
+      {
+        name: 'View staff',
+        code: 'STAFF_VIEW',
+        module: 'staff',
+        description: 'Xem danh sách nhân viên',
+      },
+      {
+        name: 'Create staff',
+        code: 'STAFF_CREATE',
+        module: 'staff',
+        description: 'Tạo nhân viên mới',
+      },
+      {
+        name: 'Update staff',
+        code: 'STAFF_UPDATE',
+        module: 'staff',
+        description: 'Cập nhật thông tin nhân viên',
+      },
       {
         name: 'Delete staff',
-        url: '/api/users/:id',
-        method: 'DELETE',
-        sort: 4,
-      },
-      {
-        name: 'Change password',
-        url: '/api/users/change-password',
-        method: 'PATCH',
-        sort: 5,
-      },
-      {
-        name: 'Block staff',
-        url: '/api/users/block/:id',
-        method: 'PATCH',
-        sort: 6,
+        code: 'STAFF_DELETE',
+        module: 'staff',
+        description: 'Xóa nhân viên',
       },
     ];
 

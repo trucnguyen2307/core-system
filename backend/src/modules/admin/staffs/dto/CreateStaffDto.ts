@@ -1,5 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNotEmpty, IsEmail, IsNumber } from 'class-validator';
+import {
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import { StaffStatus } from 'src/common/enums/staff-status.enum';
 
 export class CreateStaffDto {
   @ApiProperty({ example: 'John Doe' })
@@ -17,8 +25,13 @@ export class CreateStaffDto {
   @IsNotEmpty()
   password: string;
 
-  @ApiProperty({ example: 1 })
+  @ApiProperty({ example: 1, description: 'ID của role mà staff thuộc về' })
   @IsNumber()
   @IsNotEmpty()
   roleId: number;
+
+  @ApiProperty({ example: StaffStatus.ACTIVE, enum: StaffStatus })
+  @IsEnum(StaffStatus)
+  @IsOptional()
+  status?: StaffStatus = StaffStatus.ACTIVE;
 }
