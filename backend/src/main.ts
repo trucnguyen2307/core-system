@@ -11,7 +11,10 @@ import { ServerConfig } from './config/server.config';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
-  const serverConfig = configService.getOrThrow<ServerConfig>('server');
+  const serverConfig = configService.get<ServerConfig>('server');
+  if (!serverConfig) {
+    throw new Error('Server configuration not found');
+  }
 
   const allowedOrigins = serverConfig.frontendUrl
     .split(',')
@@ -37,6 +40,7 @@ async function bootstrap() {
   // FORMAT RESPONSE ERROR
   app.useGlobalFilters(new AllExceptionsFilter());
 
+
   app.setGlobalPrefix('api');
 
   const swaggerConfig = new DocumentBuilder()
@@ -59,5 +63,9 @@ async function bootstrap() {
   console.log(
     `🚀 Swagger running at http://localhost:${serverConfig.port}/docs`,
   );
+
+await app.listen(3000);
+  console.log('🚀 Server running on port:', serverConfig.port);
+
 }
 void bootstrap();

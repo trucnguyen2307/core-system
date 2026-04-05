@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgIconsModule } from '@ng-icons/core';
-
+import { ChatComponent } from '../chat/chat.component';
 @Component({
   selector: 'app-client-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgIconsModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgIconsModule, ChatComponent],
   template: `
     <div class="min-h-screen bg-white flex flex-col font-sans">
       <nav class="sticky top-0 z-50 bg-white/70 backdrop-blur-md border-b border-slate-100">
@@ -56,6 +56,7 @@ import { NgIconsModule } from '@ng-icons/core';
 
       <main class="flex-grow">
         <router-outlet></router-outlet>
+        <app-chat></app-chat>
       </main>
 
       <footer class="bg-slate-50 border-t border-slate-100 py-12">
