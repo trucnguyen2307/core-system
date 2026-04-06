@@ -87,17 +87,13 @@ export class AuthService {
     const browser = parser.getBrowser().name || 'Unknown';
     const os = parser.getOS().name || 'Unknown';
 
-    // ✅ FIX: trim email
     const email = dto.email.trim();
 
     const staff = await this.staffsService.findOne({
       where: { email },
       relations: ['role', 'role.permissions'],
     });
-console.log('EMAIL INPUT:', dto.email);
-console.log('STAFF FOUND:', staff);
-console.log('DB PASSWORD:', staff?.password);
-    // ❌ NOT FOUND
+
     if (!staff) {
 
       throw new Error('Email hoặc mật khẩu không đúng');
@@ -108,7 +104,6 @@ console.log('DB PASSWORD:', staff?.password);
 
     }
 
-    // ❌ PASSWORD CHECK
     const isValid = await bcrypt.compare(dto.password, staff.password);
 
     if (!isValid) {
