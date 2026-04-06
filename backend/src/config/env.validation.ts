@@ -2,7 +2,7 @@ type Env = NodeJS.ProcessEnv;
 
 function required(env: Env, key: string): string {
   const value = env[key];
-  if (!value) {
+  if (value === undefined) {
     throw new Error(`Missing environment variable: ${key}`);
   }
   return value;

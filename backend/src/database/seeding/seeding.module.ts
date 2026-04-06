@@ -9,12 +9,20 @@ import { SeedingService } from './seeding.service';
 import { PermissionSeed } from './seeds/permission.seed';
 import { RoleSeed } from './seeds/role.seed';
 import { StaffSeed } from './seeds/staff.seed';
+import { DiscoveryModule } from '@nestjs/core';
+import { RolesModule } from 'src/modules/admin/roles/roles.module';
+import { PermissionsModule } from 'src/modules/admin/permissions/permissions.module';
+import { StaffsModule } from 'src/modules/admin/staffs/staffs.module';
 
 @Module({
   imports: [
     AppConfigModule,
     DatabaseModule,
     TypeOrmModule.forFeature([Permission, Role, Staff]),
+    DiscoveryModule,
+    RolesModule,
+    PermissionsModule,
+    StaffsModule,
   ],
   providers: [PermissionSeed, RoleSeed, StaffSeed, SeedingService],
 })
