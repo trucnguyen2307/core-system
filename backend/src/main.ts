@@ -4,6 +4,8 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { ClassSerializerInterceptor } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { ServerConfig } from './config/server.config';
 
 async function bootstrap() {
@@ -27,7 +29,10 @@ async function bootstrap() {
   });
 
   // FORMAT RESPONSE SUCCESS
-  app.useGlobalInterceptors(new TransformInterceptor());
+  app.useGlobalInterceptors(
+    new ClassSerializerInterceptor(app.get(Reflector)),
+    new TransformInterceptor(),
+  );
 
   // FORMAT RESPONSE ERROR
   app.useGlobalFilters(new AllExceptionsFilter());

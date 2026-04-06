@@ -1,4 +1,4 @@
-export enum StaffStatus {
+export enum AccountStatus {
   ACTIVE = 'active',
   BLOCKED = 'blocked',
   PENDING = 'pending',

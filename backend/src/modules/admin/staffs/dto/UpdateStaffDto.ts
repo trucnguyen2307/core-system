@@ -6,7 +6,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { StaffStatus } from 'src/common/enums/staff-status.enum';
+import { AccountStatus } from 'src/common/enums/account-status.enum';
 
 export class UpdateStaffDto {
   @ApiProperty({ example: 'John Doe' })
@@ -32,8 +32,8 @@ export class UpdateStaffDto {
   @IsOptional()
   roleId?: number;
 
-  @ApiProperty({ example: StaffStatus.ACTIVE, enum: StaffStatus })
-  @IsEnum(StaffStatus)
+  @ApiProperty({ example: AccountStatus.ACTIVE, enum: AccountStatus })
+  @IsEnum(AccountStatus)
   @IsOptional()
-  status?: StaffStatus;
+  status?: AccountStatus;
 }

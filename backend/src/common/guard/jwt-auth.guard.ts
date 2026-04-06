@@ -34,11 +34,11 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
     if (err || !user) {
       if (info?.message === 'jwt expired') {
-        throw new UnauthorizedException('Token đã hết hạn');
+        throw new UnauthorizedException('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
       }
 
       throw new UnauthorizedException(
-        'Bạn chưa đăng nhập hoặc token không hợp lệ',
+        'Vui lòng đăng nhập để tiếp tục truy cập',
       );
     }
 

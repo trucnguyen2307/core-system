@@ -22,7 +22,7 @@ export class StaffsController extends BaseController<
   @ApiBody({ type: CreateStaffDto })
   @ApiResponse({ status: 201, description: 'Staff created successfully' })
   async create(@Body() dto: CreateStaffDto) {
-    return await this.staffsService.create(dto);
+    return await this.staffsService.createStaff(dto);
   }
 
   @Put(':id')

@@ -17,24 +17,28 @@ export class PermissionSeed {
     const permissions: Partial<Permission>[] = [
       {
         name: 'View staff',
+        url: '/admin/staffs',
         code: 'STAFF_VIEW',
         module: 'staff',
         description: 'Xem danh sách nhân viên',
       },
       {
         name: 'Create staff',
+        url: '/admin/staffs',
         code: 'STAFF_CREATE',
         module: 'staff',
         description: 'Tạo nhân viên mới',
       },
       {
         name: 'Update staff',
+        url: '/admin/staffs',
         code: 'STAFF_UPDATE',
         module: 'staff',
         description: 'Cập nhật thông tin nhân viên',
       },
       {
         name: 'Delete staff',
+        url: '/admin/staffs',
         code: 'STAFF_DELETE',
         module: 'staff',
         description: 'Xóa nhân viên',

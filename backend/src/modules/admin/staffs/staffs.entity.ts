@@ -1,4 +1,3 @@
-import { StaffStatus } from 'src/common/enums/staff-status.enum';
 import {
   Column,
   CreateDateColumn,
@@ -11,15 +10,19 @@ import {
 } from 'typeorm';
 import { RefreshToken } from '../refresh-token/refresh-token.entity';
 import { Role } from '../roles/roles.entity';
+import { AccountStatus } from 'src/common/enums/account-status.enum';
+import { Exclude } from 'class-transformer';
 
 @Entity('staffs')
 export class Staff {
+  @Exclude()
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @Column({ unique: true })
   email: string;
 
+  @Exclude()
   @Column()
   password: string;
 
@@ -28,12 +31,13 @@ export class Staff {
 
   @Column({
     type: 'enum',
-    enum: StaffStatus,
-    default: StaffStatus.ACTIVE,
+    enum: AccountStatus,
+    default: AccountStatus.ACTIVE,
   })
-  status: StaffStatus;
+  status: AccountStatus;
 
   // 🔗 RELATION
+  @Exclude()
   @Column()
   role_id: number;
 
@@ -41,6 +45,7 @@ export class Staff {
   @JoinColumn({ name: 'role_id' })
   role: Role;
 
+  @Exclude()
   @OneToMany(() => RefreshToken, (rt) => rt.staff)
   refreshTokens: RefreshToken[];
 

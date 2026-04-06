@@ -2,7 +2,6 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -14,8 +13,7 @@ export class RefreshToken {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
-  @Column()
-  @Index()
+  @Column({ type: 'text' })
   token: string;
 
   @Column({ type: 'timestamp' })
