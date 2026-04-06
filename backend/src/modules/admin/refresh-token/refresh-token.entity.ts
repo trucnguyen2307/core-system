@@ -13,6 +13,13 @@ export class RefreshToken {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
+  // 🔗 RELATION
+  @ManyToOne(() => Staff, (staff) => staff.refreshTokens, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'staff_id' })
+  staff: Staff;
+
   @Column({ type: 'text' })
   token: string;
 
@@ -39,12 +46,4 @@ export class RefreshToken {
 
   @Column({ nullable: true })
   os: string; // Windows, MacOS...
-
-  // 🔗 RELATION
-
-  @ManyToOne(() => Staff, (staff) => staff.refreshTokens, {
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'staff_id' })
-  staff: Staff;
 }

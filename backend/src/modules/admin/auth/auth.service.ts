@@ -46,7 +46,7 @@ export class AuthService {
 
     const accessToken = await this.jwtService.signAsync(payload, {
       secret: jwt.accessTokenSecret,
-      expiresIn: '1m',
+      expiresIn: '30m',
     } as JwtSignOptions);
 
     const refreshToken = await this.jwtService.signAsync(payload, {
@@ -175,16 +175,40 @@ export class AuthService {
     const staff = validToken.staff;
     const newPayload = this.buildPayload(staff);
     const { accessToken, refreshToken } = await this.generateTokens(newPayload);
-    await this.refreshTokenRepo.remove(validToken);
-    await this.refreshTokenRepo.save({
-      staff,
-      token: await bcrypt.hash(refreshToken, 10),
-      expiresAt: new Date(
-        Date.now() + this.parseExpiresIn(jwt.refreshTokenExpiresIn),
-      ),
-    });
+
+    // Update the existing refresh token record instead of removing it
+    validToken.token = await bcrypt.hash(refreshToken, 10);
+    validToken.expiresAt = new Date(
+      Date.now() + this.parseExpiresIn(jwt.refreshTokenExpiresIn),
+    );
+
+    await this.refreshTokenRepo.save(validToken);
 
     return { accessToken, refreshToken };
-    
+  }
+  // Logout: mark refresh token as revoked
+  async logout(refreshToken: string) {
+    const tokens = await this.refreshTokenRepo.find({
+      relations: ['staff'],
+    });
+
+    let validToken: RefreshToken | null = null;
+
+    for (const t of tokens) {
+      const isMatch = await bcrypt.compare(refreshToken, t.token);
+      if (isMatch) {
+        validToken = t;
+        break;
+      }
+    }
+
+    if (!validToken) {
+      throw new Error('Token không hợp lệ');
+    }
+
+    validToken.isRevoked = true;
+    await this.refreshTokenRepo.save(validToken);
+
+    return { message: 'Logout thành công' };
   }
 }

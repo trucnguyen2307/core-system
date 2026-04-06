@@ -1,5 +1,5 @@
 import { Body, Controller, Post, Req } from '@nestjs/common';
-import { ApiTags, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
 import { Request } from 'express';
 import { StaffLoginDto } from '../staffs/dto/StaffLoginDto';
 import { AuthService } from './auth.service';
@@ -16,7 +16,7 @@ export class AuthController {
     return this.authService.login(dto, req);
   }
 
-  @Public()
+  @ApiBearerAuth()
   @Post('refresh')
   @ApiBody({
     schema: {
@@ -31,5 +31,22 @@ export class AuthController {
   })
   async refresh(@Body('refreshToken') refreshToken: string) {
     return this.authService.refreshToken(refreshToken);
+  }
+
+  @ApiBearerAuth()
+  @Post('logout')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        refreshToken: {
+          type: 'string',
+          example: 'refresh_token',
+        },
+      },
+    },
+  })
+  async logout(@Body('refreshToken') refreshToken: string) {
+    return this.authService.logout(refreshToken);
   }
 }

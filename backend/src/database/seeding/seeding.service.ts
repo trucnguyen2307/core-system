@@ -12,8 +12,8 @@ export class SeedingService {
   ) {}
 
   async run(): Promise<void> {
-    await this.permissionSeed.run();
     await this.roleSeed.run();
+    await this.permissionSeed.run();
     await this.staffSeed.run();
   }
 }
