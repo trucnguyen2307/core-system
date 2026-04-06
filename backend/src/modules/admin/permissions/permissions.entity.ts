@@ -15,9 +15,6 @@ export class Permission {
   @Column()
   name: string;
 
-  @Column()
-  url: string;
-
   @Index({ unique: true })
   @Column()
   code: string;

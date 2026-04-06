@@ -5,6 +5,7 @@ import { CreateStaffDto } from './dto/CreateStaffDto';
 import { UpdateStaffDto } from './dto/UpdateStaffDto';
 import { Staff } from './staffs.entity';
 import { StaffsService } from './staffs.service';
+import { Permissions } from 'src/common/decorators/permission.decorator';
 
 @ApiTags('Staffs')
 @Controller('/admin/staffs')
@@ -18,6 +19,7 @@ export class StaffsController extends BaseController<
     super(staffsService, 'Staff');
   }
 
+  @Permissions('STAFF_CREATE')
   @Post()
   @ApiBody({ type: CreateStaffDto })
   @ApiResponse({ status: 201, description: 'Staff created successfully' })
@@ -25,6 +27,7 @@ export class StaffsController extends BaseController<
     return await this.staffsService.createStaff(dto);
   }
 
+  @Permissions('STAFF_UPDATE')
   @Put(':id')
   @ApiBody({ type: UpdateStaffDto })
   @ApiResponse({ status: 200, description: 'Staff updated successfully' })

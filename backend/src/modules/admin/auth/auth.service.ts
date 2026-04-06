@@ -70,7 +70,6 @@ export class AuthService {
         permissions:
           staff.role?.permissions?.map((p) => ({
             code: p.code,
-            url: p.url,
           })) || [],
       };
     } catch {
