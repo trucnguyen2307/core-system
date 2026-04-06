@@ -1,0 +1,62 @@
+<!-- ICON CHAT -->
+<div class="chat-icon" (click)="open()">
+  💬
+</div>
+
+<!-- BOX CHAT -->
+<div class="chat-box" *ngIf="isOpen">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span>Chat</span>
+    <button (click)="close()">x</button>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <div *ngFor="let m of messages">
+
+      <!-- TEXT -->
+      <div *ngIf="m.type === 'text'">
+        <b>{{m.sender}}:</b> {{m.content}}
+      </div>
+
+      <!-- IMAGE -->
+      <div *ngIf="m.type === 'image'">
+        <b>{{m.sender}}:</b><br>
+        <img [src]="m.fileUrl" style="max-width: 100%; border-radius: 10px;" />
+      </div>
+
+      <!-- VOICE -->
+      <div *ngIf="m.type === 'voice'">
+        <b>{{m.sender}}:</b><br>
+        <audio controls [src]="m.fileUrl"></audio>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+
+    <!-- TEXT INPUT -->
+    <input [(ngModel)]="message" placeholder="Nhập..." />
+
+    <!-- IMAGE UPLOAD -->
+    <input type="file" hidden #fileInput (change)="uploadImage($event)" />
+
+    <button (click)="fileInput.click()">📷</button>
+
+    <!-- VOICE RECORD -->
+    <button (click)="toggleVoice()">
+      🎤
+    </button>
+
+    <!-- SEND -->
+    <button (click)="send()">Send</button>
+
+  </div>
+
+</div>

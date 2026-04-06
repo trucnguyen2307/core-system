@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -79,29 +79,37 @@ export class AuthService {
 
   // Handle staff login and return JWT tokens
   async login(dto: StaffLoginDto, req: Request) {
-    const userAgent = req.headers['user-agent'];
+    const userAgent = req.headers['user-agent'] || '';
     const ip = req.ip;
+
     const parser = new UAParser(userAgent);
     const device = parser.getDevice().model || 'PC';
-    const browser = parser.getBrowser().name;
-    const os = parser.getOS().name;
+    const browser = parser.getBrowser().name || 'Unknown';
+    const os = parser.getOS().name || 'Unknown';
+
+    const email = dto.email.trim();
 
     const staff = await this.staffsService.findOne({
-      where: { email: dto.email },
+      where: { email },
       relations: ['role', 'role.permissions'],
     });
 
     if (!staff) {
+
       throw new Error('Email hoặc mật khẩu không đúng');
     }
 
     if (staff.status !== AccountStatus.ACTIVE) {
       throw new Error('Tài khoản chưa được kích hoạt ');
+
     }
 
     const isValid = await bcrypt.compare(dto.password, staff.password);
+
     if (!isValid) {
+
       throw new Error('Email hoặc mật khẩu không đúng');
+
     }
 
     const payload = this.buildPayload(staff);
@@ -177,5 +185,6 @@ export class AuthService {
     });
 
     return { accessToken, refreshToken };
+    
   }
 }

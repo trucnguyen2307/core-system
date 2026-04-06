@@ -7,15 +7,21 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 import { ClassSerializerInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ServerConfig } from './config/server.config';
+import { IoAdapter } from '@nestjs/platform-socket.io'; 
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
-  const serverConfig = configService.getOrThrow<ServerConfig>('server');
+  const serverConfig = configService.get<ServerConfig>('server');
+
+  if (!serverConfig) {
+    throw new Error('Server configuration not found');
+  }
 
   const allowedOrigins = serverConfig.frontendUrl
     .split(',')
     .map((url) => url.trim());
+
   app.enableCors({
     origin: (origin, callback) => {
       if (!origin || allowedOrigins.includes(origin)) {
@@ -27,6 +33,9 @@ async function bootstrap() {
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
+
+  // ✅ IMPORTANT FIX SOCKET.IO
+  app.useWebSocketAdapter(new IoAdapter(app));
 
   // FORMAT RESPONSE SUCCESS
   app.useGlobalInterceptors(
@@ -60,4 +69,5 @@ async function bootstrap() {
     `🚀 Swagger running at http://localhost:${serverConfig.port}/docs`,
   );
 }
+
 void bootstrap();

@@ -7,7 +7,11 @@ import { ConfigService } from '@nestjs/config';
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService): TypeOrmModuleOptions => {
-        return configService.getOrThrow<TypeOrmModuleOptions>('database');
+        const dbConfig = configService.get<TypeOrmModuleOptions>('database');
+        if (!dbConfig) {
+          throw new Error('Database configuration not found');
+        }
+        return dbConfig;
       },
     }),
   ],

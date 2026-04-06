@@ -1,0 +1,7 @@
+.error {
+  color: red;
+  font-size: 13px;
+  margin-top: 10px;
+  text-align: center;
+  word-break: break-word;
+}

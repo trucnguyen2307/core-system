@@ -8,22 +8,25 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      const message = error.error?.message || 'Đã có lỗi hệ thống xảy ra';
+      const message = error.error?.message || 'A system error has occurred';
       const status = error.status;
 
-      toastr.error(message, `Lỗi ${status}`, {
-        enableHtml: true,
-        closeButton: true,
-        timeOut: 3000,
-      });
+      // --- LOGIC TO HIDE THE RED BOX ON LOGIN ---
+      // We check if the URL contains 'auth/login'.
+      // If it's the login page, we DON'T call toastr.error.
+      const isLoginRequest = req.url.includes('auth/login');
 
-      //DEBUG
-      // console.group(`API Error [${req.method}] ${req.url}`);
-      // console.error('Status:', status);
-      // console.error('Message:', message);
-      // console.error('Full Error:', error);
-      // console.groupEnd();
+      if (!isLoginRequest) {
+        toastr.error(message, `Error ${status}`, {
+          enableHtml: true,
+          closeButton: true,
+          timeOut: 3000,
+        });
+      }
+      // ------------------------------------------
 
+      // We still return the error so that Login.ts can catch it 
+      // and display the small error text under the input.
       return throwError(() => error);
     }),
   );
