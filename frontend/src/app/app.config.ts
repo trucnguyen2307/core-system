@@ -5,9 +5,12 @@ import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideToastr } from 'ngx-toastr';
 import { provideIcons } from '@ng-icons/core';
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts'; // Đã xóa import dư thừa ở đây
+
 import { routes } from './app.routes';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { transformInterceptor } from './core/interceptors/transform.interceptor';
+
 import {
   heroChartBar,
   heroUsers,
@@ -27,7 +30,7 @@ import {
   heroBars3BottomRight,
   heroCubeTransparent,
 } from '@ng-icons/heroicons/outline';
-import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { authInterceptor } from '@core/interceptors/auth-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -41,7 +44,7 @@ export const appConfig: ApplicationConfig = {
       positionClass: 'toast-top-center',
       preventDuplicates: true,
       closeButton: true,
-      progressBar: true,
+      progressBar: false,
     }),
 
     provideIcons({
@@ -66,6 +69,14 @@ export const appConfig: ApplicationConfig = {
 
     provideCharts(withDefaultRegisterables()),
 
-    provideHttpClient(withFetch(), withInterceptors([errorInterceptor, transformInterceptor])),
+    
+    provideHttpClient(
+      withFetch(), 
+      withInterceptors([
+        authInterceptor,      // Dán token vào trước khi gửi đi
+        transformInterceptor, // Xử lý format dữ liệu (nếu có)
+        errorInterceptor      // Bắt lỗi khi server trả về
+      ])
+    ),
   ],
 };

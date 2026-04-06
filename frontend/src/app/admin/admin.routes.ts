@@ -1,31 +1,25 @@
 import { Routes } from '@angular/router';
+import { authGuard } from '../auth/auth.guard';
 
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./layout/admin-layout.component').then((m) => m.AdminLayoutComponent),
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-
       {
         path: 'dashboard',
         loadComponent: () =>
-          import('@admin/pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+          import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
-
-      // {
-      //   path: 'staff',
-      //   loadComponent: () => import('./pages/staff/staff.component').then((m) => m.StaffComponent),
-      // },
-      // {
-      //   path: 'roles',
-      //   loadComponent: () => import('./pages/roles/roles.component').then((m) => m.RolesComponent),
-      // },
-      // {
-      //   path: 'users',
-      //   loadComponent: () => import('./pages/users/users.component').then((m) => m.UsersComponent),
-      // },
+      {
+        path: 'employees',
+        // ĐƯỜNG DẪN CHUẨN THEO ẢNH:
+        loadComponent: () => 
+          import('./pages/staff/staff-list').then((m) => m.StaffListComponent),
+      },
     ],
   },
 ];

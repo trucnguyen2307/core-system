@@ -7,11 +7,13 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 import { ClassSerializerInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ServerConfig } from './config/server.config';
+import { IoAdapter } from '@nestjs/platform-socket.io'; 
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
   const serverConfig = configService.get<ServerConfig>('server');
+
   if (!serverConfig) {
     throw new Error('Server configuration not found');
   }
@@ -19,6 +21,7 @@ async function bootstrap() {
   const allowedOrigins = serverConfig.frontendUrl
     .split(',')
     .map((url) => url.trim());
+
   app.enableCors({
     origin: (origin, callback) => {
       if (!origin || allowedOrigins.includes(origin)) {
@@ -31,6 +34,9 @@ async function bootstrap() {
     credentials: true,
   });
 
+  // ✅ IMPORTANT FIX SOCKET.IO
+  app.useWebSocketAdapter(new IoAdapter(app));
+
   // FORMAT RESPONSE SUCCESS
   app.useGlobalInterceptors(
     new ClassSerializerInterceptor(app.get(Reflector)),
@@ -39,7 +45,6 @@ async function bootstrap() {
 
   // FORMAT RESPONSE ERROR
   app.useGlobalFilters(new AllExceptionsFilter());
-
 
   app.setGlobalPrefix('api');
 
@@ -63,9 +68,6 @@ async function bootstrap() {
   console.log(
     `🚀 Swagger running at http://localhost:${serverConfig.port}/docs`,
   );
-
-await app.listen(3000);
-  console.log('🚀 Server running on port:', serverConfig.port);
-
 }
+
 void bootstrap();
