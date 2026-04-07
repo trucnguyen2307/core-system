@@ -1,36 +1,36 @@
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
-import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideToastr } from 'ngx-toastr';
+import { provideRouter } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts'; // Đã xóa import dư thừa ở đây
+import { provideToastr } from 'ngx-toastr';
 
 import { routes } from './app.routes';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { transformInterceptor } from './core/interceptors/transform.interceptor';
 
+import { authInterceptor } from '@core/interceptors/auth.interceptor';
 import {
-  heroChartBar,
-  heroUsers,
-  heroLockClosed,
-  heroUserCircle,
-  heroArrowLeftOnRectangle,
-  heroBell,
-  heroMagnifyingGlass,
-  heroShieldCheck,
-  heroPlus,
-  heroPencilSquare,
-  heroTrash,
-  heroChevronLeft,
-  heroChevronRight,
   heroAdjustmentsHorizontal,
+  heroArrowLeftOnRectangle,
   heroBars3BottomLeft,
   heroBars3BottomRight,
+  heroBell,
+  heroChartBar,
+  heroChevronLeft,
+  heroChevronRight,
   heroCubeTransparent,
+  heroLockClosed,
+  heroMagnifyingGlass,
+  heroPencilSquare,
+  heroPlus,
+  heroShieldCheck,
+  heroTrash,
+  heroUserCircle,
+  heroUsers,
 } from '@ng-icons/heroicons/outline';
-import { authInterceptor } from '@core/interceptors/auth-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -69,14 +69,13 @@ export const appConfig: ApplicationConfig = {
 
     provideCharts(withDefaultRegisterables()),
 
-    
     provideHttpClient(
-      withFetch(), 
+      withFetch(),
       withInterceptors([
-        authInterceptor,      // Dán token vào trước khi gửi đi
+        authInterceptor, // Dán token vào trước khi gửi đi
         transformInterceptor, // Xử lý format dữ liệu (nếu có)
-        errorInterceptor      // Bắt lỗi khi server trả về
-      ])
+        errorInterceptor, // Bắt lỗi khi server trả về
+      ]),
     ),
   ],
 };
