@@ -149,6 +149,8 @@ export class AuthService {
   // Refresh accessToken using refreshToken (rotate token)
   async refreshToken(req: Request, res: Response) {
     const oldRefreshToken = req.cookies?.refreshToken;
+    console.log('Cookies:', req.cookies);
+    console.log('Old Refresh Token:', oldRefreshToken);
 
     if (!oldRefreshToken) {
       throw new Error('Không tìm thấy refresh token');
@@ -166,10 +168,16 @@ export class AuthService {
       throw new Error('Refresh token không hợp lệ hoặc đã hết hạn');
     }
 
+    const decoded = this.jwtService.decode(oldRefreshToken) as any;
+
     const tokens = await this.refreshTokenRepo.find({
+      where: {
+        staff: { id: decoded.id },
+      },
       relations: ['staff', 'staff.role', 'staff.role.permissions'],
     });
-
+    
+    console.log('Tokens in DB:', tokens);
     let validToken: RefreshToken | null = null;
 
     for (const t of tokens) {
