@@ -5,18 +5,16 @@ export const ADMIN_ROUTES: Routes = [
   {
     path: '',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./layout/admin-layout.component').then((m) => m.AdminLayoutComponent),
+    loadComponent: () => import('./layout/admin-layout').then((m) => m.AdminLayout),
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {
         path: 'dashboard',
-        loadComponent: () =>
-          import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+        loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
-        path: 'employees',
-        loadComponent: () => import('./pages/staff/staff-list').then((m) => m.StaffListComponent),
+        path: 'staffs',
+        loadChildren: () => import('@admin/pages/staff/staff.routes').then((m) => m.STAFF_ROUTES),
       },
     ],
   },
