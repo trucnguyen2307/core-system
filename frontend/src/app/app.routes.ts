@@ -9,6 +9,12 @@ export const routes: Routes = [
   },
 
   {
+    path: 'staff/login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('@/staff/login/login').then((m) => m.AdminLogin),
+  },
+
+  {
     path: 'admin',
     loadChildren: () => import('@admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },

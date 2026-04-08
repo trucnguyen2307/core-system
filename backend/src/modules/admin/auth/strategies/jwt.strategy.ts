@@ -5,15 +5,18 @@ import { Request } from 'express';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { JwtConfig } from 'src/config/jwt.config';
 
-export interface JwtStaff {
+export interface JwtAdmin {
   id: string;
+  name: string;
   email: string;
+  type: string;
   role: {
     id: number;
     name: string;
   };
   permissions: {
     code: string;
+    module: string;
   }[];
 }
 
@@ -42,7 +45,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: JwtStaff): JwtStaff {
+  validate(payload: JwtAdmin): JwtAdmin {
     return payload;
   }
 }

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { AccountStatus } from 'src/common/enums/account-status.enum';
+import { AccountType } from 'src/common/enums/account-type.enum';
 
 import { Role } from 'src/modules/admin/roles/roles.entity';
 import { Staff } from 'src/modules/admin/staffs/staffs.entity';
@@ -37,6 +38,7 @@ export class StaffSeed {
         email: 'admin@gmail.com',
         password: 'admin#123',
         role: adminRole,
+        type: AccountType.ADMIN,
         status: AccountStatus.ACTIVE,
       },
       {
@@ -44,6 +46,7 @@ export class StaffSeed {
         email: 'staff1@gmail.com',
         password: 'staff#123',
         role: staffRole ?? adminRole,
+        type: AccountType.STAFF,
         status: AccountStatus.ACTIVE,
       },
     ];

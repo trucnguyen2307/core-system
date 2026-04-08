@@ -64,17 +64,26 @@ export class AuthService {
   // Build JWT payload from staff entity
   private buildPayload(staff: any) {
     try {
+      const rawPermissions = staff.role?.permissions || [];
+
+      const permissions = rawPermissions.map((p: any) => ({
+        code: p.code,
+      }));
+
+      const modules = [
+        ...new Set(rawPermissions.map((p: any) => p.module)),
+      ].filter(Boolean);
+
       return {
         id: staff.id,
         email: staff.email,
+        name: staff.name,
         role: {
           id: staff.role.id,
           name: staff.role.name,
         },
-        permissions:
-          staff.role?.permissions?.map((p) => ({
-            code: p.code,
-          })) || [],
+        permissions,
+        modules,
       };
     } catch {
       throw new Error('Không thể tạo payload');

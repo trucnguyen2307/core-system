@@ -11,7 +11,6 @@ import { ToastrService } from 'ngx-toastr';
   standalone: true,
   imports: [FormsModule, CommonModule],
   templateUrl: './login.html',
-  styleUrls: ['./login.css'],
 })
 export class AdminLogin {
   private router = inject(Router);
