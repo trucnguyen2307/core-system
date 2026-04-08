@@ -8,9 +8,9 @@ import { ChartConfiguration, ChartOptions } from 'chart.js';
   selector: 'app-dashboard',
   standalone: true,
   imports: [CommonModule, NgIconsModule, BaseChartDirective],
-  templateUrl: './dashboard.component.html',
+  templateUrl: './dashboard.html',
 })
-export class DashboardComponent {
+export class Dashboard {
   public chartData: ChartConfiguration<'line'>['data'] = {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     datasets: [

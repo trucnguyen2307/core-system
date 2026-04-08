@@ -50,12 +50,12 @@ export class AuthService {
 
     const accessToken = await this.jwtService.signAsync(payload, {
       secret: jwt.accessTokenSecret,
-      expiresIn: '10s',
+      expiresIn: '30m',
     } as JwtSignOptions);
 
     const refreshToken = await this.jwtService.signAsync(payload, {
       secret: jwt.refreshTokenSecret,
-      expiresIn: '30s',
+      expiresIn: '1d',
     } as JwtSignOptions);
 
     return { accessToken, refreshToken };
@@ -168,80 +168,79 @@ export class AuthService {
     const oldRefreshToken = req.cookies?.refreshToken;
 
     if (!oldRefreshToken) {
-      throw new InternalServerErrorException('Không tìm thấy refresh token');
+      throw new UnauthorizedException('Không tìm thấy refresh token');
     }
 
-    const jwt = this.configService.getOrThrow<JwtConfig>('jwt');
-
-    // verify JWT
     try {
-      await this.jwtService.verifyAsync(oldRefreshToken, {
-        secret: jwt.refreshTokenSecret,
-        clockTolerance: 5,
-      });
-    } catch (e) {
-      throw new UnauthorizedException(
-        'Phiên làm việc đã hết hạn, vui lòng đăng nhập lại để tiếp tục',
-      );
-    }
+      const jwt = this.configService.getOrThrow<JwtConfig>('jwt');
 
-    const decoded = this.jwtService.decode(oldRefreshToken) as any;
-
-    const tokens = await this.refreshTokenRepo.find({
-      where: {
-        staff: { id: decoded.id },
-      },
-      relations: ['staff', 'staff.role', 'staff.role.permissions'],
-    });
-
-    let validToken: RefreshToken | null = null;
-
-    for (const t of tokens) {
-      const isMatch = await bcrypt.compare(oldRefreshToken, t.token);
-      if (isMatch) {
-        validToken = t;
-        break;
+      try {
+        await this.jwtService.verifyAsync(oldRefreshToken, {
+          secret: jwt.refreshTokenSecret,
+          clockTolerance: 5,
+        });
+      } catch (e) {
+        throw new UnauthorizedException('Phiên làm việc đã hết hạn');
       }
+
+      const decoded = this.jwtService.decode(oldRefreshToken) as any;
+      const tokens = await this.refreshTokenRepo.find({
+        where: { staff: { id: decoded.id } },
+        relations: ['staff', 'staff.role', 'staff.role.permissions'],
+      });
+
+      let validToken: RefreshToken | null = null;
+      for (const t of tokens) {
+        const isMatch = await bcrypt.compare(oldRefreshToken, t.token);
+        if (isMatch) {
+          validToken = t;
+          break;
+        }
+      }
+
+      if (
+        !validToken ||
+        validToken.isRevoked ||
+        validToken.expiresAt < new Date()
+      ) {
+        throw new UnauthorizedException('Token không hợp lệ hoặc đã hết hạn');
+      }
+
+      const staff = validToken.staff;
+      const payload = this.buildPayload(staff);
+      const { accessToken, refreshToken: newRefreshToken } =
+        await this.generateTokens(payload);
+
+      validToken.token = await bcrypt.hash(newRefreshToken, 10);
+      validToken.expiresAt = new Date(
+        Date.now() + this.parseExpiresIn(jwt.refreshTokenExpiresIn),
+      );
+      await this.refreshTokenRepo.save(validToken);
+
+      res.cookie('accessToken', accessToken, {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        maxAge: 30 * 60 * 1000,
+      });
+
+      res.cookie('refreshToken', newRefreshToken, {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000,
+      });
+
+      return { message: 'Refresh thành công' };
+    } catch (error) {
+      res.clearCookie('accessToken');
+      res.clearCookie('refreshToken');
+
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+      throw new UnauthorizedException('Phiên làm việc không hợp lệ');
     }
-
-    if (!validToken || validToken.isRevoked) {
-      throw new UnauthorizedException('Token không hợp lệ');
-    }
-
-    if (validToken.expiresAt < new Date()) {
-      throw new UnauthorizedException('Token đã hết hạn');
-    }
-
-    const staff = validToken.staff;
-
-    const payload = this.buildPayload(staff);
-    const { accessToken, refreshToken } = await this.generateTokens(payload);
-
-    // rotate token
-    validToken.token = await bcrypt.hash(refreshToken, 10);
-    validToken.expiresAt = new Date(
-      Date.now() + this.parseExpiresIn(jwt.refreshTokenExpiresIn),
-    );
-
-    await this.refreshTokenRepo.save(validToken);
-
-    res.cookie('accessToken', accessToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      maxAge: 30 * 60 * 1000,
-    });
-
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      maxAge: 24 * 60 * 60 * 1000,
-    });
-
-    return {
-      message: 'Refresh thành công',
-    };
   }
 
   // Logout: mark refresh token as revoked

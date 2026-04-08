@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-
 @import 'ngx-toastr/toastr';
 
 .toast-container.toast-top-center .ngx-toastr,
@@ -7,14 +6,41 @@
   font-size: 13px;
 }
 
-.toast-title {
-  font-weight: bold;
-  text-transform: uppercase;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-  margin-bottom: 5px;
-  padding-bottom: 5px;
+.glass-card {
+  @apply bg-white border border-gray-100 shadow-[4px_4px_15px_rgba(0,0,0,0.03),-4px_-4px_15px_rgba(255,255,255,0.8)];
+}
+
+.nav-item-active {
+  @apply bg-white text-black border-white shadow-[6px_6px_12px_rgba(0,0,0,0.05),-6px_-6px_12px_rgba(255,255,255,1)] font-bold scale-[1.02];
+}
+
+.nav-item-hover {
+  @apply hover:bg-white hover:shadow-[4px_4px_10px_rgba(0,0,0,0.03)] hover:scale-[1.01] transition-all duration-300;
+}
+
+.text-luxury {
+  @apply tracking-[0.2em] uppercase font-black text-black;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .admin-container {
-  padding: 20px;
+  @apply p-6 md:p-8 lg:p-10; 
+  min-height: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.page-header {
+  @apply mb-8 flex flex-col gap-2;
+}
+
+.page-title {
+  @apply text-2xl font-black text-black tracking-tight uppercase;
+}
+
+.page-subtitle {
+  @apply text-xs text-gray-400 font-medium tracking-widest uppercase;
 }
