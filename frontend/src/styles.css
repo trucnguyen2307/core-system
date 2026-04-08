@@ -2,10 +2,9 @@
 
 @import 'ngx-toastr/toastr';
 
-.toast-top-center {
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  width: 400px !important;
+.toast-container.toast-top-center .ngx-toastr,
+.toast-container.toast-bottom-center .ngx-toastr {
+  font-size: 13px;
 }
 
 .toast-title {

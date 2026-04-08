@@ -71,11 +71,7 @@ export const appConfig: ApplicationConfig = {
 
     provideHttpClient(
       withFetch(),
-      withInterceptors([
-        authInterceptor, // Dán token vào trước khi gửi đi
-        transformInterceptor, // Xử lý format dữ liệu (nếu có)
-        errorInterceptor, // Bắt lỗi khi server trả về
-      ]),
+      withInterceptors([authInterceptor, transformInterceptor, errorInterceptor]),
     ),
   ],
 };

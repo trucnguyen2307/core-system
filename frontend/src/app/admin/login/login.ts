@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { finalize } from 'rxjs/operators';
 import { AuthService } from '../../auth/auth.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-login',
@@ -13,10 +14,10 @@ import { AuthService } from '../../auth/auth.service';
   styleUrls: ['./login.css'],
 })
 export class AdminLogin {
-  // Dependency Injection using the modern 'inject' function
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private authService = inject(AuthService);
+  private toast = inject(ToastrService);
 
   // UI States
   isSignup = false;
@@ -25,7 +26,7 @@ export class AdminLogin {
   error = '';
 
   // Form Data
-  username = ''; // This maps to 'email' in your API
+  email = '';
   password = '';
   confirmPassword = '';
 
@@ -42,7 +43,7 @@ export class AdminLogin {
   }
 
   clearForm() {
-    this.username = '';
+    this.email = '';
     this.password = '';
     this.confirmPassword = '';
   }
@@ -59,7 +60,7 @@ export class AdminLogin {
       .login(
         '/admin/auth/login',
         {
-          email: this.username,
+          email: this.email,
           password: this.password,
         },
         '/admin/dashboard',
@@ -71,47 +72,31 @@ export class AdminLogin {
         }),
       )
       .subscribe({
+        next: () => {},
         error: (err) => {
-          this.error = err?.error?.message || 'Invalid email or password';
+          this.error = err?.error?.message || 'Sai email hoặc mật khẩu';
         },
       });
   }
 
-  signup() {
-    if (!this.validateSignup()) return;
-
-    this.loading = true;
-    this.error = '';
-
-    // Logic for registration (Add a register method to AuthService later)
-    // For now, it stays similar to login structure
-    console.log('Registering user...', this.username);
-    this.loading = false;
-  }
-
   // ================= HELPERS =================
-
   private validateLogin(): boolean {
-    if (!this.username || !this.password) {
-      this.error = 'Please enter both email and password';
+    if (!this.email || !this.password) {
+      this.error = 'Vui lòng nhập đầy đủ email và mật khẩu';
       return false;
     }
-    return true;
-  }
+    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailPattern.test(this.email)) {
+      this.error = 'Email không đúng định dạng';
+      return false;
+    }
 
-  private validateSignup(): boolean {
-    if (!this.username || !this.password || !this.confirmPassword) {
-      this.error = 'Please fill in all fields';
+    if (this.password.length < 6) {
+      this.error = 'Mật khẩu phải có ít nhất 6 ký tự';
       return false;
     }
-    if (this.password !== this.confirmPassword) {
-      this.error = 'Passwords do not match';
-      return false;
-    }
-    return true;
-  }
 
-  close() {
-    this.router.navigate(['/']);
+    this.error = '';
+    return true;
   }
 }

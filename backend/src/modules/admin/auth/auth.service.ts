@@ -1,4 +1,8 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -46,12 +50,12 @@ export class AuthService {
 
     const accessToken = await this.jwtService.signAsync(payload, {
       secret: jwt.accessTokenSecret,
-      expiresIn: '30m',
+      expiresIn: '10s',
     } as JwtSignOptions);
 
     const refreshToken = await this.jwtService.signAsync(payload, {
       secret: jwt.refreshTokenSecret,
-      expiresIn: '1d',
+      expiresIn: '30s',
     } as JwtSignOptions);
 
     return { accessToken, refreshToken };
@@ -162,8 +166,6 @@ export class AuthService {
   // Refresh accessToken using refreshToken (rotate token)
   async refreshToken(req: Request, res: Response) {
     const oldRefreshToken = req.cookies?.refreshToken;
-    console.log('Cookies:', req.cookies);
-    console.log('Old Refresh Token:', oldRefreshToken);
 
     if (!oldRefreshToken) {
       throw new InternalServerErrorException('Không tìm thấy refresh token');
@@ -178,8 +180,8 @@ export class AuthService {
         clockTolerance: 5,
       });
     } catch (e) {
-      throw new InternalServerErrorException(
-        'Refresh token không hợp lệ hoặc đã hết hạn',
+      throw new UnauthorizedException(
+        'Phiên làm việc đã hết hạn, vui lòng đăng nhập lại để tiếp tục',
       );
     }
 
@@ -192,7 +194,6 @@ export class AuthService {
       relations: ['staff', 'staff.role', 'staff.role.permissions'],
     });
 
-    console.log('Tokens in DB:', tokens);
     let validToken: RefreshToken | null = null;
 
     for (const t of tokens) {
@@ -204,11 +205,11 @@ export class AuthService {
     }
 
     if (!validToken || validToken.isRevoked) {
-      throw new InternalServerErrorException('Refresh token không hợp lệ');
+      throw new UnauthorizedException('Token không hợp lệ');
     }
 
     if (validToken.expiresAt < new Date()) {
-      throw new InternalServerErrorException('Refresh token đã hết hạn');
+      throw new UnauthorizedException('Token đã hết hạn');
     }
 
     const staff = validToken.staff;
