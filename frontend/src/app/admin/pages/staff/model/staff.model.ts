@@ -28,8 +28,6 @@ export interface Staff {
 
   email: string;
 
-  password?: string;
-
   name: string | null;
 
   status: AccountStatus;

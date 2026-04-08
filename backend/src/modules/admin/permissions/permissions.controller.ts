@@ -1,4 +1,11 @@
-import { Controller, Post, Put, Body, Param } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Put,
+  Body,
+  Param,
+  SetMetadata,
+} from '@nestjs/common';
 import { BaseController } from 'src/common/base/base.controller';
 import { Permission } from './permissions.entity';
 import { CreatePermissionDto } from './dto/CreatePermissionDto';
@@ -7,6 +14,7 @@ import { PermissionsService } from './permissions.service';
 import { ApiTags, ApiBody, ApiResponse } from '@nestjs/swagger';
 
 @ApiTags('Permissions')
+@SetMetadata('entity', 'PERMISSION')
 @Controller('admin/permissions')
 export class PermissionsController extends BaseController<
   Permission,
@@ -15,7 +23,7 @@ export class PermissionsController extends BaseController<
   number
 > {
   constructor(private readonly permissionsService: PermissionsService) {
-    super(permissionsService, 'Permission');
+    super(permissionsService, 'PERMISSION');
   }
 
   @Post()

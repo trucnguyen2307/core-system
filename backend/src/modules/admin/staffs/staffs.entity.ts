@@ -12,12 +12,20 @@ import { RefreshToken } from '../refresh-token/refresh-token.entity';
 import { Role } from '../roles/roles.entity';
 import { AccountStatus } from 'src/common/enums/account-status.enum';
 import { Exclude } from 'class-transformer';
+import { AccountType } from 'src/common/enums/account-type.enum';
 
 @Entity('staffs')
 export class Staff {
   @Exclude()
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  @Column({
+    type: 'enum',
+    enum: AccountType,
+    default: AccountType.STAFF,
+  })
+  type: AccountType;
 
   @Column({ unique: true })
   email: string;

@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { finalize } from 'rxjs/operators';
-import { AuthService } from '../../auth/auth.service';
+import { AuthService } from '../../../auth/auth.service';
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
@@ -11,7 +11,6 @@ import { ToastrService } from 'ngx-toastr';
   standalone: true,
   imports: [FormsModule, CommonModule],
   templateUrl: './login.html',
-  styleUrls: ['./login.css'],
 })
 export class AdminLogin {
   private router = inject(Router);

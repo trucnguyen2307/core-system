@@ -1,6 +1,7 @@
 import { Body, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { BaseService } from './base.service';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { Permissions } from '../decorators/permission.decorator';
 
 @ApiBearerAuth()
 export class BaseController<
@@ -24,9 +25,6 @@ export class BaseController<
   async findOne(@Param('id') id: IdType) {
     return await this.service.findOne({ where: { id } as any });
   }
-
-  // Cannot use generic types (CreateDto, UpdateDto) directly in @ApiBody because Swagger requires a concrete class reference.
-  // Controllers extending BaseController should override these methods and add @ApiBody with specific DTO classes.
 
   @Post()
   async create(@Body() dto: CreateDto) {

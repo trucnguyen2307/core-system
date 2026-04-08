@@ -12,4 +12,22 @@ export class PermissionsService extends BaseService<Permission> {
   ) {
     super(permissionRepository);
   }
+
+  async findAllGrouped() {
+    const permissions = await this.permissionRepository.find();
+
+    const grouped = permissions.reduce(
+      (acc, permission) => {
+        const moduleName = permission.module;
+        if (!acc[moduleName]) {
+          acc[moduleName] = [];
+        }
+        acc[moduleName].push(permission);
+        return acc;
+      },
+      {} as Record<string, Permission[]>,
+    );
+
+    return grouped;
+  }
 }
