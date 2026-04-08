@@ -2,57 +2,61 @@ import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
-import { isPlatformBrowser } from '@angular/common'; // Thêm cái này
+import { isPlatformBrowser } from '@angular/common';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
-  private platformId = inject(PLATFORM_ID); // Tiêm ID nền tảng vào
-  
-  private readonly api = 'http://localhost:3000/api/admin/auth';
+  private platformId = inject(PLATFORM_ID);
+  private baseUrl = environment.apiUrl;
+
   currentUser = signal<any>(null);
 
-  // Hàm bổ trợ để kiểm tra xem có đang ở trình duyệt không
   private isBrowser(): boolean {
     return isPlatformBrowser(this.platformId);
   }
 
-  saveTokens(accessToken: string, refreshToken: string) {
-    if (this.isBrowser()) {
-      localStorage.setItem('accessToken', accessToken);
-      localStorage.setItem('refreshToken', refreshToken);
-    }
-  }
-
-  getAccessToken() {
-    if (this.isBrowser()) {
-      return localStorage.getItem('accessToken');
-    }
-    return null;
-  }
-
   isLoggedIn(): boolean {
-    return !!this.getAccessToken();
+    return !!this.currentUser();
   }
 
-  logout() {
-    if (this.isBrowser()) {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-    }
-    this.currentUser.set(null);
-    this.router.navigate(['/login']);
+  logout(endpoint: string, redirectUrl: string) {
+    return this.http.post(`${this.baseUrl}${endpoint}`, {}, { withCredentials: true }).pipe(
+      tap(() => {
+        this.currentUser.set(null);
+        this.router.navigate([redirectUrl]);
+      }),
+    );
   }
 
-  login(email: string, password: string) {
-    return this.http.post(`${this.api}/login`, { email, password }).pipe(
+  login(endpoint: string, payload: { email: string; password: string }, redirectUrl: string) {
+    return this.http.post(`${this.baseUrl}${endpoint}`, payload, { withCredentials: true }).pipe(
       tap((res: any) => {
-        this.saveTokens(res.accessToken, res.refreshToken);
         this.currentUser.set(res.user);
-      })
+        this.router.navigate([redirectUrl]);
+      }),
+    );
+  }
+
+  refreshToken(endpoint: string) {
+    return this.http.post(`${this.baseUrl}${endpoint}`, {}, { withCredentials: true }).pipe(
+      tap((res: any) => {
+        if (res?.user) {
+          this.currentUser.set(res.user);
+        }
+      }),
+    );
+  }
+
+  getMe(endpoint: string) {
+    return this.http.get(`${this.baseUrl}${endpoint}`, { withCredentials: true }).pipe(
+      tap((user: any) => {
+        this.currentUser.set(user);
+      }),
     );
   }
 }

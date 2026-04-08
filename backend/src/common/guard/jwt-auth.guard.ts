@@ -27,21 +27,12 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
   }
 
   handleRequest(err: any, user: any, info: any) {
-    console.log('JWT Auth Guard - handleRequest called');
-    console.log('Error:', err);
-    console.log('User:', user);
-    console.log('Info:', info);
-
     if (err || !user) {
       if (info?.message === 'jwt expired') {
-        throw new UnauthorizedException('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
+        throw new UnauthorizedException('JWT_EXPIRED');
       }
-
-      throw new UnauthorizedException(
-        'Vui lòng đăng nhập để tiếp tục truy cập',
-      );
+      throw new UnauthorizedException('UNAUTHORIZED');
     }
-
     return user;
   }
 }

@@ -1,9 +1,9 @@
-import { Body, Controller, Post, Req } from '@nestjs/common';
-import { ApiTags, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
-import { Request } from 'express';
+import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { Request, Response } from 'express';
+import { Public } from 'src/common/decorators/public.decorator';
 import { StaffLoginDto } from '../staffs/dto/StaffLoginDto';
 import { AuthService } from './auth.service';
-import { Public } from 'src/common/decorators/public.decorator';
 
 @ApiTags('Admin Auth')
 @Controller('/admin/auth')
@@ -12,41 +12,30 @@ export class AuthController {
 
   @Public()
   @Post('login')
-  async login(@Body() dto: StaffLoginDto, @Req() req: Request) {
-    return this.authService.login(dto, req);
+  async login(
+    @Body() dto: StaffLoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.authService.login(dto, req, res);
   }
 
-  @ApiBearerAuth()
+  @Public()
   @Post('refresh')
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        refreshToken: {
-          type: 'string',
-          example: 'your_refresh_token_here',
-        },
-      },
-    },
-  })
-  async refresh(@Body('refreshToken') refreshToken: string) {
-    return this.authService.refreshToken(refreshToken);
+  async refresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.authService.refreshToken(req, res);
   }
 
-  @ApiBearerAuth()
   @Post('logout')
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        refreshToken: {
-          type: 'string',
-          example: 'refresh_token',
-        },
-      },
-    },
-  })
-  async logout(@Body('refreshToken') refreshToken: string) {
-    return this.authService.logout(refreshToken);
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return this.authService.logout(req, res);
+  }
+
+  @Get('me')
+  getMe(@Req() req: Request) {
+    return this.authService.getMe(req);
   }
 }

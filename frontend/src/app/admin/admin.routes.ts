@@ -16,9 +16,7 @@ export const ADMIN_ROUTES: Routes = [
       },
       {
         path: 'employees',
-        // ĐƯỜNG DẪN CHUẨN THEO ẢNH:
-        loadComponent: () => 
-          import('./pages/staff/staff-list').then((m) => m.StaffListComponent),
+        loadComponent: () => import('./pages/staff/staff-list').then((m) => m.StaffListComponent),
       },
     ],
   },

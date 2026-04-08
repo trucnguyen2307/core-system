@@ -8,6 +8,7 @@ import { ClassSerializerInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ServerConfig } from './config/server.config';
 import { IoAdapter } from '@nestjs/platform-socket.io'; 
+import cookieParser from 'cookie-parser';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -17,6 +18,8 @@ async function bootstrap() {
   if (!serverConfig) {
     throw new Error('Server configuration not found');
   }
+
+  app.use(cookieParser());
 
   const allowedOrigins = serverConfig.frontendUrl
     .split(',')

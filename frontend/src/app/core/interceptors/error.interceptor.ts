@@ -1,32 +1,41 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
-import { inject } from '@angular/core';
+import { inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const toastr = inject(ToastrService);
+  const platformId = inject(PLATFORM_ID);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      const message = error.error?.message || 'A system error has occurred';
+      if (!isPlatformBrowser(platformId)) return throwError(() => error);
+
       const status = error.status;
+      const serverMessage = error.error?.message;
 
-      // --- LOGIC TO HIDE THE RED BOX ON LOGIN ---
-      // We check if the URL contains 'auth/login'.
-      // If it's the login page, we DON'T call toastr.error.
-      const isLoginRequest = req.url.includes('auth/login');
-
-      if (!isLoginRequest) {
-        toastr.error(message, `Error ${status}`, {
-          enableHtml: true,
-          closeButton: true,
-          timeOut: 3000,
-        });
+      if (
+        serverMessage === 'JWT_EXPIRED' ||
+        (req.url.includes('/admin/auth/me') && status === 401)
+      ) {
+        return throwError(() => error);
       }
-      // ------------------------------------------
 
-      // We still return the error so that Login.ts can catch it 
-      // and display the small error text under the input.
+      if (req.url.includes('/admin/auth/refresh') && status === 401) {
+        toastr.error('Phiên làm việc đã hết hạn, vui lòng đăng nhập lại');
+        return throwError(() => error);
+      }
+
+      if (req.url.includes('/admin/auth/login') && status === 401) {
+        toastr.error('Tài khoản hoặc mật khẩu không chính xác');
+        return throwError(() => error);
+      }
+
+      if (status !== 401) {
+        toastr.error(serverMessage || 'Đã có lỗi hệ thống xảy ra');
+      }
+
       return throwError(() => error);
     }),
   );
