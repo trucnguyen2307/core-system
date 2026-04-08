@@ -1,29 +1,29 @@
-  import { Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { authGuard } from './auth/auth.guard';
-  export const routes: Routes = [
+export const routes: Routes = [
+  {
+    path: 'admin/login',
+    loadComponent: () => import('@admin/login/login').then((m) => m.AdminLogin),
+  },
 
-    
-    {
-      path: 'login',
-      loadComponent: () =>
-        import('./auth/login/login').then(m => m.Login),
-    },
+  {
+    path: 'admin',
+    canActivate: [authGuard],
+    loadChildren: () => import('@admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+  },
 
-    {
-      path: 'admin',
-      canActivate: [authGuard],
-      loadChildren: () =>
-        import('@admin/admin.routes').then((m) => m.ADMIN_ROUTES),
-    },
+  // {
+  //   path: 'login',
+  //   loadComponent: () => import('./admin/login/login').then((m) => m.Login),
+  // },
 
-    {
-      path: '',
-      loadChildren: () =>
-        import('@client/client.routes').then((m) => m.CLIENT_ROUTES),
-    },
+  {
+    path: '',
+    loadChildren: () => import('@client/client.routes').then((m) => m.CLIENT_ROUTES),
+  },
 
-    {
-      path: '**',
-      redirectTo: '',
-    },
-  ];
+  {
+    path: '**',
+    redirectTo: '',
+  },
+];

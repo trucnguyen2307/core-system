@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -79,71 +79,84 @@ export class AuthService {
 
   // Handle staff login and return JWT tokens
   async login(dto: StaffLoginDto, req: Request, res: Response) {
-    const userAgent = req.headers['user-agent'] || '';
-    const ip = req.ip;
+    try {
+      const userAgent = req.headers['user-agent'] || '';
+      const ip = req.ip;
 
-    const parser = new UAParser(userAgent);
-    const device = parser.getDevice().model || 'PC';
-    const browser = parser.getBrowser().name || 'Unknown';
-    const os = parser.getOS().name || 'Unknown';
+      const parser = new UAParser(userAgent);
+      const device = parser.getDevice().model || 'PC';
+      const browser = parser.getBrowser().name || 'Unknown';
+      const os = parser.getOS().name || 'Unknown';
 
-    const email = dto.email.trim();
+      const email = dto.email.trim();
 
-    const staff = await this.staffsService.findOne({
-      where: { email },
-      relations: ['role', 'role.permissions'],
-    });
+      const staff = await this.staffsService.findOne({
+        where: { email },
+        relations: ['role', 'role.permissions'],
+      });
 
-    if (!staff) {
-      throw new Error('Email hoặc mật khẩu không đúng');
+      if (!staff) {
+        throw new InternalServerErrorException(
+          'Email hoặc mật khẩu không đúng',
+        );
+      }
+
+      if (staff.status !== AccountStatus.ACTIVE) {
+        throw new InternalServerErrorException('Tài khoản chưa được kích hoạt');
+      }
+
+      const isValid = await bcrypt.compare(dto.password, staff.password);
+
+      if (!isValid) {
+        throw new InternalServerErrorException(
+          'Email hoặc mật khẩu không đúng',
+        );
+      }
+
+      const payload = this.buildPayload(staff);
+
+      const { accessToken, refreshToken } = await this.generateTokens(payload);
+
+      const jwt = this.configService.getOrThrow<JwtConfig>('jwt');
+
+      await this.refreshTokenRepo.save({
+        staff,
+        token: await bcrypt.hash(refreshToken, 10),
+        expiresAt: new Date(
+          Date.now() + this.parseExpiresIn(jwt.refreshTokenExpiresIn),
+        ),
+        ipAddress: ip,
+        userAgent,
+        device,
+        browser,
+        os,
+      });
+
+      res.cookie('accessToken', accessToken, {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        maxAge: 30 * 60 * 1000,
+      });
+
+      res.cookie('refreshToken', refreshToken, {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000,
+      });
+
+      return {
+        user: payload,
+      };
+    } catch (error) {
+      if (error.message) {
+        throw new InternalServerErrorException(error.message);
+      }
+      throw new InternalServerErrorException(
+        'Đã xảy ra lỗi trong quá trình đăng nhập',
+      );
     }
-
-    if (staff.status !== AccountStatus.ACTIVE) {
-      throw new Error('Tài khoản chưa được kích hoạt ');
-    }
-
-    const isValid = await bcrypt.compare(dto.password, staff.password);
-
-    if (!isValid) {
-      throw new Error('Email hoặc mật khẩu không đúng');
-    }
-
-    const payload = this.buildPayload(staff);
-
-    const { accessToken, refreshToken } = await this.generateTokens(payload);
-
-    const jwt = this.configService.getOrThrow<JwtConfig>('jwt');
-
-    await this.refreshTokenRepo.save({
-      staff,
-      token: await bcrypt.hash(refreshToken, 10),
-      expiresAt: new Date(
-        Date.now() + this.parseExpiresIn(jwt.refreshTokenExpiresIn),
-      ),
-      ipAddress: ip,
-      userAgent,
-      device,
-      browser,
-      os,
-    });
-
-    res.cookie('accessToken', accessToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      maxAge: 30 * 60 * 1000,
-    });
-
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      maxAge: 24 * 60 * 60 * 1000,
-    });
-
-    return {
-      user: payload,
-    };
   }
 
   // Refresh accessToken using refreshToken (rotate token)
@@ -153,7 +166,7 @@ export class AuthService {
     console.log('Old Refresh Token:', oldRefreshToken);
 
     if (!oldRefreshToken) {
-      throw new Error('Không tìm thấy refresh token');
+      throw new InternalServerErrorException('Không tìm thấy refresh token');
     }
 
     const jwt = this.configService.getOrThrow<JwtConfig>('jwt');
@@ -165,7 +178,9 @@ export class AuthService {
         clockTolerance: 5,
       });
     } catch (e) {
-      throw new Error('Refresh token không hợp lệ hoặc đã hết hạn');
+      throw new InternalServerErrorException(
+        'Refresh token không hợp lệ hoặc đã hết hạn',
+      );
     }
 
     const decoded = this.jwtService.decode(oldRefreshToken) as any;
@@ -176,7 +191,7 @@ export class AuthService {
       },
       relations: ['staff', 'staff.role', 'staff.role.permissions'],
     });
-    
+
     console.log('Tokens in DB:', tokens);
     let validToken: RefreshToken | null = null;
 
@@ -189,11 +204,11 @@ export class AuthService {
     }
 
     if (!validToken || validToken.isRevoked) {
-      throw new Error('Refresh token không hợp lệ');
+      throw new InternalServerErrorException('Refresh token không hợp lệ');
     }
 
     if (validToken.expiresAt < new Date()) {
-      throw new Error('Refresh token đã hết hạn');
+      throw new InternalServerErrorException('Refresh token đã hết hạn');
     }
 
     const staff = validToken.staff;
@@ -233,7 +248,7 @@ export class AuthService {
     const refreshToken = req.cookies?.refreshToken;
 
     if (!refreshToken) {
-      throw new Error('Không tìm thấy token');
+      throw new InternalServerErrorException('Không tìm thấy token');
     }
 
     const tokens = await this.refreshTokenRepo.find({
@@ -251,7 +266,7 @@ export class AuthService {
     }
 
     if (!validToken) {
-      throw new Error('Token không hợp lệ');
+      throw new InternalServerErrorException('Token không hợp lệ');
     }
 
     validToken.isRevoked = true;
@@ -261,5 +276,17 @@ export class AuthService {
     res.clearCookie('refreshToken');
 
     return { message: 'Logout thành công' };
+  }
+
+  async getMe(req: Request) {
+    if (!req.user) {
+      throw new InternalServerErrorException(
+        'Không tìm thấy thông tin người dùng',
+      );
+    }
+
+    return {
+      user: req.user,
+    };
   }
 }

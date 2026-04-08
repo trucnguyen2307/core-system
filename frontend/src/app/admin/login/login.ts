@@ -3,16 +3,16 @@ import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { finalize } from 'rxjs/operators';
-import { AuthService } from '../../auth/auth.service'; 
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [FormsModule, CommonModule],
   templateUrl: './login.html',
-  styleUrls: ['./login.css']
+  styleUrls: ['./login.css'],
 })
-export class Login {
+export class AdminLogin {
   // Dependency Injection using the modern 'inject' function
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
@@ -55,27 +55,25 @@ export class Login {
     this.loading = true;
     this.error = '';
 
-    // We use the AuthService instead of calling HttpClient directly
-    this.authService.login(this.username, this.password)
+    this.authService
+      .login(
+        '/admin/auth/login',
+        {
+          email: this.username,
+          password: this.password,
+        },
+        '/admin/dashboard',
+      )
       .pipe(
         finalize(() => {
           this.loading = false;
-          this.cdr.detectChanges(); // Force UI update when loading stops
-        })
+          this.cdr.detectChanges();
+        }),
       )
       .subscribe({
-        next: (res: any) => {
-          // Use the helper method in AuthService to store tokens
-          this.authService.saveTokens(res.accessToken, res.refreshToken);
-          
-          // Redirect to the protected dashboard
-          this.router.navigate(['/admin/dashboard']);
-        },
         error: (err) => {
-          // Because of our errorInterceptor, the big red box won't show.
-          // We just catch the message here to show it under the input field.
           this.error = err?.error?.message || 'Invalid email or password';
-        }
+        },
       });
   }
 
@@ -88,7 +86,7 @@ export class Login {
     // Logic for registration (Add a register method to AuthService later)
     // For now, it stays similar to login structure
     console.log('Registering user...', this.username);
-    this.loading = false; 
+    this.loading = false;
   }
 
   // ================= HELPERS =================
