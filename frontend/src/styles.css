@@ -27,7 +27,7 @@
 }
 
 .admin-container {
-  @apply p-6 md:p-8 lg:p-10; 
+  @apply p-4; 
   min-height: 100%;
   max-width: 1600px;
   margin: 0 auto;
@@ -43,4 +43,12 @@
 
 .page-subtitle {
   @apply text-xs text-gray-400 font-medium tracking-widest uppercase;
+}
+
+.text-xs {
+  font-size: 10px !important;
+}
+
+.text-sm {
+  font-size: 12px;
 }

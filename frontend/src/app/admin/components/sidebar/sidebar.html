@@ -1,9 +1,9 @@
 <div
-  [class.w-72]="!isCollapsed()"
+  [class.w-64]="!isCollapsed()"
   [class.w-20]="isCollapsed()"
   class="h-full rounded-3xl bg-[#fdfdfd] border border-gray-100 shadow-[0_10px_40px_rgba(0,0,0,0.03)] transition-all duration-500 ease-in-out flex flex-col overflow-hidden relative"
 >
-  <div class="py-6 px-6 flex items-center min-h-24 relative">
+  <div class="py-4 px-3 flex items-center min-h-20 relative">
     <div
       class="flex items-center gap-3 transition-all duration-500 whitespace-nowrap"
       [class.opacity-0]="isCollapsed()"
@@ -15,8 +15,8 @@
     <button
       (click)="toggleSidebar()"
       class="w-8 h-8 flex items-center justify-center rounded-lg bg-white text-black border border-gray-100 shadow-sm hover:shadow-md cursor-pointer transition-all duration-300 absolute"
-      [class.right-6]="!isCollapsed()"
-      [class.left-6]="isCollapsed()"
+      [class.right-3]="!isCollapsed()"
+      [class.left-5]="isCollapsed()"
     >
       <ng-icon
         [name]="isCollapsed() ? 'heroChevronRight' : 'heroChevronLeft'"
@@ -25,7 +25,7 @@
     </button>
   </div>
 
-  <nav class="flex-1 px-4 no-scrollbar overflow-y-auto overflow-x-hidden">
+  <nav class="flex-1 px-3 no-scrollbar overflow-y-auto overflow-x-hidden">
     <ul class="space-y-3">
       <li *ngFor="let item of menuItems()">
         <a
@@ -40,7 +40,7 @@
             ></ng-icon>
           </div>
           <span
-            class="font-bold text-[10px] uppercase tracking-[0.2em] transition-all duration-500"
+            class="font-bold text-sm tracking-[0.2em] transition-all duration-500"
             [class.opacity-0]="isCollapsed()"
             [class.invisible]="isCollapsed()"
           >
@@ -68,8 +68,8 @@
         [class.invisible]="isCollapsed()"
         class="flex-1 text-left transition-all duration-500"
       >
-        <p class="text-[11px] font-black uppercase text-black truncate">{{ user()?.name ?? '' }}</p>
-        <p class="text-[9px] text-gray-400 tracking-widest uppercase">
+        <p class="text-sm font-black uppercase text-black truncate">{{ user()?.name ?? '' }}</p>
+        <p class="text-xs text-gray-400 tracking-widest uppercase">
           {{ user()?.role?.name ?? '' }}
         </p>
       </div>
@@ -77,10 +77,10 @@
 
     <div
       *ngIf="showUserMenu && !isCollapsed()"
-      class="absolute bottom-20 left-4 right-4 bg-white border border-gray-100 shadow-[0_20px_50px_rgba(0,0,0,0.1)] rounded-2xl p-2 z-50 animate-in fade-in slide-in-from-bottom-2"
+      class="absolute bottom-20 left-4 right-4 bg-white border border-gray-100 shadow-md rounded-xl p-2 z-50 animate-in fade-in slide-in-from-bottom-2"
     >
       <button
-        class="w-full flex items-center gap-3 p-3 text-[10px] font-bold uppercase tracking-widest text-gray-600 hover:text-black hover:bg-gray-50 rounded-xl transition-all"
+        class="w-full flex items-center gap-3 p-3 text-xs font-bold uppercase tracking-widest text-gray-600 hover:text-black hover:bg-gray-50 rounded-xl transition-all"
       >
         <ng-icon name="heroUserCircle" class="text-lg"></ng-icon>
         Hồ sơ
@@ -88,7 +88,7 @@
       <div class="h-px bg-gray-50 my-1"></div>
       <button
         (click)="logout()"
-        class="w-full flex items-center gap-3 p-3 text-[10px] font-bold uppercase tracking-widest text-red-500 hover:bg-red-50 rounded-xl transition-all"
+        class="w-full flex items-center gap-3 p-3 text-xs font-bold uppercase tracking-widest text-red-500 hover:bg-red-50 rounded-xl transition-all"
       >
         <ng-icon name="heroArrowRightOnRectangle" class="text-lg"></ng-icon>
         Đăng xuất

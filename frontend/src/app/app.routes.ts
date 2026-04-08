@@ -5,7 +5,7 @@ export const routes: Routes = [
   {
     path: 'admin/login',
     canActivate: [guestGuard],
-    loadComponent: () => import('@admin/login/login').then((m) => m.AdminLogin),
+    loadComponent: () => import('@admin/pages/login/login').then((m) => m.AdminLogin),
   },
 
   {

@@ -26,9 +26,6 @@ export class BaseController<
     return await this.service.findOne({ where: { id } as any });
   }
 
-  // Cannot use generic types (CreateDto, UpdateDto) directly in @ApiBody because Swagger requires a concrete class reference.
-  // Controllers extending BaseController should override these methods and add @ApiBody with specific DTO classes.
-
   @Post()
   async create(@Body() dto: CreateDto) {
     return await this.service.create(dto as any);
