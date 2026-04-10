@@ -8,6 +8,8 @@ import { StaffsModule } from './staffs/staffs.module';
 import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
 import { OrdersModule } from './orders/orders.module';
 import { OrderItemsModule } from './order-item/order-items.module';
+import { CategoriesModule } from './categories/categories.module';
+import { ProductsModule } from './products/products.module';
 
 @Module({
   imports: [
@@ -17,6 +19,7 @@ import { OrderItemsModule } from './order-item/order-items.module';
     StaffsModule,
     OrdersModule,
     OrderItemsModule,
+    CategoriesModule, ProductsModule
   ],
   providers: [
     {

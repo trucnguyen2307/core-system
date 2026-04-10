@@ -1,0 +1,43 @@
+<div class="p-6 space-y-6">
+  <div class="flex justify-between items-end border-b border-gray-100 pb-6">
+    <div>
+      <h1 class="text-2xl font-black uppercase tracking-[0.3em] text-black">Danh mục</h1>
+      <p class="text-[10px] text-gray-400 tracking-widest uppercase mt-1">Phân loại hệ thống Aura</p>
+    </div>
+    <button routerLink="create" class="px-6 py-2.5 bg-black text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-gray-800 transition-all shadow-lg">
+      + Thêm danh mục
+    </button>
+  </div>
+
+  <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-gray-50/50">
+          <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Mã Code</th>
+          <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400">Tên danh mục</th>
+          <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400 text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        <tr *ngFor="let cat of categories()" class="group hover:bg-gray-50/30 transition-all">
+          <td class="px-6 py-4">
+            <span class="px-2 py-1 rounded-md bg-gray-100 text-black text-[10px] font-bold border border-gray-200">
+              {{ cat.category_code }}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-sm font-bold text-gray-800 uppercase tracking-tight">{{ cat.name }}</td>
+          <td class="px-6 py-4 text-right">
+            <div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
+              <button [routerLink]="['edit', cat.category_code]" class="p-2 text-gray-400 hover:text-black">
+                <ng-icon name="heroPencilSquare" class="text-lg"></ng-icon>
+              </button>
+              <button (click)="deleteCategory(cat.category_code)" class="p-2 text-gray-300 hover:text-red-500">
+                <ng-icon name="heroTrash" class="text-lg"></ng-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -65,26 +65,48 @@ export class BaseService<
     });
   }
 
-  async delete(id: IdType): Promise<void> {
-    const whereCondition = { id } as FindOptionsWhere<T>;
+  // async delete(id: IdType): Promise<void> {
+  //   const whereCondition = { id } as FindOptionsWhere<T>;
 
-    const entity = await this.repo.findOne({
-      where: whereCondition,
-      withDeleted: true,
-    });
-    if (!entity) {
-      throw new NotFoundException(`Entity with id ${id} not found`);
-    }
-    if ('deletedAt' in entity) {
-      await this.repo.update(id, {
-        deletedAt: new Date(),
-      } as unknown as import('typeorm').QueryDeepPartialEntity<T>);
-    } else {
-      // Hard delete
-      await this.repo.delete(id);
-    }
+  //   const entity = await this.repo.findOne({
+  //     where: whereCondition,
+  //     withDeleted: true,
+  //   });
+  //   if (!entity) {
+  //     throw new NotFoundException(`Entity with id ${id} not found`);
+  //   }
+  //   if ('deletedAt' in entity) {
+  //     await this.repo.update(id, {
+  //       deletedAt: new Date(),
+  //     } as unknown as import('typeorm').QueryDeepPartialEntity<T>);
+  //   } else {
+  //     // Hard delete
+  //     await this.repo.delete(id);
+  //   }
+  // }
+// Tìm đến hàm delete trong file BaseService.ts của bạn
+async delete(id: IdType): Promise<any> { // Đổi void thành any
+  const whereCondition = { id } as FindOptionsWhere<T>;
+
+  const entity = await this.repo.findOne({
+    where: whereCondition,
+    withDeleted: true,
+  });
+
+  if (!entity) {
+    throw new NotFoundException(`Entity with id ${id} not found`);
   }
 
+  if ('deletedAt' in entity) {
+    await this.repo.update(id, {
+      deletedAt: new Date(),
+    } as unknown as import('typeorm').QueryDeepPartialEntity<T>);
+    return { id, softDeleted: true }; // Trả về object thay vì không trả gì
+  } else {
+    await this.repo.delete(id);
+    return { id, hardDeleted: true }; // Trả về object
+  }
+}
   async findOne(options: FindOneOptions<T>): Promise<T | null> {
     return await this.repo.findOne(options);
   }

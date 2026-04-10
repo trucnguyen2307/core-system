@@ -22,6 +22,7 @@ export class SidebarComponent {
   private allMenuItems = [
     { icon: 'heroChartBar', label: 'Thống kê', route: '/admin/dashboard', module: 'dashboard' },
     { icon: 'heroUsers', label: 'Nhân viên', route: '/admin/staffs', module: 'staffs' },
+   { icon: 'heroTag', label: 'Danh mục', route: '/admin/categories', module: 'categories' },
     {
       icon: 'heroShieldCheck',
       label: 'Phân quyền',
@@ -38,7 +39,7 @@ export class SidebarComponent {
     const userModules = this.authService.userModules();
 
     return this.allMenuItems.filter((item) => {
-      if (item.module === 'dashboard') return true;
+      if (item.module === 'dashboard'|| item.module === 'products' || item.module === 'categories') return true;
 
       return userModules.includes(item.module);
     });

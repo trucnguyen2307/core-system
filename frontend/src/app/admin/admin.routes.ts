@@ -16,6 +16,15 @@ export const ADMIN_ROUTES: Routes = [
         path: 'staffs',
         loadChildren: () => import('@admin/pages/staff/staff.routes').then((m) => m.STAFF_ROUTES),
       },
+      {
+        path: 'products',
+        loadChildren: () => import('./pages/products/product.routes').then((m) => m.PRODUCT_ROUTES),
+      },
+   
+      {
+         path: 'categories',
+         loadChildren: () => import('./pages/categories/category.routes').then((m) => m.CATEGORY_ROUTES),
+       },
     ],
   },
 ];
