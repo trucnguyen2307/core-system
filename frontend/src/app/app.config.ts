@@ -23,6 +23,7 @@ import {
   heroChevronLeft,
   heroChevronRight,
   heroCube,
+  heroTag,
   heroCubeTransparent,
   heroLockClosed,
   heroMagnifyingGlass,
@@ -31,6 +32,7 @@ import {
   heroShieldCheck,
   heroShoppingCart,
   heroTrash,
+
   heroUserCircle,
   heroUsers,
 } from '@ng-icons/heroicons/outline';
@@ -70,6 +72,7 @@ export const appConfig: ApplicationConfig = {
       heroCubeTransparent,
       heroArrowTrendingUp,
       heroCube,
+      heroTag,
       heroShoppingCart,
     }),
 

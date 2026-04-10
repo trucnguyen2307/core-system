@@ -27,13 +27,13 @@ async function bootstrap() {
 
   app.enableCors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.includes(origin)|| origin.includes('localhost')) {
         callback(null, true);
       } else {
         callback(new Error('Not allowed by CORS policy'));
       }
     },
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS ',
     credentials: true,
   });
 

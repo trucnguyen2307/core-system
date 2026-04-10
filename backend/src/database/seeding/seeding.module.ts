@@ -15,17 +15,19 @@ import { PermissionsModule } from 'src/modules/admin/permissions/permissions.mod
 import { StaffsModule } from 'src/modules/admin/staffs/staffs.module';
 import { OrderSeed } from './seeds/order.seed';
 import { Order } from 'src/modules/admin/orders/orders.entity';
+import { Category } from 'src/modules/admin/categories/entities/category.entity';
+import { CategoriesSeed } from './seeds/category.seed';
 
 @Module({
   imports: [
     AppConfigModule,
     DatabaseModule,
-    TypeOrmModule.forFeature([Permission, Role, Staff, Order]),
+    TypeOrmModule.forFeature([Permission, Role, Staff, Order, Category]),
     DiscoveryModule,
     RolesModule,
     PermissionsModule,
     StaffsModule,
   ],
-  providers: [PermissionSeed, RoleSeed, StaffSeed, SeedingService, OrderSeed],
+  providers: [PermissionSeed, RoleSeed, StaffSeed, SeedingService, OrderSeed, CategoriesSeed],
 })
 export class SeedingModule {}
