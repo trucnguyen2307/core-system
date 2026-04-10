@@ -13,17 +13,19 @@ import { DiscoveryModule } from '@nestjs/core';
 import { RolesModule } from 'src/modules/admin/roles/roles.module';
 import { PermissionsModule } from 'src/modules/admin/permissions/permissions.module';
 import { StaffsModule } from 'src/modules/admin/staffs/staffs.module';
+import { OrderSeed } from './seeds/order.seed';
+import { Order } from 'src/modules/admin/orders/orders.entity';
 
 @Module({
   imports: [
     AppConfigModule,
     DatabaseModule,
-    TypeOrmModule.forFeature([Permission, Role, Staff]),
+    TypeOrmModule.forFeature([Permission, Role, Staff, Order]),
     DiscoveryModule,
     RolesModule,
     PermissionsModule,
     StaffsModule,
   ],
-  providers: [PermissionSeed, RoleSeed, StaffSeed, SeedingService],
+  providers: [PermissionSeed, RoleSeed, StaffSeed, SeedingService, OrderSeed],
 })
 export class SeedingModule {}

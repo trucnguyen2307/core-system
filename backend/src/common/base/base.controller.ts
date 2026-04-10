@@ -1,6 +1,6 @@
 import { Body, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { BaseService } from './base.service';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam } from '@nestjs/swagger';
 import { Permissions } from '../decorators/permission.decorator';
 
 @ApiBearerAuth()
@@ -22,6 +22,7 @@ export class BaseController<
 
   // 'id' can be of type string or number
   @Get(':id')
+  @ApiParam({ name: 'id', type: String, description: 'ID của bản ghi' })
   async findOne(@Param('id') id: IdType) {
     return await this.service.findOne({ where: { id } as any });
   }
@@ -39,6 +40,7 @@ export class BaseController<
 
   // 'id' can be of type string or number
   @Delete(':id')
+  @ApiParam({ name: 'id', type: String })
   async remove(@Param('id') id: IdType) {
     return await this.service.delete(id);
   }

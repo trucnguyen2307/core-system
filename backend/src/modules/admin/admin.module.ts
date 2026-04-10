@@ -6,9 +6,18 @@ import { PermissionsModule } from './permissions/permissions.module';
 import { RolesModule } from './roles/roles.module';
 import { StaffsModule } from './staffs/staffs.module';
 import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
+import { OrdersModule } from './orders/orders.module';
+import { OrderItemsModule } from './order-item/order-items.module';
 
 @Module({
-  imports: [AuthModule, RolesModule, PermissionsModule, StaffsModule],
+  imports: [
+    AuthModule,
+    RolesModule,
+    PermissionsModule,
+    StaffsModule,
+    OrdersModule,
+    OrderItemsModule,
+  ],
   providers: [
     {
       provide: APP_GUARD,
@@ -19,6 +28,13 @@ import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
       useClass: PermissionGuard,
     },
   ],
-  exports: [AuthModule, RolesModule, PermissionsModule, StaffsModule],
+  exports: [
+    AuthModule,
+    RolesModule,
+    PermissionsModule,
+    StaffsModule,
+    OrdersModule,
+    OrderItemsModule,
+  ],
 })
 export class AdminModule {}
