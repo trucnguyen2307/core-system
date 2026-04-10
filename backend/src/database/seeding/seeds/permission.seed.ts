@@ -6,6 +6,7 @@ import { Permission } from 'src/modules/admin/permissions/permissions.entity';
 import { StaffsController } from 'src/modules/admin/staffs/staffs.controller';
 import { RolesController } from 'src/modules/admin/roles/roles.controller';
 import { PermissionsController } from 'src/modules/admin/permissions/permissions.controller';
+import { CategoriesController } from 'src/modules/admin/categories/categories.controller';
 
 const PERMISSIONS_METADATA_KEY = 'permissions';
 const ENTITY_METADATA_KEY = 'entity';
@@ -27,6 +28,7 @@ export class PermissionSeed {
       StaffsController,
       RolesController,
       PermissionsController,
+      CategoriesController,
     ];
 
     const permissionsToInsert: Partial<Permission>[] = [];

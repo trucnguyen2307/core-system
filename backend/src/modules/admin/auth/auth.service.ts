@@ -110,19 +110,19 @@ export class AuthService {
 
       if (!staff) {
         throw new InternalServerErrorException(
-          'Email hoặc mật khẩu không đúng',
+          'Invalid email or password',
         );
       }
 
-      if (staff.status !== AccountStatus.ACTIVE) {
-        throw new InternalServerErrorException('Tài khoản chưa được kích hoạt');
+     if (staff.status?.toString().toLowerCase() !== 'active') {
+        throw new InternalServerErrorException('Account is not activated');
       }
 
       const isValid = await bcrypt.compare(dto.password, staff.password);
 
       if (!isValid) {
         throw new InternalServerErrorException(
-          'Email hoặc mật khẩu không đúng',
+          'Invalid email or password',
         );
       }
 
