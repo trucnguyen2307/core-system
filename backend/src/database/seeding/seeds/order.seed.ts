@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Order } from 'src/modules/admin/orders/orders.entity';
 import { Staff } from 'src/modules/admin/staffs/staffs.entity';
+import { Product } from 'src/modules/admin/products/entities/product.entity'; // 👈 Cần thêm cái này
 import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { DeliveryType } from 'src/common/enums/delivery-type.enum';
 
@@ -13,59 +14,64 @@ export class OrderSeed {
     private readonly orderRepo: Repository<Order>,
     @InjectRepository(Staff)
     private readonly staffRepo: Repository<Staff>,
+    @InjectRepository(Product)
+    private readonly productRepo: Repository<Product>, // 👈 Inject thêm bảng Product
   ) {}
 
   async run(): Promise<void> {
-    // 1. Kiểm tra xem đã có data chưa, nếu có rồi thì bỏ qua
     const count = await this.orderRepo.count();
     if (count > 0) return;
 
-    // 2. Tìm một nhân viên (Staff) có sẵn từ StaffSeed để gán cho đơn hàng (có thể null nếu không tìm thấy)
     const staff = await this.staffRepo.findOne({
       where: { email: 'staff1@gmail.com' },
     });
     const staffId = staff ? staff.id : null;
 
-    // Giả lập một user_id (Vì hệ thống chưa có UserSeed, ta dùng một UUID hợp lệ)
-    const dummyUserId = '123e4567-e89b-12d3-a456-426614174000';
+    const products = await this.productRepo.find();
+    if (products.length === 0) {
+      console.log('⚠️ Hãy seed Products trước!');
+      return;
+    }
 
+    const dummyUserId = '123e4567-e89b-12d3-a456-426614174000';
     const ordersToInsert: Partial<Order>[] = [];
 
-    // 3. Tạo 5 đơn hàng mẫu
-    for (let i = 1; i <= 5; i++) {
-      // Đổi qua lại giữa các loại giao hàng để test
+    for (let i = 0; i < products.length; i++) {
+      const product = products[i];
+
+      // 1. Loại giao hàng (1 chữ số)
+      const deliveryValue = i % 2 === 0 ? '1' : '2';
       const deliveryType =
-        i % 2 === 0 ? DeliveryType.EXPRESS : DeliveryType.STANDARD;
+        i % 2 === 0 ? DeliveryType.STANDARD : DeliveryType.EXPRESS;
 
-      // Giả lập ID sản phẩm (7 chữ số)
-      const dummyProductId = `100000${i}`;
+      // 2. ID sản phẩm (7 ký tự) - LẤY TRỰC TIẾP TỪ PRODUCT_CODE
+      // Ví dụ: 'GA00001'
+      const productCodePart = product.product_code;
 
-      // Sinh 8 số ngẫu nhiên cho mã đơn hàng
+      // 3. Số đơn đặt hàng (8 chữ số ngẫu nhiên)
       const randomOrderNum = Math.floor(
         10000000 + Math.random() * 90000000,
       ).toString();
 
-      // Ghép mã 16 chữ số: Loại giao hàng (1) + Product ID (7) + Random (8)
-      const orderCode = `${deliveryType}${dummyProductId}${randomOrderNum}`;
+      // GHÉP MÃ: 1 + 7 + 8 = 16 ký tự
+      const orderCode = `${deliveryValue}${productCodePart}${randomOrderNum}`;
 
       ordersToInsert.push({
         order_code: orderCode,
         user_id: dummyUserId,
         staff_id: staffId,
-        status: i === 1 ? OrderStatus.SHIPPED : OrderStatus.PENDING, // Cho đơn đầu tiên trạng thái SHIPPED
+        status: i === 0 ? OrderStatus.SHIPPED : OrderStatus.PENDING,
         delivery_type: deliveryType,
-        total_amount: 150000 + i * 25000, // Giá tiền ngẫu nhiên
-        // Định dạng WKT (Well-Known Text) cho LINESTRING tọa độ
+        total_amount: product.price * 1.1,
         shipping_address: 'LINESTRING(106.7009 10.7769, 106.7015 10.7775)',
       });
     }
 
-    // 4. Lưu vào database
     const newOrders = this.orderRepo.create(ordersToInsert);
     await this.orderRepo.save(newOrders);
 
     console.log(
-      `--- [Seed] Đã thêm mới ${ordersToInsert.length} đơn hàng mẫu vào hệ thống.`,
+      `--- [Seed] Đã tạo đơn hàng với Product Code: ${products[0].product_code}`,
     );
   }
 }

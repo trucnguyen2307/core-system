@@ -1,5 +1,15 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, CreateDateColumn, UpdateDateColumn, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  CreateDateColumn,
+  UpdateDateColumn,
+  JoinColumn,
+  OneToMany,
+} from 'typeorm';
 import { Category } from 'src/modules/admin/categories/entities/category.entity';
+import { OrderItem } from '../../order-item/order-items.entity';
 
 @Entity('products')
 export class Product {
@@ -27,6 +37,9 @@ export class Product {
   @ManyToOne(() => Category, (category) => category.products)
   @JoinColumn({ name: 'category_id' })
   category: Category;
+
+  @OneToMany(() => OrderItem, (orderItem) => orderItem.product_id)
+  order_items: OrderItem[];
 
   @CreateDateColumn()
   created_at: Date;

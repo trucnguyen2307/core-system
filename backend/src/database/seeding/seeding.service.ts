@@ -4,6 +4,8 @@ import { RoleSeed } from './seeds/role.seed';
 import { StaffSeed } from './seeds/staff.seed';
 import { OrderSeed } from './seeds/order.seed';
 import { CategoriesSeed } from './seeds/category.seed';
+import { ProductSeed } from './seeds/product.seed';
+import { OrderItemSeed } from './seeds/order-item.seed';
 
 @Injectable()
 export class SeedingService {
@@ -13,6 +15,8 @@ export class SeedingService {
     private readonly staffSeed: StaffSeed,
     private readonly orderSeed: OrderSeed,
     private readonly categoriesSeed: CategoriesSeed,
+    private readonly productSeed: ProductSeed,
+    private readonly orderItemSeed: OrderItemSeed,
   ) {}
 
   async run(): Promise<void> {
@@ -20,7 +24,9 @@ export class SeedingService {
     await this.roleSeed.run();
     await this.permissionSeed.run();
     await this.staffSeed.run();
-    await this.orderSeed.run();
     await this.categoriesSeed.run();
+    await this.productSeed.run();
+    await this.orderSeed.run();
+    await this.orderItemSeed.run();
   }
 }
