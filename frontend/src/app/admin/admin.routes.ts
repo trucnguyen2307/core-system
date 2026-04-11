@@ -25,10 +25,13 @@ export const ADMIN_ROUTES: Routes = [
         path: 'products',
         loadChildren: () => import('./pages/products/product.routes').then((m) => m.PRODUCT_ROUTES),
       },
-   
       {
          path: 'categories',
          loadChildren: () => import('./pages/categories/category.routes').then((m) => m.CATEGORY_ROUTES),
+       },
+        {
+         path: 'orders',
+         loadChildren: () => import('./pages/orders/order.routes').then((m) => m.ORDER_ROUTES),
        },
     ],
   },
