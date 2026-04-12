@@ -43,8 +43,8 @@ export class PermissionGuard {
       update: 'UPDATE',
       delete: 'DELETE',
       remove: 'DELETE',
-      findAll: 'VIEW',
-      findOne: 'VIEW',
+      findAll: 'LIST',
+      findOne: 'DETAIL',
     };
 
     const action = actionMap[methodName];
