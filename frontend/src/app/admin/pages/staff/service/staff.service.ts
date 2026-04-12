@@ -3,6 +3,8 @@ import { BaseService } from 'src/app/core/services/base.service';
 
 import { Observable } from 'rxjs';
 import { Staff } from '../model/staff.model';
+import { PaginatedResponse } from '@models/pagination-model';
+import { CreateStaffPayload, UpdateStaffPayload } from '../model/staff.dto';
 
 @Injectable({ providedIn: 'root' })
 export class StaffService extends BaseService {
@@ -12,19 +14,25 @@ export class StaffService extends BaseService {
     return this.getMany<Staff>(this.endpoint);
   }
 
+  paginate(params: { page?: number; limit?: number; [key: string]: any }): Observable<
+    PaginatedResponse<Staff>
+  > {
+    return this.getPaginated<Staff>(this.endpoint, params);
+  }
+
   getById(id: string): Observable<Staff> {
     return this.getOne<Staff>(this.endpoint, id);
   }
 
-  add(payload: Partial<Staff>): Observable<Staff> {
+  add(payload: CreateStaffPayload): Observable<Staff> {
     return this.create<Staff>(this.endpoint, payload);
   }
 
-  edit(id: string, payload: Partial<Staff>): Observable<Staff> {
+  edit(id: string, payload: UpdateStaffPayload): Observable<Staff> {
     return this.update<Staff>(this.endpoint, id, payload);
   }
 
-  remove(id: string): Observable<Staff> {
-    return this.delete<Staff>(this.endpoint, id);
+  remove(id: string): Observable<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }> {
+    return this.delete<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }>(this.endpoint, id);
   }
 }

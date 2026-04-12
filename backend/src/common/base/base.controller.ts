@@ -2,6 +2,7 @@ import { Body, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { BaseService } from './base.service';
 import { ApiBearerAuth, ApiParam } from '@nestjs/swagger';
 import { Permissions } from '../decorators/permission.decorator';
+import type { FindManyOptions, FindOneOptions } from 'typeorm';
 
 @ApiBearerAuth()
 export class BaseController<
@@ -15,16 +16,24 @@ export class BaseController<
     private readonly entityName: string,
   ) {}
 
+  protected getFindAllOptions(): FindManyOptions<T> {
+    return {};
+  }
+
+  protected getFindOneOptions(id: IdType): FindOneOptions<T> {
+    return { where: { id } as any };
+  }
+
   @Get()
   async findAll(@Query('page') page = 1, @Query('limit') limit = 10) {
-    return await this.service.paginate({}, page, limit);
+    return await this.service.paginate(this.getFindAllOptions(), page, limit);
   }
 
   // 'id' can be of type string or number
   @Get(':id')
   @ApiParam({ name: 'id', type: String, description: 'ID của bản ghi' })
   async findOne(@Param('id') id: IdType) {
-    return await this.service.findOne({ where: { id } as any });
+    return await this.service.findOne(this.getFindOneOptions(id));
   }
 
   @Post()

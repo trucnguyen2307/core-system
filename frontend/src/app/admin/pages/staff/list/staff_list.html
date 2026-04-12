@@ -1,8 +1,6 @@
 <app-table-list
   [columns]="staffColumns"
-  [data]="staffs()"
-  [loading]="loading()"
-  [totalItems]="totalItems()"
+  [fetch]="listStaffs"
   (actionClick)="handleTableAction($event)"
 >
 </app-table-list>

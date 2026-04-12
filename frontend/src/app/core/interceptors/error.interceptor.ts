@@ -1,12 +1,13 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
 import { inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, Location } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const toastr = inject(ToastrService);
   const platformId = inject(PLATFORM_ID);
+  const location = inject(Location);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
@@ -14,6 +15,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       const status = error.status;
       const serverMessage = error.error?.message;
+
+      if (status === 403) {
+        location.back();
+        return throwError(() => error);
+      }
 
       if (
         serverMessage === 'JWT_EXPIRED' ||

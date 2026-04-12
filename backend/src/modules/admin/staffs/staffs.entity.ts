@@ -16,7 +16,6 @@ import { AccountType } from 'src/common/enums/account-type.enum';
 
 @Entity('staffs')
 export class Staff {
-  @Exclude()
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -45,7 +44,6 @@ export class Staff {
   status: AccountStatus;
 
   // 🔗 RELATION
-  @Exclude()
   @Column()
   role_id: number;
 
