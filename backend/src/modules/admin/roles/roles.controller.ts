@@ -5,6 +5,7 @@ import { CreateRoleDto } from './dto/CreateRoleDto';
 import { UpdateRoleDto } from './dto/UpdateRoleDto';
 import { Role } from './roles.entity';
 import { RolesService } from './roles.service';
+import type { FindManyOptions, FindOneOptions } from 'typeorm';
 
 @ApiTags('Roles')
 @SetMetadata('entity', 'ROLE')
@@ -17,5 +18,13 @@ export class RolesController extends BaseController<
 > {
   constructor(private readonly rolesService: RolesService) {
     super(rolesService, 'ROLE');
+  }
+
+  protected override getFindAllOptions(): FindManyOptions<Role> {
+    return { relations: { permissions: true } };
+  }
+
+  protected override getFindOneOptions(id: number): FindOneOptions<Role> {
+    return { where: { id } as any, relations: { permissions: true } };
   }
 }

@@ -1,0 +1,37 @@
+<div class="px-2">
+  <app-generic-form
+    [title]="title()"
+    [form]="form"
+    [fields]="fields()"
+    [loading]="loading()"
+    [showCancel]="true"
+    [submitLabel]="isEdit() ? 'Cập nhật' : 'Tạo nhân viên'"
+    cancelLabel="Quay lại"
+    (submitted)="onSubmit($event)"
+    (canceled)="onCancel()"
+  ></app-generic-form>
+
+  @if (selectedRole()) {
+    <div
+      class="mt-6 glass-card rounded-2xl border border-gray-100 bg-white/70 backdrop-blur-xl shadow-sm px-8 py-6"
+    >
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold tracking-wider uppercase text-gray-900">Quyền của vai trò</h3>
+        <span class="text-xs font-bold text-gray-700">{{ selectedRole()!.name }}</span>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        @for (p of selectedRole()!.permissions || []; track p.id) {
+          <span
+            class="inline-flex items-center px-3 py-1 rounded-full bg-gray-50 text-gray-700 border border-gray-200/50 text-xs font-medium"
+          >
+            {{ p.code }}
+          </span>
+        }
+        @if ((selectedRole()!.permissions || []).length === 0) {
+          <span class="text-xs text-gray-400 font-medium">Vai trò này chưa có quyền</span>
+        }
+      </div>
+    </div>
+  }
+</div>

@@ -32,6 +32,15 @@ export class UpdateStaffDto {
   @IsOptional()
   roleId?: number;
 
+  @ApiProperty({
+    example: 2,
+    description: 'ID của role (snake_case) nếu muốn đổi role cho staff',
+    required: false,
+  })
+  @IsNumber()
+  @IsOptional()
+  role_id?: number;
+
   @ApiProperty({ example: AccountStatus.ACTIVE, enum: AccountStatus })
   @IsEnum(AccountStatus)
   @IsOptional()

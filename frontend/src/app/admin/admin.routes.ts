@@ -17,6 +17,11 @@ export const ADMIN_ROUTES: Routes = [
         loadChildren: () => import('@admin/pages/staff/staff.routes').then((m) => m.STAFF_ROUTES),
       },
       {
+        path: 'permissions',
+        loadChildren: () =>
+          import('@admin/pages/permission/permission.routes').then((m) => m.PERMISSION_ROUTES),
+      },
+      {
         path: 'products',
         loadChildren: () => import('./pages/products/product.routes').then((m) => m.PRODUCT_ROUTES),
       },
