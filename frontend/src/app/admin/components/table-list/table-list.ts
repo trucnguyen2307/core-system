@@ -9,6 +9,7 @@ import {
 } from './model/table-list.interface';
 import { Observable } from 'rxjs';
 import { PaginatedResponse } from '@models/pagination-model';
+import { RouterModule } from '@angular/router';
 
 type TableFetchFn<T> = (
   params: { page: number; limit: number } & Record<string, any>,
@@ -17,7 +18,7 @@ type TableFetchFn<T> = (
 @Component({
   selector: 'app-table-list',
   standalone: true,
-  imports: [CommonModule, NgIconComponent],
+  imports: [CommonModule, RouterModule, NgIconComponent],
   templateUrl: './table-list.html',
 })
 export class TableListComponent<T extends Record<string, any> = any> {
@@ -27,6 +28,10 @@ export class TableListComponent<T extends Record<string, any> = any> {
 
   showAdd = input<boolean>(true);
   addLabel = input<string>('Thêm mới');
+
+  title = input<string | null>(null);
+  subtitle = input<string | null>(null);
+  breadcrumbs = input<{ label: string; link?: string }[]>([]);
 
   rowKey = input<string>('id');
 

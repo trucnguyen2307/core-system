@@ -1,11 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { GenericFormComponent } from '@admin/components/generic-form/generic-form';
 import { GenericFormField } from '@admin/components/generic-form/model/generic-form.interface';
 import { AccountStatus } from '../model/staff.model';
-import { CreateStaffPayload, UpdateStaffPayload } from '../model/staff.dto';
 import { StaffService } from '../service/staff.service';
 import { RolesService } from '@admin/pages/roles/service/roles.service';
 import { Role } from '@admin/pages/roles/model/role.model';
@@ -14,7 +13,7 @@ import Swal from 'sweetalert2';
 @Component({
   selector: 'app-staff-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, GenericFormComponent],
+  imports: [CommonModule, ReactiveFormsModule, GenericFormComponent],
   templateUrl: './staff_detail.html',
 })
 export class StaffDetail {
@@ -29,8 +28,7 @@ export class StaffDetail {
   isEdit = signal(false);
   staffId = signal<string | null>(null);
 
-  readonly title = computed(() => (this.isEdit() ? 'Cập nhật nhân viên' : 'Thêm mới nhân viên'));
-
+  // Form Model định nghĩa cấu trúc dữ liệu
   private readonly formModelDefaults = {
     name: '',
     email: '',
@@ -39,28 +37,30 @@ export class StaffDetail {
     status: AccountStatus.ACTIVE as AccountStatus,
   };
 
+  // Cấu hình các field truyền vào Generic Form
   readonly fields = computed<GenericFormField<typeof this.formModelDefaults>[]>(() => [
-    { key: 'name', label: 'Họ tên', type: 'text', required: true },
-    { key: 'email', label: 'Email', type: 'email', required: true },
-    ...(this.isEdit()
-      ? [
-          {
-            key: 'password' as const,
-            label: 'Mật khẩu mới',
-            type: 'password' as const,
-            required: false,
-            hint: 'Để trống nếu không đổi mật khẩu',
-          },
-        ]
-      : [
-          {
-            key: 'password' as const,
-            label: 'Mật khẩu',
-            type: 'password' as const,
-            required: true,
-            hint: 'Tối thiểu 6 ký tự',
-          },
-        ]),
+    {
+      key: 'name',
+      label: 'Họ tên nhân viên',
+      type: 'text',
+      required: true,
+      placeholder: 'Ví dụ: Nguyễn Văn A',
+    },
+    {
+      key: 'email',
+      label: 'Địa chỉ Email',
+      type: 'email',
+      required: true,
+      placeholder: 'email@company.com',
+    },
+    {
+      key: 'password',
+      label: this.isEdit() ? 'Mật khẩu mới' : 'Mật khẩu',
+      type: 'password',
+      showPasswordToggle: true, // Hiện nút xem mật khẩu
+      required: !this.isEdit(), // Edit thì không bắt buộc
+      hint: this.isEdit() ? 'Để trống nếu không muốn đổi' : 'Tối thiểu 6 ký tự',
+    },
     {
       key: 'role_id',
       label: 'Vai trò',
@@ -73,7 +73,7 @@ export class StaffDetail {
     },
     {
       key: 'status',
-      label: 'Trạng thái',
+      label: 'Trạng thái hoạt động',
       type: 'select',
       options: [
         { label: 'Hoạt động', value: AccountStatus.ACTIVE },
@@ -83,104 +83,61 @@ export class StaffDetail {
     },
   ]);
 
+  // Khởi tạo FormGroup
   form = this.fb.group({
+    avatar: [''],
     name: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.minLength(6)]],
     role_id: [null as number | null, [Validators.required]],
-    status: [AccountStatus.ACTIVE],
-  });
-
-  readonly selectedRole = computed(() => {
-    const roleId = this.form.get('role_id')?.value;
-    if (roleId == null) return null;
-    return this.roles().find((r) => r.id === Number(roleId)) ?? null;
+    status: [AccountStatus.PENDING],
   });
 
   constructor() {
+    // Load danh sách roles cho selectbox
     this.rolesService.paginate({ page: 1, limit: 1000 }).subscribe({
       next: (res) => this.roles.set(res.data),
-      error: () => this.roles.set([]),
     });
 
-    const id = this.route.snapshot.params['id'] as string | undefined;
+    // Check chế độ Edit hay Create
+    const id = this.route.snapshot.params['id'];
     if (id) {
       this.isEdit.set(true);
       this.staffId.set(id);
-      this.staffService.getById(id).subscribe({
-        next: (staff) => {
-          this.form.patchValue({
-            name: staff.name ?? '',
-            email: staff.email ?? '',
-            role_id: (staff as any).role_id ?? staff.role?.id ?? null,
-            status: staff.status ?? AccountStatus.ACTIVE,
-          });
-        },
-      });
-    } else {
-      this.isEdit.set(false);
-      this.staffId.set(null);
-      this.form.get('password')?.addValidators([Validators.required]);
-      this.form.get('password')?.updateValueAndValidity();
+      this.loadStaffData(id);
     }
   }
 
-  onSubmit(payload: typeof this.formModelDefaults) {
-    this.loading.set(true);
-    if (!this.isEdit()) {
-      const createPayload: CreateStaffPayload = {
-        name: payload.name,
-        email: payload.email,
-        password: payload.password,
-        role_id: Number(payload.role_id),
-        status: payload.status,
-      };
-
-      this.staffService.add(createPayload).subscribe({
-        next: () => {
-          this.loading.set(false);
-          this.router.navigate(['/admin/staffs']);
-        },
-        error: () => {
-          this.loading.set(false);
-        },
-      });
-      return;
-    }
-
-    const id = this.staffId();
-    if (!id) {
-      this.loading.set(false);
-      return;
-    }
-
-    const updatePayload: UpdateStaffPayload = {
-      name: payload.name,
-      email: payload.email,
-      role_id: payload.role_id == null ? undefined : Number(payload.role_id),
-      status: payload.status,
-    };
-    if (payload.password && payload.password.trim().length > 0) {
-      updatePayload.password = payload.password;
-    }
-
-    this.staffService.edit(id, updatePayload).subscribe({
-      next: () => {
-        this.loading.set(false);
-
-        Swal.fire({
-          title: 'Thành công!',
-          text: 'Thông tin nhân viên đã được cập nhật.',
-          icon: 'success',
+  private loadStaffData(id: string) {
+    this.staffService.getById(id).subscribe({
+      next: (staff) => {
+        this.form.patchValue({
+          name: staff.name ?? '',
+          email: staff.email ?? '',
+          role_id: staff.role?.id ?? (staff as any).role_id ?? null,
+          status: staff.status ?? AccountStatus.ACTIVE,
         });
       },
-      error: (err) => {
+    });
+  }
+
+  onSubmit(payload: any) {
+    this.loading.set(true);
+
+    // Xử lý logic gửi API (Create hoặc Update)
+    const request$ = this.isEdit()
+      ? this.staffService.edit(this.staffId()!, payload)
+      : this.staffService.add(payload);
+
+    request$.subscribe({
+      next: () => {
         this.loading.set(false);
-        Swal.fire({
-          title: 'Lỗi!',
-          text: 'Không thể cập nhật thông tin. Vui lòng thử lại.',
-          icon: 'error',
-        });
+        Swal.fire('Thành công', 'Dữ liệu đã được lưu', 'success');
+        this.router.navigate(['/admin/staffs']);
+      },
+      error: () => {
+        this.loading.set(false);
+        Swal.fire('Thất bại', 'Vui lòng kiểm tra lại thông tin', 'error');
       },
     });
   }

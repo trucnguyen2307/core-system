@@ -5,4 +5,3 @@ export interface Permission {
   module: string;
   description?: string | null;
 }
-

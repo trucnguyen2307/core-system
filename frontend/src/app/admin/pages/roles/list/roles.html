@@ -1,0 +1,9 @@
+<app-table-list
+  [breadcrumbs]="[{ label: 'Trang chủ', link: '/admin' }, { label: 'Phân quyền & Vai trò' }]"
+  [title]="'Danh sách vai trò'"
+  [subtitle]="'Quản lý quyền truy cập và chức năng của từng nhóm người dùng'"
+  [columns]="roleColumns"
+  [fetch]="listRoles"
+  (actionClick)="handleTableAction($event)"
+>
+</app-table-list>

@@ -4,8 +4,8 @@
  */
 export enum AccountStatus {
   ACTIVE = 'active',
-  PENDING = 'pending',
   BLOCKED = 'blocked',
+  PENDING = 'pending',
 }
 
 /**

@@ -6,4 +6,3 @@ export interface Role {
   description?: string | null;
   permissions?: Permission[];
 }
-

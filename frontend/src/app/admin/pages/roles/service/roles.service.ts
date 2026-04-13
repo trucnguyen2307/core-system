@@ -1,17 +1,44 @@
 import { Injectable } from '@angular/core';
-import { BaseService } from '@core/services/base.service';
+import { BaseService } from '@core/services/base.service'; // Đường dẫn của bạn
+import { Role } from '../model/role.model';
 import { Observable } from 'rxjs';
 import { PaginatedResponse } from '@models/pagination-model';
-import { Role } from '../model/role.model';
 
 @Injectable({ providedIn: 'root' })
 export class RolesService extends BaseService {
-  private readonly endpoint = '/admin/roles';
+  private readonly endpoint = '/admin/roles'; // Định nghĩa endpoint duy nhất tại đây
 
-  paginate(params: { page?: number; limit?: number; [key: string]: any }): Observable<
-    PaginatedResponse<Role>
-  > {
+  // Hàm paginate cho danh sách
+  paginate(params: {
+    page?: number;
+    limit?: number;
+    [key: string]: any;
+  }): Observable<PaginatedResponse<Role>> {
     return this.getPaginated<Role>(this.endpoint, params);
   }
-}
 
+  // Hàm lấy chi tiết
+  getById(id: string | number) {
+    return this.getOne<Role>(this.endpoint, id);
+  }
+
+  // Hàm tạo mới (Chuyển tiếp vào BaseService.create)
+  add(payload: any): Observable<Role> {
+    return this.create<Role>(this.endpoint, payload);
+  }
+
+  // Hàm cập nhật (Chuyển tiếp vào BaseService.update)
+  edit(id: string | number, payload: any): Observable<Role> {
+    return this.update<Role>(this.endpoint, id, payload);
+  }
+
+  // Hàm xóa
+  remove(
+    id: string | number,
+  ): Observable<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }> {
+    return this.delete<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }>(
+      this.endpoint,
+      id,
+    );
+  }
+}

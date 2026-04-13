@@ -1,0 +1,94 @@
+<app-generic-form
+  [title]="isEdit() ? 'Cập nhật vai trò' : 'Tạo vai trò mới'"
+  [subtitle]="'Quản lý tên, mô tả và phân quyền chi tiết cho nhóm người dùng'"
+  [breadcrumbs]="[
+    { label: 'Vai trò', link: '/admin/roles' },
+    { label: isEdit() ? 'Cập nhật' : 'Thêm mới' },
+  ]"
+  [fields]="fields()"
+  [form]="form"
+  [loading]="loading()"
+  (submitted)="onSubmit($event)"
+>
+  <div class="mt-8 space-y-6">
+    <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+      <div>
+        <h3 class="text-sm font-bold text-black uppercase tracking-wider">Phân quyền chi tiết</h3>
+        <p class="text-xs text-gray-400">Chọn các hành động được phép thực hiện cho vai trò này</p>
+      </div>
+
+      <button
+        type="button"
+        (click)="toggleAllPermissions()"
+        class="text-[10px] font-black uppercase px-3 py-1 bg-gray-100 hover:bg-black hover:text-white rounded-full transition-all"
+      >
+        {{ isAllSelected() ? 'Bỏ chọn tất cả' : 'Chọn tất cả các quyền' }}
+      </button>
+    </div>
+
+    <div class="space-y-8">
+      @for (group of groupedPermissions(); track group.module) {
+        <div class="bg-white/50 border border-gray-100 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-6 bg-black rounded-full"></div>
+              <h4 class="font-bold text-gray-800 uppercase text-xs tracking-widest">
+                Module: {{ group.module }}
+              </h4>
+            </div>
+
+            <label class="flex items-center gap-2 cursor-pointer group">
+              <span class="text-[10px] font-medium text-gray-400 group-hover:text-black uppercase"
+                >Chọn tất cả</span
+              >
+              <input
+                type="checkbox"
+                [checked]="isGroupSelected(group.module)"
+                (change)="toggleGroup(group.module, $event)"
+                class="w-4 h-4 rounded border-gray-300 text-black focus:ring-black"
+              />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            @for (perm of group.permissions; track perm.id) {
+              <label
+                class="relative flex flex-col p-4 rounded-xl border border-gray-50 bg-white hover:border-black/10 hover:shadow-md transition-all cursor-pointer group"
+                [class.bg-blue-50]="isPermissionChecked(perm.id)"
+              >
+                <div class="flex items-start justify-between mb-2">
+                  <span
+                    class="text-[10px] font-mono font-bold text-gray-400 group-hover:text-black"
+                  >
+                    #{{ perm.code }}
+                  </span>
+                  <input
+                    type="checkbox"
+                    [checked]="isPermissionChecked(perm.id)"
+                    (change)="togglePermission(perm.id)"
+                    class="w-4 h-4 rounded border-gray-300 text-black focus:ring-black"
+                  />
+                </div>
+
+                <span class="text-xs font-bold text-gray-800 mb-1">{{ perm.name }}</span>
+                <p class="text-[10px] text-gray-400 leading-relaxed">
+                  {{ perm.description }}
+                </p>
+              </label>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div form-actions>
+    <button
+      type="button"
+      (click)="onCancel()"
+      class="text-xs font-bold text-gray-400 hover:text-black uppercase tracking-widest px-4"
+    >
+      Hủy
+    </button>
+  </div>
+</app-generic-form>
