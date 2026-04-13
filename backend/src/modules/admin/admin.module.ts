@@ -10,6 +10,7 @@ import { OrdersModule } from './orders/orders.module';
 import { OrderItemsModule } from './order-item/order-items.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ProductsModule } from './products/products.module';
+import { PaymentsModule } from './payment/payments.module';
 
 @Module({
   imports: [
@@ -19,7 +20,9 @@ import { ProductsModule } from './products/products.module';
     StaffsModule,
     OrdersModule,
     OrderItemsModule,
-    CategoriesModule, ProductsModule
+    CategoriesModule,
+    ProductsModule,
+    PaymentsModule,
   ],
   providers: [
     {
