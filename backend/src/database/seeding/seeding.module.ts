@@ -17,17 +17,39 @@ import { OrderSeed } from './seeds/order.seed';
 import { Order } from 'src/modules/admin/orders/orders.entity';
 import { Category } from 'src/modules/admin/categories/entities/category.entity';
 import { CategoriesSeed } from './seeds/category.seed';
+import { Product } from 'src/modules/admin/products/entities/product.entity';
+import { ProductSeed } from './seeds/product.seed';
+import { OrderItem } from 'src/modules/admin/order-item/order-items.entity';
+import { OrderItemSeed } from './seeds/order-item.seed';
 
 @Module({
   imports: [
     AppConfigModule,
     DatabaseModule,
-    TypeOrmModule.forFeature([Permission, Role, Staff, Order, Category]),
+    TypeOrmModule.forFeature([
+      Permission,
+      Role,
+      Staff,
+      Order,
+      Category,
+      Product,
+      OrderItem,
+    ]),
     DiscoveryModule,
     RolesModule,
     PermissionsModule,
     StaffsModule,
   ],
-  providers: [PermissionSeed, RoleSeed, StaffSeed, SeedingService, OrderSeed, CategoriesSeed],
+  providers: [
+    PermissionSeed,
+    RoleSeed,
+    StaffSeed,
+    SeedingService,
+    OrderSeed,
+    CategoriesSeed,
+    ProductSeed,
+    OrderSeed,
+    OrderItemSeed,
+  ],
 })
 export class SeedingModule {}

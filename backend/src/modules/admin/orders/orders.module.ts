@@ -5,9 +5,10 @@ import { User } from 'src/modules/client/users/users.entity';
 import { Order } from './orders.entity';
 import { OrdersService } from './orders.service';
 import { OrdersController } from './orders.controller';
+import { Product } from '../products/entities/product.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Order, RefreshToken, User])],
+  imports: [TypeOrmModule.forFeature([Order, RefreshToken, User, Product])],
   providers: [OrdersService],
   controllers: [OrdersController],
   exports: [OrdersService],

@@ -7,6 +7,8 @@ import { StaffsController } from 'src/modules/admin/staffs/staffs.controller';
 import { RolesController } from 'src/modules/admin/roles/roles.controller';
 import { PermissionsController } from 'src/modules/admin/permissions/permissions.controller';
 import { CategoriesController } from 'src/modules/admin/categories/categories.controller';
+import { ProductsController } from 'src/modules/admin/products/products.controller';
+import { OrdersController } from 'src/modules/admin/orders/orders.controller';
 
 const PERMISSIONS_METADATA_KEY = 'permissions';
 const ENTITY_METADATA_KEY = 'entity';
@@ -29,6 +31,8 @@ export class PermissionSeed {
       RolesController,
       PermissionsController,
       CategoriesController,
+      ProductsController,
+      OrdersController,
     ];
 
     const permissionsToInsert: Partial<Permission>[] = [];
