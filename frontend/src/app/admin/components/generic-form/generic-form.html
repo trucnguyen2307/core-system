@@ -1,99 +1,138 @@
-<div class="glass-card rounded-2xl border border-gray-100 bg-white/70 backdrop-blur-xl shadow-sm">
-  @if (title()) {
-    <div class="px-8 py-6 border-b border-gray-50">
-      <h2 class="text-sm font-bold tracking-wider uppercase text-gray-900">
-        {{ title() }}
-      </h2>
+<div class="flex flex-col gap-2 mb-4">
+  @if (breadcrumbs().length) {
+    <div class="text-xs text-gray-400 flex items-center gap-1 tracking-widest font-medium">
+      @for (bc of breadcrumbs(); track $index) {
+        @if (bc.link) {
+          <a [routerLink]="bc.link" class="hover:text-black transition-colors">{{ bc.label }}</a>
+        } @else {
+          <span class="text-gray-900">{{ bc.label }}</span>
+        }
+        @if (!$last) {
+          <span class="mx-1 text-gray-300">/</span>
+        }
+      }
     </div>
   }
 
-  <form class="px-8 py-8" [formGroup]="form()" (ngSubmit)="onSubmit()">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      @for (field of visibleFields(); track field.key) {
-        <div [class]="field.className || ''">
-          <label class="block text-xs font-bold tracking-wider uppercase text-gray-700 mb-2">
-            {{ field.label }}
-            @if (field.required) {
-              <span class="text-red-500">*</span>
-            }
-          </label>
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-xl font-bold text-black tracking-tight">{{ title() }}</h2>
+      @if (subtitle()) {
+        <p class="text-xs text-gray-400 mt-1">{{ subtitle() }}</p>
+      }
+    </div>
+  </div>
+</div>
 
-          @switch (field.type) {
-            @case ('textarea') {
-              <textarea
-                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 shadow-sm outline-none focus:border-black transition"
-                rows="4"
-                [placeholder]="field.placeholder || ''"
-                [formControlName]="field.key"
-                [readonly]="readonly() || field.readonly || false"
-              ></textarea>
-            }
+<div
+  class="glass-card rounded-2xl border border-gray-100 bg-white/80 backdrop-blur-xl shadow-xl overflow-hidden"
+>
+  <form [formGroup]="form()" (ngSubmit)="onSubmit()" class="p-6">
+    <div class="flex flex-col lg:flex-row gap-12">
+      <div class="flex-1 flex flex-col gap-4">
+        @for (field of leftFields(); track field.key) {
+          <div class="group flex flex-col">
+            <label
+              class="text-xs font-bold tracking-[0.15em] text-gray-500 mb-2 group-focus-within:text-black transition-colors"
+            >
+              {{ field.label }}
+              @if (field.required) {
+                <span class="text-red-500">*</span>
+              }
+            </label>
 
-            @case ('select') {
-              <select
-                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 shadow-sm outline-none focus:border-black transition"
-                [formControlName]="field.key"
-              >
-                @for (opt of field.options || []; track opt.value) {
-                  <option [ngValue]="opt.value" [disabled]="opt.disabled || false">
-                    {{ opt.label }}
-                  </option>
+            <div class="relative">
+              @switch (field.type) {
+                @case ('textarea') {
+                  <textarea
+                    [formControlName]="field.key"
+                    rows="4"
+                    [placeholder]="field.placeholder || ''"
+                    class="w-full rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm transition-all focus:bg-white focus:border-black/30 outline-none"
+                  ></textarea>
                 }
-              </select>
+                @case ('select') {
+                  <select
+                    [formControlName]="field.key"
+                    class="w-full rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm transition-all focus:bg-white focus:border-black/30 outline-none appearance-none"
+                  >
+                    @for (opt of field.options; track opt.value) {
+                      <option [ngValue]="opt.value">{{ opt.label }}</option>
+                    }
+                  </select>
+                }
+                @case ('password') {
+                  <input
+                    [type]="field.showPassword ? 'text' : 'password'"
+                    [formControlName]="field.key"
+                    class="w-full rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm transition-all focus:bg-white focus:border-black/30 outline-none"
+                  />
+                  @if (field.showPasswordToggle) {
+                    <button
+                      type="button"
+                      (click)="togglePassword(field)"
+                      class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400 hover:text-black"
+                    >
+                      {{ field.showPassword ? 'Ẩn' : 'Hiện' }}
+                    </button>
+                  }
+                }
+                @default {
+                  <input
+                    [type]="field.type"
+                    [formControlName]="field.key"
+                    [placeholder]="field.placeholder || ''"
+                    class="w-full rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm transition-all focus:bg-white focus:border-black/30 outline-none"
+                  />
+                }
+              }
+            </div>
+
+            @if (hasError(field.key)) {
+              <p class="mt-2 text-[11px] text-red-500 font-medium flex items-center gap-1">
+                <span class="w-1 h-1 rounded-full bg-red-500"></span> {{ errorText(field.key) }}
+              </p>
             }
+          </div>
+        }
+      </div>
 
-            @case ('checkbox') {
-              <label class="inline-flex items-center gap-3 select-none">
-                <input
-                  type="checkbox"
-                  class="h-4 w-4 rounded border-gray-300"
-                  [formControlName]="field.key"
-                />
-                <span class="text-sm text-gray-800">{{ field.placeholder || field.hint || '' }}</span>
-              </label>
+      @if (imageField()) {
+        <div class="w-full lg:w-80 flex flex-col items-center">
+          <span class="text-xs font-bold tracking-[0.15em] text-gray-500 mb-4">{{
+            imageField()?.label
+          }}</span>
+          <div
+            class="relative group w-56 h-56 rounded-3xl border-2 border-dashed border-gray-200 bg-gray-50 flex items-center justify-center overflow-hidden hover:border-black/20 transition-all"
+          >
+            @if (previewUrl()) {
+              <img [src]="previewUrl()" class="w-full h-full object-cover" />
+            } @else {
+              <div class="text-gray-400 text-center">
+                <p class="text-xs font-bold">Chọn ảnh</p>
+              </div>
             }
-
-            @default {
-              <input
-                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 shadow-sm outline-none focus:border-black transition"
-                [type]="field.type"
-                [placeholder]="field.placeholder || ''"
-                [formControlName]="field.key"
-                [readonly]="readonly() || field.readonly || false"
-                [attr.autocomplete]="autocompleteFor(field)"
-              />
-            }
-          }
-
-          @if (field.hint && !hasError(field.key)) {
-            <p class="mt-2 text-xs text-gray-400 font-medium">{{ field.hint }}</p>
-          }
-
-          @if (hasError(field.key)) {
-            <p class="mt-2 text-xs text-red-500 font-medium">{{ errorText(field.key) }}</p>
-          }
+            <input
+              type="file"
+              (change)="onFileChange($event)"
+              class="absolute inset-0 opacity-0 cursor-pointer"
+            />
+          </div>
         </div>
       }
     </div>
 
-    <div class="mt-10 flex items-center justify-end gap-3">
-      @if (showCancel()) {
-        <button
-          type="button"
-          class="px-4 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold tracking-wider uppercase text-gray-700 hover:border-gray-300 hover:shadow-sm transition disabled:opacity-50"
-          (click)="onCancel()"
-          [disabled]="loading()"
-        >
-          {{ cancelLabel() }}
-        </button>
-      }
+    <div class="extra-content">
+      <ng-content></ng-content>
+    </div>
 
+    <div class="mt-6 flex justify-end gap-4 border-t border-gray-100 pt-4">
       <button
         type="submit"
-        class="bg-black text-white px-4 py-2 rounded-xl cursor-pointer transition-all duration-200 font-bold text-xs tracking-widest hover:bg-[#1a1a1a] hover:shadow-[0_8px_20px_rgba(0,0,0,0.4)] disabled:opacity-50"
-        [disabled]="loading() || readonly()"
+        [disabled]="loading()"
+        class="bg-black text-white px-3 py-2 rounded-md cursor-pointer transition-all duration-200 text-xs tracking-widest flex items-center gap-2 hover:bg-[#1a1a1a] active:scale-95"
       >
-        {{ loading() ? 'Đang xử lý...' : submitLabel() }}
+        {{ loading() ? 'Đang tải...' : submitLabel() }}
       </button>
     </div>
   </form>

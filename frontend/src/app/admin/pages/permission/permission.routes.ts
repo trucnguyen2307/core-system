@@ -8,4 +8,3 @@ export const PERMISSION_ROUTES: Routes = [
     title: 'Danh sách quyền | Aura Admin',
   },
 ];
-

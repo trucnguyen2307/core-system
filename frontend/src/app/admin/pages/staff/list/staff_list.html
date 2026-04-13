@@ -1,4 +1,7 @@
 <app-table-list
+  [breadcrumbs]="[{ label: 'Trang chủ', link: '/admin' }, { label: 'Nhân viên' }]"
+  [title]="'Danh sách nhân viên'"
+  [subtitle]="'Quản lý toàn bộ nhân viên hệ thống'"
   [columns]="staffColumns"
   [fetch]="listStaffs"
   (actionClick)="handleTableAction($event)"

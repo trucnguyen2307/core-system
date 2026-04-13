@@ -17,6 +17,10 @@ export const ADMIN_ROUTES: Routes = [
         loadChildren: () => import('@admin/pages/staff/staff.routes').then((m) => m.STAFF_ROUTES),
       },
       {
+        path: 'roles',
+        loadChildren: () => import('@admin/pages/roles/roles.routes').then((m) => m.ROLE_ROUTES),
+      },
+      {
         path: 'permissions',
         loadChildren: () =>
           import('@admin/pages/permission/permission.routes').then((m) => m.PERMISSION_ROUTES),
@@ -26,13 +30,14 @@ export const ADMIN_ROUTES: Routes = [
         loadChildren: () => import('./pages/products/product.routes').then((m) => m.PRODUCT_ROUTES),
       },
       {
-         path: 'categories',
-         loadChildren: () => import('./pages/categories/category.routes').then((m) => m.CATEGORY_ROUTES),
-       },
-        {
-         path: 'orders',
-         loadChildren: () => import('./pages/orders/order.routes').then((m) => m.ORDER_ROUTES),
-       },
+        path: 'categories',
+        loadChildren: () =>
+          import('./pages/categories/category.routes').then((m) => m.CATEGORY_ROUTES),
+      },
+      {
+        path: 'orders',
+        loadChildren: () => import('./pages/orders/order.routes').then((m) => m.ORDER_ROUTES),
+      },
     ],
   },
 ];
