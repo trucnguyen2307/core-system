@@ -6,7 +6,6 @@ import { provideRouter } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts'; // Đã xóa import dư thừa ở đây
 import { provideToastr } from 'ngx-toastr';
-
 import { routes } from './app.routes';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { transformInterceptor } from './core/interceptors/transform.interceptor';
@@ -50,6 +49,7 @@ export const appConfig: ApplicationConfig = {
       preventDuplicates: true,
       closeButton: true,
       progressBar: false,
+
     }),
 
     provideIcons({

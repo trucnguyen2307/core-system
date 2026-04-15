@@ -27,7 +27,7 @@
 }
 
 .admin-container {
-  @apply p-4; 
+  @apply p-4;
   min-height: 100%;
   max-width: 1600px;
   margin: 0 auto;
@@ -51,4 +51,100 @@
 
 .text-sm {
   font-size: 12px;
+}
+/* 1. KHUNG POPUP - DARK GLASS */
+.eternelle-popup {
+  @apply !bg-[#050505]/85 !backdrop-blur-2xl !p-12 !shadow-2xl;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 4px !important;
+
+  .swal2-title {
+    @apply !text-white !uppercase !tracking-[0.4em] !text-[12px] !font-black !pt-4;
+  }
+
+  .swal2-html-container {
+    @apply !text-gray-400 !text-[11px] !font-medium !mt-2 !mb-10;
+  }
+}
+
+/* 2. NÚT BẤM (FIX KHOẢNG CÁCH) */
+.swal2-actions {
+  @apply !flex !justify-center !gap-6 !mt-0 !mb-2;
+}
+
+.eternelle-btn-confirm {
+  @apply !bg-red-600 !text-white !px-10 !py-3 !text-[10px] !font-black !uppercase !tracking-widest !transition-all !duration-300;
+  @apply hover:!bg-red-700 hover:!shadow-[0_0_20px_rgba(220,38,38,0.4)];
+  border-radius: 2px !important;
+}
+
+.eternelle-btn-cancel {
+  @apply !bg-transparent !text-gray-500 !px-8 !py-3 !text-[10px] !font-bold !uppercase !tracking-widest !transition-all;
+  @apply hover:!text-white;
+}
+
+/* 3. DẤU CHẤM THAN MÀU ĐỎ RỰC */
+.swal2-icon.swal2-warning {
+  /* Viền ngoài của icon */
+  @apply !border-red-600 !scale-75 !mb-4;
+
+  /* Màu của dấu chấm than (!) bên trong */
+  .swal2-icon-content {
+    @apply !text-red-600;
+    font-size: 24px !important;
+    font-weight: bold !important;
+  }
+
+  /* Hiệu ứng toả sáng nhẹ cho icon đỏ */
+  filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.3));
+}
+
+/* Xóa bỏ vòng tròn hoạt họa màu cam mặc định của Swal */
+.swal2-icon.swal2-warning .swal2-icon-content {
+  color: #dc2626 !important;
+}
+/* Custom lại Toastr - Style Mystic Red & Glass */
+#toast-container > .toast-success {
+  /* Nền đen sâu, độ trong suốt vừa phải để thấy lớp kính mờ phía sau */
+  @apply !bg-[#0c0c0e]/80 !backdrop-blur-xl !p-6 !shadow-2xl;
+
+  /* Viền mảnh như sợi chỉ neon đỏ */
+  border: 1px solid rgba(220, 38, 38, 0.2) !important;
+  border-radius: 2px !important; /* Bo góc cực nhẹ cho sắc sảo */
+
+  /* Đổ bóng màu đỏ loang cực rộng cho sang */
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), 0 0 20px rgba(220, 38, 38, 0.1) !important;
+
+  /* Xóa icon mặc định */
+  background-image: none !important;
+  padding-left: 50px !important;
+  position: relative;
+}
+
+/* Thêm lại dấu Tick Đỏ rực */
+#toast-container > .toast-success::before {
+  content: '✔';
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  @apply !text-red-600 !text-lg !font-black;
+  filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.6)); /* Hiệu ứng phát sáng */
+}
+
+/* Chỉnh Typography cho Éternelle System */
+#toast-container > .toast-success .toast-title {
+  @apply !text-white !uppercase !tracking-[0.4em] !text-[11px] !font-black !mb-1;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+/* Chỉnh dòng thông báo mã SP */
+#toast-container > .toast-success .toast-message {
+  @apply !text-gray-400 !text-[10px] !font-medium !leading-relaxed;
+}
+
+/* Nút X đóng thông báo */
+.toast-close-button {
+  @apply !text-gray-600 !opacity-100 !text-sm;
+  @apply hover:!text-red-500 transition-colors;
 }

@@ -1,28 +1,42 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsString, Min } from 'class-validator';
+import { 
+  IsNotEmpty, 
+  IsNumber, 
+  IsOptional, 
+  IsString, 
+  MaxLength, 
+  Min 
+} from 'class-validator';
 
 export class CreateProductDto {
-  @ApiProperty({ example: 'Handmade Greeting Card - Birthday Theme' })
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'Tên sản phẩm không được để trống' })
+  @MaxLength(255)
   name: string;
 
-  @ApiProperty({ example: 'Thiệp làm bằng tay cao cấp với họa tiết hoa nổi.' })
+  @IsOptional()
   @IsString()
-  description: string;
+  @MaxLength(255)
+  image_url?: string;
 
-  @ApiProperty({ example: 45000 }) // Giá tiền VNĐ cho thiệp
+  @IsOptional()
+  @IsString()
+  description?: string;
+
   @IsNumber()
-  @Min(0)
+  @Min(0, { message: 'Giá sản phẩm phải lớn hơn hoặc bằng 0' })
   price: number;
 
-  @ApiProperty({ example: 100 })
   @IsNumber()
-  @Min(0)
-  stock: number;
+  @IsOptional()
+  @Min(0, { message: 'Số lượng tồn kho không được âm' })
+  stock?: number;
 
-  @ApiProperty({ example: 1 }) // ID của Category (ví dụ ID của Greeting Cards)
   @IsNumber()
-  @IsNotEmpty()
-  categoryId: number;
+  @IsNotEmpty({ message: 'Vui lòng chọn danh mục' })
+  categoryId: number; // Frontend thường gửi camelCase, Service sẽ map lại sau
+
+  @IsOptional()
+  isActive?: boolean;
+  
+  // Lưu ý: product_code không có ở đây vì Service sẽ tự sinh mã
 }

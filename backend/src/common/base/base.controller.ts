@@ -11,6 +11,9 @@ export class BaseController<
   UpdateDto,
   IdType extends string | number = string | number,
 > {
+  delete(id: number) {
+    throw new Error('Method not implemented.');
+  }
   constructor(
     protected readonly service: BaseService<T, IdType>,
     private readonly entityName: string,

@@ -1,204 +1,196 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { NgIconsModule } from '@ng-icons/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { GenericFormComponent } from '@admin/components/generic-form/generic-form';
+import { GenericFormField } from '@admin/components/generic-form/model/generic-form.interface';
 import { ProductService } from '../service/product.service';
 import { CategoryService } from '../../categories/service/category.service';
-import { Product } from '../model/product.model';
 import Swal from 'sweetalert2';
+
 @Component({
-  selector: 'app-detail',
+  selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, NgIconsModule],
+  imports: [CommonModule, ReactiveFormsModule, GenericFormComponent],
   templateUrl: './detail.html',
 })
-export class Detail implements OnInit {
+export class ProductDetail {
   private fb = inject(FormBuilder);
   private productService = inject(ProductService);
   private categoryService = inject(CategoryService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
-  public productForm: FormGroup;
-  public isEdit = false;
-  public isViewMode = false; // Biến điều khiển chế độ xem/sửa
-  public categories = signal<any[]>([]);
+  loading = signal(false);
+  categories = signal<any[]>([]);
+  isEdit = signal(false);
+  isViewMode = signal(false);
+  productCode = signal<string | null>(null);
+
+  // Model mặc định cho Form
+  private readonly formModelDefaults = {
+    name: '',
+    description: '',
+    price: 0,
+    stock: 0,
+    category_id: null as number | null,
+    image_url: '' as string | null,
+  };
+
+  // Cấu hình Fields giống hệt cách làm bên Staff
+  readonly fields = computed<GenericFormField<typeof this.formModelDefaults>[]>(() => [
+
+    {
+      key: 'name',
+      label: 'Tên sản phẩm',
+      type: 'text',
+      required: true,
+      placeholder: 'Ví dụ: Nước hoa Éternelle No.5',
+    },
+    {
+      key: 'description',
+      label: 'Mô tả sản phẩm',
+      type: 'textarea', // Giả định GenericForm hỗ trợ textarea
+      placeholder: 'Nhập thông tin chi tiết...',
+    },
+    {
+      key: 'category_id',
+      label: 'Danh mục',
+      type: 'select',
+      required: true,
+      options: [
+        { label: '-- Chọn phân loại --', value: null },
+        ...this.categories().map((c) => ({ label: c.name, value: c.id })),
+      ],
+    },
+    {
+      key: 'price',
+      label: 'Giá (₫)',
+      type: 'number',
+      required: true,
+    },
+    {
+      key: 'stock',
+      label: 'Số lượng tồn kho',
+      type: 'number',
+      required: true,
+    },
+  ]);
+
+  form = this.fb.group({
+    image_url: [''],
+    name: ['', [Validators.required]],
+    description: [''],
+    price: [0, [Validators.required, Validators.min(0)]],
+    stock: [0, [Validators.required, Validators.min(0)]],
+    category_id: [null as number | null, [Validators.required]],
+    isActive: [true],
+  });
 
   constructor() {
-    this.productForm = this.fb.group({
-      name: ['', [Validators.required]],
-      description: [''],
-      price: [0, [Validators.required, Validators.min(0)]],
-      stock: [0, [Validators.required, Validators.min(0)]],
-      category_id: [null, [Validators.required]],
-      product_code: [{ value: '', disabled: true }],
-      isActive: [true]
-    });
-  }
+    this.loadCategories();
 
-  ngOnInit() {
-  this.loadCategories();
-
-  const code = this.route.snapshot.params['code'];
-  if (code) {
-    this.isEdit = true;
-    this.isViewMode = true;
-    this.loadProductDetail(code);
-  }
-
-  // --- THÊM ĐOẠN NÀY ĐỂ NHẢY MÃ GỢI Ý ---
-  this.productForm.get('category_id')?.valueChanges.subscribe(catId => {
-    // Chỉ nhảy mã gợi ý khi tạo mới, không nhảy khi đang Edit
-    if (!this.isEdit && catId) {
-      const selectedCat = this.categories().find(c => c.id == catId);
-      if (selectedCat) {
-        // Gán mã tạm thời để User biết sản phẩm thuộc nhóm nào
-        this.productForm.get('product_code')?.setValue(`${selectedCat.category_code}0000X`);
-      }
-    } else if (!this.isEdit && !catId) {
-      this.productForm.get('product_code')?.setValue('');
+    const code = this.route.snapshot.params['code'];
+    if (code) {
+      this.isEdit.set(true);
+      this.isViewMode.set(true);
+      this.productCode.set(code);
+      this.form.disable();
+      this.loadProductData(code);
     }
+  }
+
+  private loadCategories() {
+  this.categoryService.getAll().subscribe((res: any) => { // Ép kiểu any để linh hoạt với cấu trúc wrapper
+    const data = res.data ? res.data : res;
+    this.categories.set(data);
   });
 }
-  loadCategories() {
-    this.categoryService.getAll().subscribe(res => {
-      this.categories.set(res.data || res);
-    });
-  }// Chỉ thay đổi hàm loadProductDetail và onSubmit để tối ưu hơn
-private loadProductDetail(code: string) {
-  this.productService.getByCode(code).subscribe({
-    next: (res: any) => {
-      // Log ra để xem dữ liệu có về tới đây chưa
-      console.log('Dữ liệu sản phẩm:', res);
 
-      // Backend của bạn thường bọc trong .data
-      const product = res.data ? res.data : res;
-
-      if (product) {
-        // Tạm thời mở khóa hết để patch dữ liệu cho ăn chắc
-        this.productForm.enable();
-
-        this.productForm.patchValue({
+  private loadProductData(code: string) {
+    this.productService.getByCode(code).subscribe({
+      next: (res: any) => {
+        const product = res.data ?? res;
+        this.imagePreview.set(null); // Reset preview
+        this.form.patchValue({
+          image_url: product.image_url,
           name: product.name,
           description: product.description,
           price: product.price,
           stock: product.stock,
-          product_code: product.product_code,
           isActive: product.isActive,
-          category_id: product.category ? product.category.id : product.category_id
+          category_id: product.category?.id ?? product.category_id,
         });
+      },
+    });
+  }
 
-        // Sau khi đã có dữ liệu, nếu là View Mode thì mới khóa lại
-        if (this.isViewMode) {
-          this.productForm.disable();
-        }
-      }
-    },
-    error: (err) => {
-      console.error('Lỗi 403: Bạn không có quyền xem sản phẩm này hoặc sai đường dẫn API');
-    }
-  });
-}
-
-  // Hàm kích hoạt chế độ sửa
   enableEdit() {
-    this.isViewMode = false;
-    this.productForm.enable();
-    this.productForm.get('product_code')?.disable(); // Mã GA-ID luôn luôn khóa
+    this.isViewMode.set(false);
+    this.form.enable();
   }
 
-  // Hàm hủy sửa (quay về chế độ xem)
-  cancelEdit() {
-    if (this.isEdit) {
-      this.isViewMode = true;
-      this.productForm.disable();
-      // Load lại dữ liệu gốc để reset form
-      this.loadProductDetail(this.route.snapshot.params['code']);
-    } else {
-      this.router.navigate(['/admin/products']);
-    }
-  }
-onSubmit() {
-  if (this.productForm.invalid) {
-    this.productForm.markAllAsTouched();
-    return;
-  }
+  onSubmit(payload: any) {
+    this.loading.set(true);
 
-  const payload = this.productForm.getRawValue();
- const finalData = {
-    name: payload.name,
-    description: payload.description,
-    price: Number(payload.price),
-    stock: Number(payload.stock),
-    isActive: payload.isActive,
-    // Lấy từ category_id của Form và gán vào categoryId cho đúng DTO của NestJS
-    categoryId: Number(payload.category_id)
-  };
+    // Chuẩn hóa dữ liệu cho NestJS DTO (categoryId thay vì category_id)
+    const finalData = {
+      ...payload,
+      image_url: payload.image_url,
+      price: Number(payload.price),
+      stock: Number(payload.stock),
+      categoryId: Number(payload.category_id)
+    };
 
-  console.log('Dữ liệu thực tế gửi đi:', finalData); // Log cái này để kiểm tra xem có còn null không
-
-  const code = this.route.snapshot.params['code'];
-  // Hiển thị loading khi đang xử lý
-  Swal.fire({
-    title: 'Đang xử lý...',
-    allowOutsideClick: false,
-    didOpen: () => {
-      Swal.showLoading();
-    }
-  });
-
-  const obs$ = this.isEdit
-    ? this.productService.edit(code, finalData)
-    : this.productService.add(finalData);
-
-  obs$.subscribe({
-   // Trong detail.ts -> hàm onSubmit()
-next: (res: any) => {
-  console.log('--- PHẢN HỒI TỪ SERVER ---', res); // THÊM DÒNG NÀY
-
-  if (!res) {
-    console.error('Backend trả về dữ liệu rỗng!');
-    // Thử dùng phương án dự phòng nếu res rỗng nhưng thực tế có lưu
-    // this.router.navigate(['/admin/products']);
-    return;
+   const request$ = this.isEdit()
+  ? this.productService.editByCode(this.productCode()!, finalData) // Chuyển code sang số nếu cần
+  : this.productService.add(finalData);
+    request$.subscribe({
+      next: (res: any) => {
+        this.loading.set(false);
+        Swal.fire('Thành công', 'Dữ liệu sản phẩm đã được lưu', 'success');
+        this.router.navigate(['/admin/products']);
+      },
+      error: () => {
+        this.loading.set(false);
+        Swal.fire('Thất bại', 'Không thể lưu sản phẩm', 'error');
+      },
+    });
   }
 
-  Swal.fire({
-    icon: 'success',
-    title: this.isEdit ? 'Cập nhật thành công!' : 'Thêm mới thành công!',
-    text: 'Dữ liệu đã được lưu vào hệ thống.',
-    confirmButtonColor: '#000000',
-    timer: 2000,
-    timerProgressBar: true
-  });
-
-  if (!this.isEdit) {
-    // 2. Kiểm tra an toàn để lấy product_code
-    // Thêm dấu ? để nếu res.data không có thì cũng không bị sập (crash) app
-    const newCode = res?.data?.product_code || res?.product_code;
-
-    if (newCode) {
-      this.router.navigate(['/admin/products/edit', newCode]);
-    } else {
-      // Nếu không lấy được mã, quay về danh sách
-      this.router.navigate(['/admin/products']);
-    }
-    return;
+  onCancel() {
+  if (this.isEdit() && !this.isViewMode()) {
+    this.isViewMode.set(true);
+    this.form.disable();
+    // (Tùy chọn) Gọi lại loadProductData để reset dữ liệu cũ nếu người dùng đã lỡ nhập lung tung
+    this.loadProductData(this.productCode()!);
+  } else {
+    this.router.navigate(['/admin/products']);
   }
-
-  this.isViewMode = true;
-  this.productForm.disable();
-  this.loadProductDetail(code);
-},
-    error: (err) => {
-      Swal.fire({
-        icon: 'error',
-        title: 'Thất bại',
-        text: 'Không thể lưu thay đổi. Vui lòng kiểm tra lại quyền truy cập!',
-        confirmButtonColor: '#000000'
-      });
-    }
-  });
 }
+imagePreview = signal<string | null>(null); // Khai báo cái này ở trên đầu class
+onFileSelected(event: any) {
+  const file: File = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.imagePreview.set(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    // Truyền thêm chữ 'product' vào đây nè ní
+    this.productService.uploadImage(file, 'product').subscribe({
+      next: (res: any) => {
+        this.form.patchValue({ image_url: res.url });
+        // Swal thông báo nhẹ cái cho người dùng an tâm
+        console.log('Upload thành công vào folder product:', res.url);
+      },
+      error: () => {
+        Swal.fire('Lỗi', 'Không thể upload ảnh', 'error');
+      }
+    });
+  }
+
+}
+
 }

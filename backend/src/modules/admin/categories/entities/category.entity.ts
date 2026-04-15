@@ -1,32 +1,33 @@
 import {
   Column,
   Entity,
-  PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
   OneToMany,
+  DeleteDateColumn,
 } from 'typeorm';
 import { Product } from '../../products/entities/product.entity';
-
+import { BaseEntity } from 'src/common/base/base.entity';
 @Entity('categories')
-export class Category {
-  [x: string]: any;
-  @PrimaryGeneratedColumn()
-  id: number;
+export class Category extends BaseEntity {
+  // 💡 id, sort, createdAt, updatedAt đã được kế thừa từ BaseEntity
 
   @Column({ type: 'char', length: 2, unique: true })
   category_code: string;
-@OneToMany(() => Product, (product) => product.category)
-  products: Product[];
+
   @Column({ type: 'varchar', length: 255 })
   name: string;
 
-  @Column({ type: 'text', nullable: true, default: null })
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  image_url: string;
+
+  @Column({ type: 'text', nullable: true })
   description: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  created_at: Date;
+  @Column({ type: 'tinyint', width: 4, default: 1 })
+  isActive: boolean;
 
-  @UpdateDateColumn({ name: 'updated_at' })
-  updated_at: Date;
+  @OneToMany(() => Product, (product) => product.category)
+  products: Product[];
+
+  @DeleteDateColumn({ type: 'datetime', precision: 6, nullable: true })
+  deletedAt: Date;
 }

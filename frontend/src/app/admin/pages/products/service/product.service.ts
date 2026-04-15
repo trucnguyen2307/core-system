@@ -20,20 +20,51 @@ export class ProductService extends BaseService {
     return this.http.get<Product>(`${this.baseUrl}/admin/products/${code}`);
   }
 
-  // Thêm mới sản phẩm
-  add(payload: Partial<Product>): Observable<Product> {
-    return this.create<Product>(this.endpoint, payload);
+      /**
+       * Lấy danh sách sản phẩm phân trang
+       * Ép kiểu as any nếu BaseService trả về mảng đơn thuần để khớp với PaginatedResponse
+       */
+      paginate(params?: any): Observable<PaginatedResponse<Product>> {
+        return this.getMany<Product>(this.endpoint, params) as any;
+      }
+
+      /**
+       * Chi tiết sản phẩm theo ID (number)
+       */
+      getById(id: number): Observable<Product> {
+        return this.getOne<Product>(this.endpoint, id);
+      }
+
+      /**
+       * Thêm sản phẩm mới sử dụng CreateProductPayload
+       */
+      add(payload: CreateProductPayload): Observable<Product> {
+        return this.create<Product>(this.endpoint, payload);
+      }
+
+      /**
+       * Cập nhật sản phẩm sử dụng UpdateProductPayload
+       */
+     editByCode(code: string, payload: UpdateProductPayload): Observable<Product> {
+    return this.http.put<Product>(`${this.baseUrl}${this.endpoint}/code/${code}`, payload);
   }
 
-  // Sửa sản phẩm theo mã
-  edit(code: string, payload: Partial<Product>): Observable<Product> {
-    return this.update<Product>(this.endpoint, code, payload);
-  }
+      /**
+       * Xóa sản phẩm theo ID
+       */
+      remove(id: number): Observable<any> {
+        return this.delete<any>(this.endpoint, id);
+      }
 
-  // Xóa sản phẩm theo mã
-  remove(code: string): Observable<any> {
-    return this.delete<any>(this.endpoint, code);
+      /**
+       * Tìm kiếm theo mã code (Business Logic riêng)
+       */
+      getByCode(code: string): Observable<Product> {
+    return this.http.get<Product>(`${this.baseUrl}${this.endpoint}/code/${code}`);
   }
+uploadImage(file: File, folder: string = 'product') { // Thêm mặc định là 'product'
+  const formData = new FormData();
+  formData.append('file', file);
 
   paginate(params: {
     page?: number;
@@ -43,3 +74,4 @@ export class ProductService extends BaseService {
     return this.getPaginated<Product>(this.endpoint, params);
   }
 }
+  }
