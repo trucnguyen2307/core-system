@@ -73,12 +73,12 @@ export class StaffsController extends BaseController<
     return await this.staffsService.updateStaff(id, dto, actorId);
   }
 
-  @Delete(':id')
-  async delete(@Param('id') id: string, @Req() req?: any) {
-    const actorId = req?.user?.id;
+  // @Delete(':id')
+  // async delete(@Param('id') id: string, @Req() req?: any) {
+  //   const actorId = req?.user?.id;
 
-    return await this.staffsService.delete(id, actorId);
-  }
+  //   return await this.staffsService.delete(id, actorId);
+  // }
 
   @Patch('block/:id')
   @Permissions('STAFF_BLOCK')

@@ -58,11 +58,13 @@ export class BaseService<
     const repo = manager
       ? manager.getRepository<T>(this.repo.target)
       : this.repo;
+
     const entities = repo.create(data);
+
     if (manager) {
       return await repo.save(entities);
     }
-    // Use transaction if not provided
+
     return await this.repo.manager.transaction(async (trx) => {
       const txRepo = trx.getRepository<T>(this.repo.target);
       return await txRepo.save(entities);
@@ -77,43 +79,27 @@ export class BaseService<
     const repo = manager
       ? manager.getRepository<T>(this.repo.target)
       : this.repo;
-    const entity = await repo.preload({
-      id,
-      ...data,
+
+    const entity = await repo.findOne({
+      where: { id } as any,
     });
+
     if (!entity) {
       throw new NotFoundException(`Entity with id ${id} not found`);
     }
+
+    const updatedEntity = repo.merge(entity, data);
+
     if (manager) {
-      return await repo.save(entity);
+      return await repo.save(updatedEntity);
     }
-    // Use transaction if not provided
+
     return await this.repo.manager.transaction(async (trx) => {
       const txRepo = trx.getRepository<T>(this.repo.target);
-      return await txRepo.save(entity);
+      return await txRepo.save(updatedEntity);
     });
   }
 
-  // async delete(id: IdType): Promise<void> {
-  //   const whereCondition = { id } as FindOptionsWhere<T>;
-
-  //   const entity = await this.repo.findOne({
-  //     where: whereCondition,
-  //     withDeleted: true,
-  //   });
-  //   if (!entity) {
-  //     throw new NotFoundException(`Entity with id ${id} not found`);
-  //   }
-  //   if ('deletedAt' in entity) {
-  //     await this.repo.update(id, {
-  //       deletedAt: new Date(),
-  //     } as unknown as import('typeorm').QueryDeepPartialEntity<T>);
-  //   } else {
-  //     // Hard delete
-  //     await this.repo.delete(id);
-  //   }
-  // }
-  // Tìm đến hàm delete trong file BaseService.ts của bạn
   async delete(id: IdType): Promise<any> {
     const whereCondition = { id } as FindOptionsWhere<T>;
 
@@ -145,13 +131,6 @@ export class BaseService<
     return await this.repo.find(options);
   }
 
-  /**
-   * Paginate with basic validation for page/limit, and filter/search support.
-   * @param options FindManyOptions, can include where, order, relations, etc.
-   * @param page number
-   * @param limit number
-   * @returns data, meta
-   */
   async paginate(
     options: FindManyOptions<T> = {},
     page = 1,
@@ -197,7 +176,6 @@ export class BaseService<
 
     options.where = whereConditions;
 
-    // handle multi sort
     let order: any = {};
 
     if (orderBy && orderBy.length > 0) {
@@ -226,21 +204,6 @@ export class BaseService<
         totalPages: Math.ceil(total / limit),
       },
     };
-  }
-
-  /**
-   * Basic filter/search using FindManyOptions
-   * @param filter FindManyOptions<T>['where']
-   * @param options FindManyOptions<T>
-   */
-  async search(
-    filter: FindManyOptions<T>['where'],
-    options: Omit<FindManyOptions<T>, 'where'> = {},
-  ): Promise<T[]> {
-    return await this.repo.find({
-      ...options,
-      where: filter,
-    });
   }
 
   protected applyFilters(filters: Record<string, any>): FindOptionsWhere<T> {

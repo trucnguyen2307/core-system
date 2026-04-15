@@ -42,10 +42,7 @@ import { UsersModule } from './users/user.module';
     PermissionsModule,
     StaffsModule,
     OrdersModule,
-    OrderItemsModule,
     CategoriesModule,
-    ProductsModule,
-    PaymentsModule,
     UsersModule,
   ],
 })

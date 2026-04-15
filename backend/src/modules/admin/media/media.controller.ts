@@ -10,7 +10,8 @@ import { MediaService } from './media.service';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
 import * as fs from 'fs'; // Thêm import thư viện fs để xử lý file/folder
-import { FileHelper } from 'src/common/helpers/file.helper'; // Import Helper ní vừa tạo
+import { FileHelper } from 'src/common/helpers/file.helper';
+
 @Controller('admin/media')
 export class MediaController {
   constructor(private readonly mediaService: MediaService) {}

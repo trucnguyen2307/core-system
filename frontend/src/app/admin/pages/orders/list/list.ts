@@ -94,17 +94,17 @@ export class OrderListComponent {
         }
         break;
 
-      case 'delete':
-        if (item?.id) {
-          ActionHelper.confirmDelete(item.order_code ?? 'Đơn hàng này', () =>
-            this.ordersService.remove(item.id),
-          ).subscribe({
-            next: () => {
-              this.table?.refresh();
-            },
-          });
-        }
-        break;
+      // case 'delete':
+      //   if (item?.id) {
+      //     ActionHelper.confirmDelete(item.order_code ?? 'Đơn hàng này', () =>
+      //       this.ordersService.remove(item.id),
+      //     ).subscribe({
+      //       next: () => {
+      //         this.table?.refresh();
+      //       },
+      //     });
+      //   }
+      //   break;
     }
   }
 }

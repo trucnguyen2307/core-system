@@ -4,21 +4,24 @@ import {
   inject,
   OnInit,
   AfterViewInit,
-  ChangeDetectorRef
+  ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
 import { DialogService } from '@core/services/dialog.service';
 import { Product } from '../model/product.model';
 import { ProductService } from '../service/product.service';
-import { TableActionEvent, TableColumn } from '@admin/components/table-list/model/table-list.interface';
+import {
+  TableActionEvent,
+  TableColumn,
+} from '@admin/components/table-list/model/table-list.interface';
 import { TableListComponent } from '@admin/components/table-list/table-list';
 import { NgIconsModule } from '@ng-icons/core';
 import { CategoryService } from '@admin/pages/categories/service/category.service';
 import { Category } from '@admin/pages/categories/model/category.model';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-product-list',
@@ -30,7 +33,6 @@ export class ProductList implements OnInit, AfterViewInit {
   // --- Dependency Injection ---
   private productService = inject(ProductService);
   private router = inject(Router);
-  private toastr = inject(ToastrService);
   private dialogService = inject(DialogService);
   private categoryService = inject(CategoryService);
   private cdr = inject(ChangeDetectorRef);
@@ -42,7 +44,7 @@ export class ProductList implements OnInit, AfterViewInit {
   categories: Category[] = [];
   filterParams = {
     search: '',
-    categoryId: ''
+    categoryId: '',
   };
 
   private searchSubject = new Subject<string>();
@@ -58,17 +60,26 @@ export class ProductList implements OnInit, AfterViewInit {
       value: (row) => {
         if (!row.image_url) return 'assets/images/no-image.png';
         const baseUrl = 'http://localhost:3000';
-        return row.image_url.startsWith('/') ? `${baseUrl}${row.image_url}` : `${baseUrl}/${row.image_url}`;
-      }
+        return row.image_url.startsWith('/')
+          ? `${baseUrl}${row.image_url}`
+          : `${baseUrl}/${row.image_url}`;
+      },
     },
     { key: 'product_code', label: 'Mã SP', type: 'badge', align: 'left' },
     { key: 'name', label: 'Tên sản phẩm', type: 'text', align: 'left' },
-    { key: 'category', label: 'Danh mục', value: (row) => row.category?.name || '---' },
+    {
+      key: 'category',
+      label: 'Danh mục',
+      type: 'text',
+      value: (row) => row.category?.name || '---',
+    },
     {
       key: 'price',
       label: 'Giá bán',
       align: 'right',
-      value: (row) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(row.price)
+      type: 'text',
+      value: (row) =>
+        new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(row.price),
     },
     { key: 'actions', label: 'Thao tác', type: 'action', align: 'right' },
   ];
@@ -76,12 +87,8 @@ export class ProductList implements OnInit, AfterViewInit {
   ngOnInit() {
     this.loadCategories();
 
-    this.searchSubject.pipe(
-      debounceTime(300),
-      distinctUntilChanged()
-    ).subscribe(searchValue => {
+    this.searchSubject.pipe(debounceTime(300), distinctUntilChanged()).subscribe((searchValue) => {
       this.filterParams.search = searchValue;
-      // Đẩy refresh vào macro-task để tránh lỗi NG0100 khi user đang gõ
       setTimeout(() => {
         this.table?.refresh();
       });
@@ -89,7 +96,6 @@ export class ProductList implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    // Ép Angular cập nhật lại state sau khi view con (Table) đã khởi tạo xong
     this.cdr.detectChanges();
   }
 
@@ -131,23 +137,23 @@ export class ProductList implements OnInit, AfterViewInit {
         break;
       case 'delete':
         if (event.item) {
-          this.onDeleteConfirm(event.item);
+          // this.onDeleteConfirm(event.item);
         }
         break;
     }
   }
 
-  private onDeleteConfirm(item: Product) {
-    this.dialogService.confirmDelete(item.name).then((result) => {
-      if (result.isConfirmed) {
-        this.productService.remove(item.id).subscribe({
-          next: () => {
-            this.toastr.success(`Đã xóa sản phẩm ${item.product_code}`);
-            this.table?.refresh();
-          },
-          error: () => this.toastr.error('Không thể xóa sản phẩm này!')
-        });
-      }
-    });
-  }
+  // private onDeleteConfirm(item: Product) {
+  //   this.dialogService.confirmDelete(item.name).then((result) => {
+  //     if (result.isConfirmed) {
+  //       this.productService.remove(item.id).subscribe({
+  //         next: () => {
+  //           Swal.fire(`Đã xóa sản phẩm ${item.product_code}`);
+  //           this.table?.refresh();
+  //         },
+  //         error: () => Swal.fire('Không thể xóa sản phẩm này!'),
+  //       });
+  //     }
+  //   });
+  // }
 }
