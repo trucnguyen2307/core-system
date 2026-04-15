@@ -1,97 +1,69 @@
-<div class="p-8 max-w-6xl mx-auto animate-in fade-in slide-in-from-bottom-5 duration-700">
+<app-generic-form
+  [title]="isEdit() ? 'Chi tiết Đơn hàng' : 'Tạo đơn hàng mới'"
+  [subtitle]="
+    isEdit()
+      ? 'Cập nhật trạng thái và phân công nhân viên xử lý đơn hàng'
+      : 'Tạo đơn hàng thủ công trên hệ thống quản trị'
+  "
+  [breadcrumbs]="[
+    { label: 'Quản lý đơn hàng', link: '/admin/orders' },
+    { label: isEdit() ? 'Chi tiết' : 'Thêm mới' }
+  ]"
+  [fields]="fields()"
+  [form]="form"
+  [loading]="loading()"
+  [submitLabel]="isEdit() ? 'Lưu thay đổi' : 'Tạo đơn hàng'"
+  (submitted)="onSubmit($event)"
+  (canceled)="onCancel()"
+>
+  <div form-actions>
+    <button
+      type="button"
+      (click)="onCancel()"
+      class="px-4 py-2 text-xs font-bold uppercase text-gray-400 hover:text-black transition"
+    >
+      Quay lại
+    </button>
+  </div>
+</app-generic-form>
 
-  <div class="flex justify-between items-end border-b border-gray-100 pb-8 mb-10">
-    <div>
-      <h1 class="text-3xl font-black uppercase tracking-[0.4em] text-black">
-        Chi tiết đơn hàng
-      </h1>
-      <p class="text-[10px] text-gray-400 tracking-[0.2em] uppercase mt-2">
-        Mã hệ thống: {{ orderForm.get('order_code')?.value }}
-      </p>
-    </div>
-
-    <div class="flex items-center gap-6">
-      <button
-        type="button"
-        routerLink="/admin/orders"
-        class="text-[10px] font-black uppercase tracking-widest text-gray-300 hover:text-black transition-all border-b border-transparent hover:border-black pb-1"
-      >
-        Trở lại danh sách
-      </button>
-    </div>
+<div class="mt-6 border rounded-lg p-5 bg-white shadow-sm">
+  <div class="flex justify-between items-center mb-4 border-b pb-3">
+    <h3 class="text-lg font-bold text-gray-800">Danh sách Sản phẩm</h3>
+    
+    <button *ngIf="!isEdit()" type="button" (click)="addItem()" 
+            class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+      + Thêm Sản phẩm
+    </button>
   </div>
 
-  <form [formGroup]="orderForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 lg:grid-cols-3 gap-10">
-
-    <div class="lg:col-span-2 space-y-8">
-      <div class="bg-white p-10 rounded-[2.5rem] border border-gray-100 shadow-[0_20px_50px_rgba(0,0,0,0.02)] space-y-6">
+  <div [formGroup]="form">
+    <div formArrayName="items" class="flex flex-col gap-3">
+      
+      <div *ngFor="let item of itemsArray.controls; let i=index" [formGroupName]="i" 
+           class="flex items-end gap-4 p-3 bg-gray-50 border rounded">
         
-        <div class="grid grid-cols-2 gap-6">
-          <div class="group">
-            <label class="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-3">ID Khách hàng</label>
-            <input type="text" formControlName="user_id" class="w-full px-0 py-3 bg-transparent border-b-2 border-gray-100 font-bold text-sm readonly">
-          </div>
-          <div class="group">
-            <label class="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-3">Nhân viên xử lý</label>
-            <input type="text" formControlName="staff_id" class="w-full px-0 py-3 bg-transparent border-b-2 border-gray-100 font-bold text-sm">
-          </div>
-        </div>
-
-        <div class="group pt-4">
-          <label class="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-3">Tọa độ giao hàng (WKT)</label>
-          <textarea
-            formControlName="shipping_address"
-            rows="3"
-            class="w-full px-5 py-4 rounded-2xl bg-gray-50/50 border border-transparent text-sm font-mono"
-          ></textarea>
-        </div>
-      </div>
-
-      <div class="bg-black text-white p-10 rounded-[2.5rem] shadow-2xl">
-        <h3 class="text-[10px] font-black uppercase tracking-[0.3em] mb-6">Giá trị đơn hàng</h3>
-        <div class="flex justify-between items-center">
-          <span class="text-gray-400 text-xs uppercase tracking-widest">Tổng thanh toán</span>
-          <span class="text-3xl font-black">{{ orderForm.get('total_amount')?.value | number }}₫</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="space-y-8">
-      <div class="bg-white p-10 rounded-[2.5rem] border border-gray-100 shadow-[0_20px_50px_rgba(0,0,0,0.02)] space-y-8">
-        
-        <div>
-          <label class="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-4">Trạng thái xử lý *</label>
-          <select
-            formControlName="status"
-            class="w-full px-4 py-4 rounded-xl border-2 border-gray-50 focus:border-black transition-all text-xs font-black uppercase tracking-widest appearance-none bg-white"
-          >
-            <option value="PENDING">🕒 Chờ xử lý</option>
-            <option value="SHIPPED">🚚 Đang giao hàng</option>
-            <option value="DELIVERED">✅ Đã hoàn thành</option>
-            <option value="CANCELLED">❌ Đã hủy đơn</option>
+        <div class="flex-1">
+          <label class="block text-sm font-medium mb-1">Chọn Sản phẩm</label>
+          <select formControlName="product_id" class="w-full border p-2 rounded">
+            <option value="">-- Vui lòng chọn sản phẩm --</option>
+            <option *ngFor="let p of products()" [value]="p.product_code">
+              {{ p.product_code }} - {{ p.name }} ({{ p.price }}đ)
+            </option>
           </select>
         </div>
 
-        <div>
-          <label class="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Hình thức vận chuyển</label>
-          <div class="py-3 px-4 bg-gray-50 rounded-xl border border-gray-100">
-             <span class="text-xs font-black tracking-widest text-black uppercase">
-               {{ orderForm.get('delivery_type')?.value === '1' ? 'Tiêu chuẩn (Standard)' : 'Hỏa tốc (Express)' }}
-             </span>
-          </div>
+        <div class="w-32">
+          <label class="block text-sm font-medium mb-1">Số lượng</label>
+          <input type="number" formControlName="quantity" class="w-full border p-2 rounded" min="1">
         </div>
 
-        <div class="pt-4">
-          <button
-            type="submit"
-            [disabled]="orderForm.invalid"
-            class="w-full py-5 bg-black text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.4em] hover:bg-gray-800 transition-all shadow-xl disabled:bg-gray-100 disabled:text-gray-300"
-          >
-            Cập nhật trạng thái
-          </button>
-        </div>
-
+        <button *ngIf="!isEdit() && itemsArray.length > 1" type="button" (click)="removeItem(i)" 
+                class="px-3 py-2 bg-red-100 text-red-600 rounded hover:bg-red-200">
+          Xóa
+        </button>
       </div>
+
     </div>
-  </form>
+  </div>
 </div>

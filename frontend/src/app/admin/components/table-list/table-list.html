@@ -128,12 +128,17 @@
 
                     @case ('badge') {
                       <div
-                        class="inline-flex items-center px-3 py-1 rounded-full bg-gray-50 text-gray-600 border border-gray-200/50"
+                        [ngClass]="{
+                          'bg-blue-50 text-blue-600 border-blue-200/50': $any(getCellValue(col, item)) === 'Tiêu chuẩn',
+                          'bg-orange-50 text-orange-600 border-orange-200/50': $any(getCellValue(col, item)) === 'Hỏa tốc',
+                          'bg-gray-50 text-gray-600 border-gray-200/50': $any(getCellValue(col, item)) !== 'Tiêu chuẩn' && $any(getCellValue(col, item)) !== 'Hỏa tốc'
+                        }"
+                        class="inline-flex items-center px-3 py-1 rounded-full border"
                       >
                         <span class="text-xs font-medium italic">{{
                           $any(getCellValue(col, item))?.name ||
                             getCellValue(col, item) ||
-                            'Tiêu chuẩn'
+                            'Không rõ'
                         }}</span>
                       </div>
                     }
@@ -142,18 +147,19 @@
                       <div class="flex flex-col items-center justify-center">
                         <span
                           [ngClass]="{
-                            'text-green-500': getCellValue(col, item) === 'active',
-                            'text-red-500': getCellValue(col, item) === 'blocked',
-                            'text-yellow-500': getCellValue(col, item) === 'pending',
+                            'text-green-500': ['active', 'SHIPPED', 'DELIVERED'].includes($any(getCellValue(col, item))),
+                            'text-red-500': ['blocked', 'CANCELLED'].includes($any(getCellValue(col, item))),
+                            'text-yellow-500': ['pending', 'PENDING'].includes($any(getCellValue(col, item))),
                           }"
                           class="text-xs font-bold"
                         >
                           {{
-                            getCellValue(col, item) === 'active'
-                              ? 'Hoạt động'
-                              : getCellValue(col, item) === 'blocked'
-                                ? 'Đã khóa'
-                                : 'Chờ xử lý'
+                            $any(getCellValue(col, item)) === 'active' ? 'Hoạt động' :
+                            $any(getCellValue(col, item)) === 'blocked' ? 'Đã khóa' :
+                            $any(getCellValue(col, item)) === 'SHIPPED' ? 'Đang giao' :
+                            $any(getCellValue(col, item)) === 'DELIVERED' ? 'Đã giao' :
+                            $any(getCellValue(col, item)) === 'CANCELLED' ? 'Đã hủy' :
+                            'Chờ xử lý'
                           }}
                         </span>
                         <div class="w-6 h-px bg-gray-100 mt-1"></div>

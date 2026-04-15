@@ -1,14 +1,31 @@
 // src/modules/admin/orders/dto/create-order.dto.ts
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
+  IsArray,
   IsEnum,
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
   Length,
+  Min,
+  ValidateNested,
 } from 'class-validator';
 import { DeliveryType } from 'src/common/enums/delivery-type.enum';
+
+export class OrderItemDto {
+  @ApiProperty({ example: 'GA00001', description: 'Mã SP 7 ký tự' })
+  @IsString()
+  @Length(7, 7)
+  product_id: string;
+
+  @ApiProperty({ example: 2, description: 'Số lượng mua' })
+  @IsInt()
+  @Min(1)
+  quantity: number;
+}
 
 export class CreateOrderDto {
   @ApiProperty({
@@ -44,10 +61,9 @@ export class CreateOrderDto {
   @IsEnum(DeliveryType)
   delivery_type: DeliveryType;
 
-  @ApiProperty({
-    example: 450000,
-    description: 'Tổng số tiền của đơn hàng',
-  })
-  @IsNumber()
-  total_amount: number;
+  @ApiProperty({ type: [OrderItemDto], description: 'Danh sách sản phẩm' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemDto)
+  items: OrderItemDto[];
 }

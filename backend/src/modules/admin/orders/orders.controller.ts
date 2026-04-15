@@ -51,6 +51,7 @@ export class OrdersController extends BaseController<
   override async findOne(@Param('id') id: string): Promise<any> {
     const order = await this.ordersService.findOne({
       where: { id: id as any },
+      relations: ['order_items', 'order_items.product'],
     });
     return { data: order };
   }
