@@ -53,6 +53,12 @@ export class PermissionGuard {
 
     const permissionCode = `${entity}_${action}`;
 
+    // === CHÈN VÀO ĐÂY ĐỂ DEBUG ===
+    console.log('--- Đang kiểm tra thực thể (entity):', entity);
+    console.log('--- Hành động (action):', action);
+    console.log('--- Mã quyền cần có (permissionCode):', permissionCode);
+    console.log('--- Danh sách quyền User đang có:', userPermissions);
+    // =============================
     return userPermissions.includes(permissionCode);
   }
 }

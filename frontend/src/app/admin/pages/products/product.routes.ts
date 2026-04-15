@@ -1,21 +1,20 @@
 import { Routes } from '@angular/router';
-import { Detail } from './detail/detail';
-import { List } from './list/list';
-
+import {  ProductDetail} from './detail/detail';
+import { ProductList } from './list/list';
 export const PRODUCT_ROUTES: Routes = [
   {
     path: '',
-    component: List,
+    component: ProductList,
     title: 'Danh sách sản phẩm'
   },
   {
     path: 'create',
-    component: Detail,
+    component: ProductDetail,
     title: 'Thêm mới sản phẩm'
   },
   {
-    path: 'edit/:code',
-    component: Detail,
+    path: 'edit/:code', // Đổi :code thành :id để khớp với item.id bạn gửi từ list.ts
+    component: ProductDetail,
     title: 'Cập nhật sản phẩm'
   }
 ];

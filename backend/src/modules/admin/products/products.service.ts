@@ -1,103 +1,135 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Product } from './entities/product.entity';
+import { Like, Not, Repository } from 'typeorm';
+import { BaseService } from 'src/common/base/base.service';
 import { Category } from '../categories/entities/category.entity';
 import { CreateProductDto } from './dto/CreateProductDto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { Product } from './entities/product.entity';
 
 @Injectable()
-export class ProductsService {
+export class ProductsService extends BaseService<Product, number> {
   constructor(
     @InjectRepository(Product)
     private readonly productRepo: Repository<Product>,
+
     @InjectRepository(Category)
     private readonly categoryRepo: Repository<Category>,
-  ) {}
+  ) {
+    super(productRepo);
+  }
 
-  // Lấy danh sách có phân trang
-  async findAll(page: number = 1, limit: number = 10) {
-    const [data, total] = await this.productRepo.findAndCount({
-      skip: (page - 1) * limit,
-      take: limit,
-      relations: ['category'],
-      order: { created_at: 'DESC' } as any,
-    });
+  /**
+   * Lấy danh sách sản phẩm kèm phân trang, tìm kiếm và lọc theo danh mục
+   */
+  async findAllWithRelation(query: any) {
+    const { page = 1, limit = 10, search, categoryId } = query;
 
-    return {
-      data,
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
+    // Khởi tạo điều kiện lọc (Where clause)
+    const where: any = {};
+
+    // 1. Lọc theo danh mục nếu có
+    if (categoryId) {
+      where.category_id = categoryId;
+    }
+
+    // 2. Xử lý tìm kiếm (Nếu có search thì tìm theo Tên hoặc Mã SP)
+    let whereCondition = where;
+    if (search) {
+      whereCondition = [
+        { ...where, name: Like(`%${search}%`) },
+        { ...where, product_code: Like(`%${search}%`) },
+      ];
+    }
+
+    // Tận dụng hàm paginate của BaseService
+    return this.paginate(
+      {
+        where: whereCondition,
+        relations: ['category'],
+        order: { createdAt: 'DESC' } as any,
       },
-    };
+      page,
+      limit,
+    );
   }
 
-  // Tạo sản phẩm mới với mã tự sinh
- // products.service.ts (Backend)
-async create(dto: CreateProductDto) {
-  // 1. Lấy ID an toàn
-  const id = dto.categoryId || (dto as any).category_id;
-
-  const category = await this.categoryRepo.findOneBy({ id: id });
-  
-  if (!category) {
-    throw new BadRequestException(`Không tìm thấy danh mục với ID: ${id}`);
-  }
-
-  // 2. Đếm số sản phẩm thuộc danh mục này
-  const count = await this.productRepo.count({ 
-    where: { category: { id: id } } 
-  });
-
-  // 3. Sinh mã (Mã này sẽ lấy từ category_code trong DB, ví dụ 'QQ' hoặc 'NH')
-  const nextNumber = (count + 1).toString().padStart(5, '0');
-  const generatedCode = `${category.category_code}${nextNumber}`; 
-
-  // 4. Tạo Object sản phẩm (Cách viết này an toàn nhất cho TypeORM)
-  const product = this.productRepo.create({
-    name: dto.name,
-    description: dto.description,
-    price: dto.price,
-    stock: dto.stock,
-    isActive: true,
-    product_code: generatedCode,
-    // Chỉ gán ID danh mục để tránh lỗi vòng lặp dữ liệu khi lưu
-    category: { id: category.id } 
-  });
-  
-  // 5. Lưu và trả về
-  const savedProduct = await this.productRepo.save(product);
-  
-  // Trả về kèm theo mã đã sinh để Frontend điều hướng trang
-  return {
-    ...savedProduct,
-    product_code: generatedCode
-  };
-}
-  // Tìm sản phẩm theo MÃ (Ví dụ: GA00001)
-  async findByCode(code: string) {
-    const product = await this.productRepo.findOne({ 
-      where: { product_code: code }, 
-      relations: ['category'] 
+  /**
+   * Tìm 1 sản phẩm theo mã (Dùng cho xem chi tiết)
+   */
+  async findByCode(code: string): Promise<Product> {
+    const product = await this.productRepo.findOne({
+      where: { product_code: code },
+      relations: ['category'],
     });
-    if (!product) throw new NotFoundException(`Không tìm thấy sản phẩm mã ${code}`);
+    if (!product) throw new BadRequestException(`Không tìm thấy mã SP: ${code}`);
     return product;
   }
 
-  // Cập nhật sản phẩm theo MÃ
-  async update(code: string, dto: UpdateProductDto) {
-    const product = await this.findByCode(code);
-    Object.assign(product, dto);
-    return await this.productRepo.save(product);
+  /**
+   * Tạo sản phẩm với mã tự động sinh
+   */
+  async createProduct(data: CreateProductDto): Promise<Product> {
+    const category = await this.categoryRepo.findOneBy({ id: data.categoryId });
+    if (!category) {
+      throw new BadRequestException(`Danh mục không tồn tại ID: ${data.categoryId}`);
+    }
+
+    // Sinh mã sản phẩm
+    const generatedCode = await this.generateProductCode(category);
+
+    const product = this.productRepo.create({
+      ...data,
+      product_code: generatedCode,
+      category_id: data.categoryId,
+    });
+
+    return this.productRepo.save(product);
   }
 
-  // Xóa sản phẩm theo MÃ
-  async remove(code: string) {
+  /**
+   * Hàm hỗ trợ sinh mã sản phẩm (Ví dụ: MP00001)
+   */
+  private async generateProductCode(category: Category): Promise<string> {
+    const count = await this.productRepo.count({
+      where: { category_id: category.id },
+    });
+    const nextNumber = (count + 1).toString().padStart(5, '0');
+    return `${category.category_code}${nextNumber}`;
+  }
+
+  /**
+   * Ghi đè hàm update để check mã trùng và xử lý categoryId
+   */
+  override async update(id: number, data: UpdateProductDto): Promise<Product> {
+    // 1. Check trùng mã SP (Nếu data có gửi mã mới lên)
+    if (data.product_code) {
+      const existing = await this.productRepo.findOne({
+        where: { product_code: data.product_code, id: Not(id) },
+      });
+      if (existing) throw new BadRequestException('Mã sản phẩm này đã được sử dụng');
+    }
+
+    // 2. Chuẩn hóa dữ liệu (Chuyển categoryId từ DTO sang category_id trong DB)
+    const updateData: any = { ...data };
+    if (data.categoryId) {
+      updateData.category_id = data.categoryId;
+      delete updateData.categoryId;
+    }
+
+    return super.update(id, updateData);
+  }
+
+  /**
+   * Các hàm xóa/sửa theo mã (Gửi qua Service xử lý trung gian)
+   */
+  async updateByCode(code: string, data: UpdateProductDto): Promise<Product> {
     const product = await this.findByCode(code);
-    await this.productRepo.remove(product);
-    return { message: `Đã xóa sản phẩm mã ${code} thành công` };
+    return this.update(product.id, data);
+  }
+
+  async removeByCode(code: string): Promise<any> {
+    const product = await this.findByCode(code);
+    return this.productRepo.remove(product);
   }
 }

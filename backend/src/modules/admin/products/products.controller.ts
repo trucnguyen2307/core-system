@@ -1,63 +1,64 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
-  UseGuards,
-  Query,
+  Get,
+  Param,
+  Post,
   Put,
+  Query,
+  UseGuards,
   SetMetadata,
 } from '@nestjs/common';
-import { ProductsService } from './products.service';
+import { ApiBearerAuth, ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
+import { BaseController } from 'src/common/base/base.controller';
 import { CreateProductDto } from './dto/CreateProductDto';
 import { UpdateProductDto } from './dto/update-product.dto';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
-import { JwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
-
+import { Product } from './entities/product.entity';
+import { ProductsService } from './products.service';
 @ApiTags('Admin - Products')
 @SetMetadata('entity', 'PRODUCT')
 @Controller('admin/products')
-export class ProductsController {
-  constructor(private readonly productsService: ProductsService) {}
+export class ProductsController extends BaseController<
+  Product,
+  CreateProductDto,
+  UpdateProductDto,
+  number 
+> {
+  constructor(private readonly productsService: ProductsService) {
+    super(productsService, 'Product');
+  }
+@Get()
+  @ApiOperation({ summary: 'Lấy danh sách sản phẩm có phân trang và danh mục' })
+  async findAll(@Query() query: any) {
+    return await this.productsService.findAllWithRelation(query);
+  }
+  @Get('code/:code')
+  @ApiOperation({ summary: 'Lấy sản phẩm theo MÃ' })
+  async findByCode(@Param('code') code: string) {
+    return await this.productsService.findByCode(code);
+  }
 
   @Post()
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Tạo sản phẩm mới (Mã 7 ký tự tự động)' })
-  create(@Body() createProductDto: CreateProductDto) {
-    return this.productsService.create(createProductDto);
+  @ApiOperation({ summary: 'Tạo sản phẩm mới' })
+  override async create(@Body() createProductDto: CreateProductDto) {
+    return await this.productsService.createProduct(createProductDto);
   }
 
-  @Get()
-  @ApiOperation({ summary: 'Danh sách sản phẩm (Phân trang)' })
-  findAll(@Query('page') page: number = 1, @Query('limit') limit: number = 10) {
-    return this.productsService.findAll(+page, +limit);
-  }
-  @Get(':code')
-  findOne(@Param('code') code: string) {
-    return this.productsService.findByCode(code);
-  }
-
-  @Put(':code')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @Put('code/:code')
   @ApiOperation({ summary: 'Cập nhật sản phẩm theo mã' })
-  update(
+  async updateByCode(
     @Param('code') code: string,
     @Body() updateProductDto: UpdateProductDto,
   ) {
-    // Gọi hàm update trong service bằng code
-    return this.productsService.update(code, updateProductDto);
+    return await this.productsService.updateByCode(code, updateProductDto);
+
   }
 
-  @Delete(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Xóa sản phẩm' })
-  remove(@Param('id') id: string) {
-    return this.productsService.remove(id);
+  @Delete('code/:code')
+  @ApiOperation({ summary: 'Xóa sản phẩm theo mã' })
+  async removeByCode(@Param('code') code: string) {
+    return await this.productsService.removeByCode(code);
   }
 }

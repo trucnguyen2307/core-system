@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
-import { List } from './list/list';
+import { CategoryList } from './list/list';
 import { Detail } from './detail/detail';
 export const CATEGORY_ROUTES: Routes = [
   {
     path: '',
-    component: List,
+    component: CategoryList,
     title: 'Danh sách danh mục | Aura'
   },
   {

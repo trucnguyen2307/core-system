@@ -1,4 +1,27 @@
-import { PartialType } from '@nestjs/swagger';
-import { CreateCategoryDto } from './CreateCategoryDto';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
-export class UpdateCategoryDto extends PartialType(CreateCategoryDto) {}
+export class UpdateCategoryDto {
+  @ApiProperty({ required: false, example: 'GA' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2)
+  category_code?: string;
+
+  @ApiProperty({ required: false, example: 'Gift Articles' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  name?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  image_url?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  description?: string;
+}

@@ -46,7 +46,7 @@ export function createTypeOrmOptionsFromEnv(env: Env): DataSourceOptions {
     username: env.DB_USERNAME,
     password: env.DB_PASSWORD,
     database: env.DB_NAME,
-    synchronize: false,
+    synchronize: true,
     migrationsRun: false,
     legacySpatialSupport: false,
     logging: parseLogging(env.DB_LOGGING),
