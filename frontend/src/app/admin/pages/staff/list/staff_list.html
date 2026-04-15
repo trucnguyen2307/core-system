@@ -1,9 +1,10 @@
 <app-table-list
-  [breadcrumbs]="[{ label: 'Trang chủ', link: '/admin' }, { label: 'Nhân viên' }]"
-  [title]="'Danh sách nhân viên'"
-  [subtitle]="'Quản lý toàn bộ nhân viên hệ thống'"
+  [breadcrumbs]="[{ label: 'Home', link: '/admin' }, { label: 'Staff' }]"
+  [title]="'Staff Directory'"
+  [subtitle]="'Manage all system employees and account access'"
   [columns]="staffColumns"
   [fetch]="listStaffs"
+  [statusOptions]="statusOptions"
   (actionClick)="handleTableAction($event)"
 >
 </app-table-list>

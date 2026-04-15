@@ -28,78 +28,105 @@ export class StaffDetail {
   isEdit = signal(false);
   staffId = signal<string | null>(null);
 
-  // Form Model định nghĩa cấu trúc dữ liệu
   private readonly formModelDefaults = {
     name: '',
     email: '',
     password: '',
+    confirmPassword: '',
+    currentPassword: '',
     role_id: null as number | null,
     status: AccountStatus.ACTIVE as AccountStatus,
   };
 
-  // Cấu hình các field truyền vào Generic Form
-  readonly fields = computed<GenericFormField<typeof this.formModelDefaults>[]>(() => [
-    {
-      key: 'name',
-      label: 'Họ tên nhân viên',
-      type: 'text',
-      required: true,
-      placeholder: 'Ví dụ: Nguyễn Văn A',
-    },
-    {
-      key: 'email',
-      label: 'Địa chỉ Email',
-      type: 'email',
-      required: true,
-      placeholder: 'email@company.com',
-    },
-    {
-      key: 'password',
-      label: this.isEdit() ? 'Mật khẩu mới' : 'Mật khẩu',
-      type: 'password',
-      showPasswordToggle: true, // Hiện nút xem mật khẩu
-      required: !this.isEdit(), // Edit thì không bắt buộc
-      hint: this.isEdit() ? 'Để trống nếu không muốn đổi' : 'Tối thiểu 6 ký tự',
-    },
-    {
-      key: 'role_id',
-      label: 'Vai trò',
-      type: 'select',
-      required: true,
-      options: [
-        { label: '-- Chọn vai trò --', value: null },
-        ...this.roles().map((r) => ({ label: r.name, value: r.id })),
-      ],
-    },
-    {
-      key: 'status',
-      label: 'Trạng thái hoạt động',
-      type: 'select',
-      options: [
-        { label: 'Hoạt động', value: AccountStatus.ACTIVE },
-        { label: 'Chờ xử lý', value: AccountStatus.PENDING },
-        { label: 'Đã khóa', value: AccountStatus.BLOCKED },
-      ],
-    },
-  ]);
+  private get currentUserType(): string | null {
+    const data = localStorage.getItem('user_data');
+    if (!data) return null;
+    try {
+      return JSON.parse(data).type;
+    } catch {
+      return null;
+    }
+  }
 
-  // Khởi tạo FormGroup
+  readonly fields = computed<GenericFormField<typeof this.formModelDefaults>[]>(() => {
+    const isAdmin = this.currentUserType === 'admin';
+
+    return [
+      {
+        key: 'name',
+        label: 'Full Name',
+        type: 'text',
+        required: true,
+        placeholder: 'e.g. John Doe',
+      },
+      {
+        key: 'email',
+        label: 'Email Address',
+        type: 'email',
+        required: true,
+        placeholder: 'email@company.com',
+      },
+      {
+        key: 'currentPassword',
+        label: 'Current Password',
+        type: 'password',
+        showPasswordToggle: true,
+        required: this.isEdit() && !!this.form.get('password')?.value && !isAdmin,
+        hidden: !this.isEdit() || isAdmin,
+        placeholder: 'Enter current password to verify',
+      },
+      {
+        key: 'password',
+        label: this.isEdit() ? 'New Password' : 'Password',
+        type: 'password',
+        showPasswordToggle: true,
+        required: !this.isEdit(),
+        hint: this.isEdit() ? 'Leave blank to keep current' : 'Min 6 characters',
+      },
+      {
+        key: 'confirmPassword',
+        label: 'Confirm Password',
+        type: 'password',
+        showPasswordToggle: true,
+        required: !this.isEdit() || (this.isEdit() && !!this.form.get('password')?.value),
+        hint: this.isEdit() ? 'Re-type new password' : 'Min 6 characters',
+      },
+      {
+        key: 'role_id',
+        label: 'System Role',
+        type: 'select',
+        required: true,
+        options: [...this.roles().map((r) => ({ label: r.name, value: r.id }))],
+      },
+      {
+        key: 'status',
+        label: 'Account Status',
+        type: 'select',
+        options: [
+          { label: 'Active', value: AccountStatus.ACTIVE },
+          { label: 'Pending', value: AccountStatus.PENDING },
+          { label: 'Blocked', value: AccountStatus.BLOCKED },
+        ],
+      },
+    ];
+  });
+
   form = this.fb.group({
     avatar: [''],
     name: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.minLength(6)]],
+    confirmPassword: [''],
+    currentPassword: [''],
     role_id: [null as number | null, [Validators.required]],
     status: [AccountStatus.PENDING],
   });
 
   constructor() {
-    // Load danh sách roles cho selectbox
     this.rolesService.paginate({ page: 1, limit: 1000 }).subscribe({
       next: (res) => this.roles.set(res.data),
     });
 
-    // Check chế độ Edit hay Create
     const id = this.route.snapshot.params['id'];
     if (id) {
       this.isEdit.set(true);
@@ -122,22 +149,44 @@ export class StaffDetail {
   }
 
   onSubmit(payload: any) {
-    this.loading.set(true);
+    if (payload.password && payload.password !== payload.confirmPassword) {
+      Swal.fire('Error', 'Confirm password does not match', 'error');
+      return;
+    }
 
-    // Xử lý logic gửi API (Create hoặc Update)
+    this.loading.set(true);
+    const finalPayload = { ...payload };
+
+    if (this.isEdit()) {
+      if (!finalPayload.password || finalPayload.password.trim() === '') {
+        delete finalPayload.password;
+        delete finalPayload.confirmPassword;
+        delete finalPayload.currentPassword;
+      } else if (this.currentUserType === 'admin') {
+        delete finalPayload.currentPassword;
+      }
+    }
+
     const request$ = this.isEdit()
-      ? this.staffService.edit(this.staffId()!, payload)
-      : this.staffService.add(payload);
+      ? this.staffService.edit(this.staffId()!, finalPayload)
+      : this.staffService.add(finalPayload);
 
     request$.subscribe({
       next: () => {
         this.loading.set(false);
-        Swal.fire('Thành công', 'Dữ liệu đã được lưu', 'success');
+        Swal.fire('Success', 'Data has been saved successfully', 'success');
         this.router.navigate(['/admin/staffs']);
       },
-      error: () => {
+      error: (err) => {
         this.loading.set(false);
-        Swal.fire('Thất bại', 'Vui lòng kiểm tra lại thông tin', 'error');
+        const errorMsg = err.error?.message || '';
+
+        if (errorMsg.toLowerCase().includes('current password')) {
+          Swal.fire('Error', 'Current password is incorrect', 'error');
+          this.form.get('currentPassword')?.setValue('');
+        } else {
+          Swal.fire('Error', errorMsg || 'Please check the information again', 'error');
+        }
       },
     });
   }

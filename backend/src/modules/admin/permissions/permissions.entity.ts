@@ -7,12 +7,10 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { Role } from '../roles/roles.entity';
+import { BaseEntity } from 'src/common/base/base.entity';
 
 @Entity('permissions')
-export class Permission {
-  @PrimaryGeneratedColumn('increment')
-  id: number;
-
+export class Permission extends BaseEntity {
   @Column()
   name: string;
 

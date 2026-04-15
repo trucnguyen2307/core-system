@@ -1,45 +1,53 @@
-import Swal from 'sweetalert2';
-import { Observable, filter, switchMap, tap } from 'rxjs';
+import Swal, { SweetAlertIcon } from 'sweetalert2';
+import { Observable, from } from 'rxjs';
+import { filter, switchMap, tap } from 'rxjs/operators';
 
 export class ActionHelper {
-  static confirmDelete(name: string, deleteFn: () => Observable<any>): Observable<any> {
-    return new Observable((observer) => {
+  static confirm(
+    configs: {
+      title: string;
+      text: string;
+      icon?: SweetAlertIcon;
+      confirmButtonText?: string;
+      confirmButtonColor?: string;
+    },
+    actionFn: () => Observable<any>,
+  ): Observable<any> {
+    return from(
       Swal.fire({
-        title: 'Xác nhận xóa?',
-        text: `Bạn có chắc muốn xóa "${name}" không?`,
-        icon: 'warning',
+        title: configs.title,
+        text: configs.text,
+        icon: configs.icon || 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#000',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Xóa',
-        cancelButtonText: 'Hủy',
-      }).then((result) => {
-        if (result.isConfirmed) {
-          deleteFn().subscribe({
-            next: (res) => {
-              Swal.fire({
-                icon: 'success',
-                title: 'Đã xóa',
-                timer: 1200,
-                showConfirmButton: true,
-              });
-              observer.next(res);
-              observer.complete();
-            },
-            error: (err) => {
-              Swal.fire({
-                icon: 'error',
-                title: 'Lỗi',
-                text: 'Thao tác thất bại',
-                showCancelButton: true,
-              });
-              observer.error(err);
-            },
+        confirmButtonColor: configs.confirmButtonColor || '#ff3838',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: configs.confirmButtonText || 'Confirm',
+        cancelButtonText: 'Cancel',
+      }),
+    ).pipe(
+      filter((result) => result.isConfirmed),
+      switchMap(() => actionFn()),
+      tap({
+        next: () => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Success!',
+            text: 'The action has been completed successfully.',
+            confirmButtonColor: '#111827',
+            confirmButtonText: 'OK',
+            showConfirmButton: true,
+            timer: undefined,
           });
-        } else {
-          observer.complete();
-        }
-      });
-    });
+        },
+        error: (err) => {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: err?.error?.message || 'Something went wrong!',
+            confirmButtonColor: '#111827',
+          });
+        },
+      }),
+    );
   }
 }

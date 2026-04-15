@@ -1,5 +1,5 @@
-import { Controller, SetMetadata } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Post, SetMetadata } from '@nestjs/common';
+import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
 import { CreateRoleDto } from './dto/CreateRoleDto';
 import { UpdateRoleDto } from './dto/UpdateRoleDto';
@@ -20,11 +20,21 @@ export class RolesController extends BaseController<
     super(rolesService, 'ROLE');
   }
 
+  protected override getSearchFields(): (keyof Role)[] {
+    return ['name'];
+  }
+
   protected override getFindAllOptions(): FindManyOptions<Role> {
     return { relations: { permissions: true } };
   }
 
   protected override getFindOneOptions(id: number): FindOneOptions<Role> {
     return { where: { id } as any, relations: { permissions: true } };
+  }
+
+  @Post()
+  @ApiBody({ type: CreateRoleDto })
+  async create(@Body() dto: CreateRoleDto) {
+    return super.create(dto);
   }
 }

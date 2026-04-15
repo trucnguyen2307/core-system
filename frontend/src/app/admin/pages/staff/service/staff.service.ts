@@ -14,10 +14,17 @@ export class StaffService extends BaseService {
     return this.getMany<Staff>(this.endpoint);
   }
 
-  paginate(params: { page?: number; limit?: number; [key: string]: any }): Observable<
-    PaginatedResponse<Staff>
-  > {
-    return this.getPaginated<Staff>(this.endpoint, params);
+  paginate(params: {
+    page?: number;
+    limit?: number;
+    [key: string]: any;
+  }): Observable<PaginatedResponse<Staff>> {
+    const finalParams = {
+      ...params,
+      orderBy: JSON.stringify([{ sort: 'ASC' }]),
+    };
+
+    return this.getPaginated<Staff>(this.endpoint, finalParams);
   }
 
   getById(id: string): Observable<Staff> {
@@ -33,6 +40,17 @@ export class StaffService extends BaseService {
   }
 
   remove(id: string): Observable<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }> {
-    return this.delete<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }>(this.endpoint, id);
+    return this.delete<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }>(
+      this.endpoint,
+      id,
+    );
+  }
+
+  toggleBlock(id: string): Observable<Staff> {
+    return this.patch<Staff>('/admin/staffs/block', id, {});
+  }
+
+  sort(id: string | number, sort: number) {
+    return this.updateSort<Staff>(this.endpoint, id, sort);
   }
 }

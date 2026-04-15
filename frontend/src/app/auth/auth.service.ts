@@ -9,15 +9,14 @@ export interface UserPayload {
   id: string;
   email: string;
   name: string;
+  type: string;
   role?: { id: number; name: string };
   permissions?: { code: string }[];
   modules?: string[];
   fullName?: string;
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
@@ -25,7 +24,6 @@ export class AuthService {
   private baseUrl = environment.apiUrl;
 
   currentUser = signal<UserPayload | null>(this.getStoredUser());
-
   userPermissions = computed(() => this.currentUser()?.permissions?.map((p) => p.code) || []);
   userModules = computed(() => this.currentUser()?.modules || []);
 
@@ -36,18 +34,41 @@ export class AuthService {
   private getStoredUser(): UserPayload | null {
     if (this.isBrowser()) {
       const user = localStorage.getItem('user_data');
-      return user ? JSON.parse(user) : null;
+      try {
+        return user ? JSON.parse(user) : null;
+      } catch {
+        return null;
+      }
     }
     return null;
+  }
+
+  private extractUserData(res: any): UserPayload {
+    return res?.data?.user || res?.user || res;
+  }
+
+  saveUser(user: UserPayload) {
+    if (!user) return;
+    this.currentUser.set(user);
+    if (this.isBrowser()) localStorage.setItem('user_data', JSON.stringify(user));
+  }
+
+  clearUser() {
+    this.currentUser.set(null);
+    if (this.isBrowser()) localStorage.removeItem('user_data');
+  }
+
+  redirectToLogin() {
+    const isAdmin = this.router.url.startsWith('/admin');
+    this.router.navigate([isAdmin ? '/admin/login' : '/login']);
   }
 
   login(endpoint: string, payload: any, redirectUrl: string) {
     return this.http
       .post<any>(`${this.baseUrl}${endpoint}`, payload, { withCredentials: true })
       .pipe(
-        tap((res: any) => {
-          const userData = res.data?.user || res.user || res;
-          this.saveUser(userData);
+        tap((res) => {
+          this.saveUser(this.extractUserData(res));
           this.router.navigate([redirectUrl]);
         }),
       );
@@ -63,44 +84,17 @@ export class AuthService {
   }
 
   refreshToken(endpoint: string) {
-    return this.http.post(`${this.baseUrl}${endpoint}`, {}, { withCredentials: true }).pipe(
-      tap((res: any) => {
-        const userData = res.data?.user || res.user || res;
-        if (userData) {
-          this.saveUser(userData);
-        }
+    return this.http.post<any>(`${this.baseUrl}${endpoint}`, {}, { withCredentials: true }).pipe(
+      tap((res) => {
+        const userData = this.extractUserData(res);
+        if (userData) this.saveUser(userData);
       }),
     );
   }
 
   getMe(endpoint: string) {
-    return this.http.get(`${this.baseUrl}${endpoint}`, { withCredentials: true }).pipe(
-      tap((res: any) => {
-        const userData = res.data?.user || res.user || res;
-        this.saveUser(userData);
-      }),
-    );
-  }
-
-  private saveUser(user: UserPayload) {
-    this.currentUser.set(user);
-    if (this.isBrowser()) {
-      localStorage.setItem('user_data', JSON.stringify(user));
-    }
-  }
-
-  private clearUser() {
-    this.currentUser.set(null);
-    if (this.isBrowser()) {
-      localStorage.removeItem('user_data');
-    }
-  }
-
-  hasPermission(code: string): boolean {
-    return this.userPermissions().includes(code);
-  }
-
-  hasModule(moduleName: string): boolean {
-    return this.userModules().includes(moduleName);
+    return this.http
+      .get<any>(`${this.baseUrl}${endpoint}`, { withCredentials: true })
+      .pipe(tap((res) => this.saveUser(this.extractUserData(res))));
   }
 }

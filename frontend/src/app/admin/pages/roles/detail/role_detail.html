@@ -1,9 +1,9 @@
 <app-generic-form
-  [title]="isEdit() ? 'Cập nhật vai trò' : 'Tạo vai trò mới'"
-  [subtitle]="'Quản lý tên, mô tả và phân quyền chi tiết cho nhóm người dùng'"
+  [title]="isEdit() ? 'Update Role' : 'Create New Role'"
+  [subtitle]="'Manage name, description, and detailed permissions for user groups'"
   [breadcrumbs]="[
-    { label: 'Vai trò', link: '/admin/roles' },
-    { label: isEdit() ? 'Cập nhật' : 'Thêm mới' },
+    { label: 'Roles', link: '/admin/roles' },
+    { label: isEdit() ? 'Update' : 'Add New' },
   ]"
   [fields]="fields()"
   [form]="form"
@@ -13,33 +13,33 @@
   <div class="mt-8 space-y-6">
     <div class="flex items-center justify-between border-b border-gray-100 pb-4">
       <div>
-        <h3 class="text-sm font-bold text-black uppercase tracking-wider">Phân quyền chi tiết</h3>
-        <p class="text-xs text-gray-400">Chọn các hành động được phép thực hiện cho vai trò này</p>
+        <h3 class="text-sm font-bold text-black uppercase tracking-wider">Detailed Permissions</h3>
+        <p class="text-xs text-gray-400">Select allowed actions for this role</p>
       </div>
 
       <button
         type="button"
         (click)="toggleAllPermissions()"
-        class="text-[10px] font-black uppercase px-3 py-1 bg-gray-100 hover:bg-black hover:text-white rounded-full transition-all"
+        class="cursor-pointer px-4 py-2 rounded-md border border-gray-300 bg-white text-gray-900 text-xs font-bold tracking-widest transition-all duration-300 hover:bg-black/80 hover:text-white active:scale-95 active:translate-y-0"
       >
-        {{ isAllSelected() ? 'Bỏ chọn tất cả' : 'Chọn tất cả các quyền' }}
+        {{ isAllSelected() ? 'Deselect All' : 'Select All Permissions' }}
       </button>
     </div>
 
-    <div class="space-y-8">
+    <div class="space-y-6">
       @for (group of groupedPermissions(); track group.module) {
-        <div class="bg-white/50 border border-gray-100 rounded-2xl p-5 shadow-sm">
+        <div class="bg-white/50 border border-gray-300 rounded-xl p-4">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-2">
-              <div class="w-2 h-6 bg-black rounded-full"></div>
-              <h4 class="font-bold text-gray-800 uppercase text-xs tracking-widest">
-                Module: {{ group.module }}
+              <div class="w-1 h-5 bg-black rounded-full"></div>
+              <h4 class="font-bold text-gray-900 uppercase text-xs tracking-widest">
+                Feature: {{ group.module }}
               </h4>
             </div>
 
             <label class="flex items-center gap-2 cursor-pointer group">
-              <span class="text-[10px] font-medium text-gray-400 group-hover:text-black uppercase"
-                >Chọn tất cả</span
+              <span class="text-xs font-medium text-gray-400 group-hover:text-black uppercase"
+                >Select All</span
               >
               <input
                 type="checkbox"
@@ -53,13 +53,11 @@
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             @for (perm of group.permissions; track perm.id) {
               <label
-                class="relative flex flex-col p-4 rounded-xl border border-gray-50 bg-white hover:border-black/10 hover:shadow-md transition-all cursor-pointer group"
+                class="relative flex flex-col p-4 rounded-lg border border-gray-100 bg-white hover:shadow-sm transition-all cursor-pointer group"
                 [class.bg-blue-50]="isPermissionChecked(perm.id)"
               >
                 <div class="flex items-start justify-between mb-2">
-                  <span
-                    class="text-[10px] font-mono font-bold text-gray-400 group-hover:text-black"
-                  >
+                  <span class="text-xs font-mono font-bold text-gray-400 group-hover:text-black">
                     #{{ perm.code }}
                   </span>
                   <input
@@ -71,7 +69,7 @@
                 </div>
 
                 <span class="text-xs font-bold text-gray-800 mb-1">{{ perm.name }}</span>
-                <p class="text-[10px] text-gray-400 leading-relaxed">
+                <p class="text-xs text-gray-400 leading-relaxed">
                   {{ perm.description }}
                 </p>
               </label>
@@ -80,15 +78,5 @@
         </div>
       }
     </div>
-  </div>
-
-  <div form-actions>
-    <button
-      type="button"
-      (click)="onCancel()"
-      class="text-xs font-bold text-gray-400 hover:text-black uppercase tracking-widest px-4"
-    >
-      Hủy
-    </button>
   </div>
 </app-generic-form>

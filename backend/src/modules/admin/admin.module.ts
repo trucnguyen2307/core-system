@@ -11,6 +11,7 @@ import { OrderItemsModule } from './order-item/order-items.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ProductsModule } from './products/products.module';
 import { PaymentsModule } from './payment/payments.module';
+import { UsersModule } from './users/user.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { PaymentsModule } from './payment/payments.module';
     CategoriesModule,
     ProductsModule,
     PaymentsModule,
+    UsersModule,
   ],
   providers: [
     {
@@ -41,6 +43,10 @@ import { PaymentsModule } from './payment/payments.module';
     StaffsModule,
     OrdersModule,
     OrderItemsModule,
+    CategoriesModule,
+    ProductsModule,
+    PaymentsModule,
+    UsersModule,
   ],
 })
 export class AdminModule {}

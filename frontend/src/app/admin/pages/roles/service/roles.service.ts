@@ -14,7 +14,12 @@ export class RolesService extends BaseService {
     limit?: number;
     [key: string]: any;
   }): Observable<PaginatedResponse<Role>> {
-    return this.getPaginated<Role>(this.endpoint, params);
+    const finalParams = {
+      ...params,
+      orderBy: JSON.stringify([{ sort: 'ASC' }, { id: 'DESC' }]),
+    };
+
+    return this.getPaginated<Role>(this.endpoint, finalParams);
   }
 
   // Hàm lấy chi tiết
@@ -40,5 +45,9 @@ export class RolesService extends BaseService {
       this.endpoint,
       id,
     );
+  }
+
+  sort(id: string | number, sort: number) {
+    return this.updateSort<Role>(this.endpoint, id, sort);
   }
 }

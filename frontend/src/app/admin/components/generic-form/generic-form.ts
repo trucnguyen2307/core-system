@@ -1,7 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { ReactiveFormsModule, FormGroup, AbstractControl } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { GenericFormField } from './model/generic-form.interface';
 
 @Component({
@@ -11,7 +20,8 @@ import { GenericFormField } from './model/generic-form.interface';
   templateUrl: './generic-form.html',
 })
 export class GenericFormComponent<TModel extends Record<string, any> = any> {
-  // --- Signal Inputs ---
+  private readonly router = inject(Router);
+
   title = input<string>('');
   subtitle = input<string | null>(null);
   breadcrumbs = input<{ label: string; link?: string }[]>([]);
@@ -19,26 +29,18 @@ export class GenericFormComponent<TModel extends Record<string, any> = any> {
   form = input.required<FormGroup>();
   loading = input<boolean>(false);
   readonly = input<boolean>(false);
-  submitLabel = input<string>('Lưu dữ liệu');
+  submitLabel = input<string>('Save');
 
-  // --- Outputs ---
   submitted = output<TModel>();
   canceled = output<void>();
 
-  // --- State ---
   previewUrl = signal<string | null>(null);
 
-  // --- Computed Views ---
   private readonly visibleFields = computed(() => this.fields().filter((f) => !f.hidden));
-
-  /** Cột trái: Các trường dọc */
   readonly leftFields = computed(() => this.visibleFields().filter((f) => f.type !== 'image'));
-
-  /** Cột phải: Trường ảnh */
   readonly imageField = computed(() => this.visibleFields().find((f) => f.type === 'image'));
 
   constructor() {
-    // 1. Tự động đồng bộ trạng thái Readonly/Disabled
     effect(() => {
       const form = this.form();
       const fields = this.fields();
@@ -46,7 +48,7 @@ export class GenericFormComponent<TModel extends Record<string, any> = any> {
 
       untracked(() => {
         fields.forEach((field) => {
-          const ctrl = form.get(field.key);
+          const ctrl = form.get(field.key as string);
           if (!ctrl) return;
           const shouldDisable = isGlobalReadonly || field.disabled || field.readonly;
           if (shouldDisable && ctrl.enabled) ctrl.disable({ emitEvent: false });
@@ -55,57 +57,29 @@ export class GenericFormComponent<TModel extends Record<string, any> = any> {
       });
     });
 
-    // 2. Load ảnh preview ban đầu (Edit mode)
     effect(() => {
       const imgKey = this.imageField()?.key;
       if (imgKey) {
-        const val = this.form().get(imgKey)?.value;
-        if (val && typeof val === 'string') untracked(() => this.previewUrl.set(val));
+        const val = this.form().get(imgKey as string)?.value;
+        if (val && typeof val === 'string') {
+          untracked(() => this.previewUrl.set(val));
+        }
       }
     });
   }
 
-  // --- Logic Helpers ---
-  control(key: string): AbstractControl | null {
-    return this.form().get(key);
-  }
+  onBack() {
+    const bcs = this.breadcrumbs();
+    this.canceled.emit();
 
-  hasError(key: string): boolean {
-    const ctrl = this.control(key);
-    return !!ctrl && ctrl.invalid && (ctrl.touched || ctrl.dirty);
-  }
-
-  errorText(key: string): string {
-    const errors = this.control(key)?.errors;
-    if (!errors) return '';
-    if (errors['required']) return 'Trường này là bắt buộc';
-    if (errors['email']) return 'Email không hợp lệ';
-    if (errors['minlength']) return `Tối thiểu ${errors['minlength'].requiredLength} ký tự`;
-    return 'Dữ liệu không hợp lệ';
-  }
-
-  onFileChange(event: Event) {
-    const input = event.target as HTMLInputElement;
-    if (input.files?.length && this.imageField()) {
-      const file = input.files[0];
-      this.form().patchValue({ [this.imageField()!.key]: file });
-      this.form().get(this.imageField()!.key)?.markAsDirty();
-
-      const reader = new FileReader();
-      reader.onload = () => this.previewUrl.set(reader.result as string);
-      reader.readAsDataURL(file);
+    if (bcs.length >= 2) {
+      const parentLink = bcs[bcs.length - 2].link;
+      if (parentLink) {
+        this.router.navigate([parentLink]);
+        return;
+      }
     }
-  }
-
-  togglePassword(field: GenericFormField) {
-    field.showPassword = !field.showPassword;
-  }
-
-  autocompleteFor(field: GenericFormField<TModel>): string | null {
-    if (field.autocomplete) return field.autocomplete;
-    if (field.type === 'email') return 'email';
-    if (field.type === 'password') return 'new-password';
-    return null;
+    window.history.back();
   }
 
   onSubmit() {
@@ -114,5 +88,78 @@ export class GenericFormComponent<TModel extends Record<string, any> = any> {
       return;
     }
     this.submitted.emit(this.form().getRawValue() as TModel);
+  }
+
+  control(key: any): AbstractControl | null {
+    return this.form().get(key as string);
+  }
+
+  hasError(key: any): boolean {
+    const ctrl = this.control(key);
+    return !!ctrl && ctrl.invalid && (ctrl.touched || ctrl.dirty);
+  }
+
+  errorText(key: any): string {
+    const errors = this.control(key)?.errors;
+    if (!errors) return '';
+
+    if (errors['required']) return 'This field is required';
+    if (errors['email']) return 'Invalid email address';
+    if (errors['minlength']) {
+      return `Minimum ${errors['minlength'].requiredLength} characters required`;
+    }
+    if (errors['invalidType']) return 'Only JPG, JPEG, PNG are allowed';
+    if (errors['maxSize']) return 'Image size must be less than 4MB';
+
+    return 'Invalid data';
+  }
+
+  onFileChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const imgField = this.imageField();
+
+    if (input.files?.length && imgField) {
+      const file = input.files[0];
+      const ctrl = this.form().get(imgField.key as string);
+
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+      if (!allowedTypes.includes(file.type)) {
+        ctrl?.setErrors({ invalidType: true });
+        ctrl?.markAsTouched();
+        input.value = '';
+        return;
+      }
+
+      const maxSize = 4 * 1024 * 1024;
+      if (file.size > maxSize) {
+        ctrl?.setErrors({ maxSize: true });
+        ctrl?.markAsTouched();
+        input.value = '';
+        return;
+      }
+
+      ctrl?.setErrors(null);
+      this.form().patchValue({ [imgField.key]: file });
+      ctrl?.markAsDirty();
+
+      const reader = new FileReader();
+      reader.onload = () => this.previewUrl.set(reader.result as string);
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+  }
+
+  togglePassword(field: any) {
+    field.showPassword = !field.showPassword;
+  }
+
+  removeImage() {
+    const imgField = this.imageField();
+    if (imgField) {
+      const ctrl = this.form().get(imgField.key as string);
+      ctrl?.setValue(null);
+      ctrl?.markAsDirty();
+      this.previewUrl.set(null);
+    }
   }
 }

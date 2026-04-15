@@ -1,7 +1,7 @@
 <app-table-list
-  [breadcrumbs]="[{ label: 'Trang chủ', link: '/admin' }, { label: 'Phân quyền & Vai trò' }]"
-  [title]="'Danh sách vai trò'"
-  [subtitle]="'Quản lý quyền truy cập và chức năng của từng nhóm người dùng'"
+  [breadcrumbs]="[{ label: 'Home', link: '/admin' }, { label: 'Roles & Permissions' }]"
+  [title]="'Role Management'"
+  [subtitle]="'Manage access levels and functional permissions for user groups'"
   [columns]="roleColumns"
   [fetch]="listRoles"
   (actionClick)="handleTableAction($event)"

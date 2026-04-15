@@ -8,8 +8,17 @@ import {
   UseGuards,
   Query,
   SetMetadata,
+  Patch,
+  Req,
+  Delete,
 } from '@nestjs/common';
-import { ApiBody, ApiResponse, ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiResponse,
+  ApiTags,
+  ApiBearerAuth,
+  ApiOperation,
+} from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
 import { CreateStaffDto } from './dto/CreateStaffDto';
 import { UpdateStaffDto } from './dto/UpdateStaffDto';
@@ -18,6 +27,7 @@ import { StaffsService } from './staffs.service';
 import { Permissions } from 'src/common/decorators/permission.decorator';
 import { JwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
 import type { FindManyOptions, FindOneOptions } from 'typeorm';
+import { AccountStatus } from 'src/common/enums/account-status.enum';
 
 @ApiTags('Staffs')
 @ApiBearerAuth()
@@ -31,6 +41,10 @@ export class StaffsController extends BaseController<
 > {
   constructor(private readonly staffsService: StaffsService) {
     super(staffsService, 'STAFF');
+  }
+
+  protected override getSearchFields(): (keyof Staff)[] {
+    return ['name', 'email'];
   }
 
   protected override getFindAllOptions(): FindManyOptions<Staff> {
@@ -49,7 +63,29 @@ export class StaffsController extends BaseController<
 
   @Put(':id')
   @ApiBody({ type: UpdateStaffDto })
-  async update(@Param('id') id: string, @Body() dto: UpdateStaffDto) {
-    return await this.staffsService.update(id, dto);
+  override async update(
+    @Param('id') id: string,
+    @Body() dto: UpdateStaffDto,
+    @Req() req?: any,
+  ) {
+    const actorId = req?.user?.id;
+
+    return await this.staffsService.updateStaff(id, dto, actorId);
+  }
+
+  @Delete(':id')
+  async delete(@Param('id') id: string, @Req() req?: any) {
+    const actorId = req?.user?.id;
+
+    return await this.staffsService.delete(id, actorId);
+  }
+
+  @Patch('block/:id')
+  @Permissions('STAFF_BLOCK')
+  @ApiOperation({ summary: 'Block staff' })
+  async block(@Param('id') id: string, @Req() req?: any) {
+    const actorId = req?.user?.id;
+
+    return await this.staffsService.toggleStatus(id, actorId);
   }
 }

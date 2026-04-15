@@ -42,6 +42,10 @@ export const ADMIN_ROUTES: Routes = [
         path: 'users',
         loadChildren: () => import('./pages/users/user.routes').then((m) => m.USER_ROUTES),
       },
+      {
+        path: 'profile',
+        loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfileComponent),
+      },
     ],
   },
 ];

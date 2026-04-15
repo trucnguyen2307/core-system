@@ -5,6 +5,7 @@ import {
   FindManyOptions,
   FindOneOptions,
   FindOptionsWhere,
+  ILike,
   Repository,
 } from 'typeorm';
 
@@ -13,6 +14,34 @@ export class BaseService<
   IdType extends string | number = string | number,
 > {
   constructor(protected readonly repo: Repository<T>) {}
+
+  async updateSort(id: IdType, sort: unknown): Promise<T> {
+    const parsed = Number(sort);
+
+    if (!Number.isInteger(parsed)) {
+      throw new BadRequestException('Sort must be an integer');
+    }
+
+    if (parsed < 1) {
+      throw new BadRequestException('Sort must be greater than or equal to 1');
+    }
+
+    const entity = await this.repo.findOne({
+      where: { id } as any,
+    });
+
+    if (!entity) {
+      throw new NotFoundException('Entity not found');
+    }
+
+    if (!('sort' in entity)) {
+      throw new BadRequestException('Entity does not support sort field');
+    }
+
+    (entity as any).sort = parsed;
+
+    return await this.repo.save(entity);
+  }
 
   async create(data: DeepPartial<T>): Promise<T> {
     const entity = this.repo.create(data);
@@ -84,29 +113,30 @@ export class BaseService<
   //     await this.repo.delete(id);
   //   }
   // }
-// Tìm đến hàm delete trong file BaseService.ts của bạn
-async delete(id: IdType): Promise<any> { // Đổi void thành any
-  const whereCondition = { id } as FindOptionsWhere<T>;
+  // Tìm đến hàm delete trong file BaseService.ts của bạn
+  async delete(id: IdType): Promise<any> {
+    const whereCondition = { id } as FindOptionsWhere<T>;
 
-  const entity = await this.repo.findOne({
-    where: whereCondition,
-    withDeleted: true,
-  });
+    const entity = await this.repo.findOne({
+      where: whereCondition,
+      withDeleted: true,
+    });
 
-  if (!entity) {
-    throw new NotFoundException(`Entity with id ${id} not found`);
+    if (!entity) {
+      throw new NotFoundException(`Entity with id ${id} not found`);
+    }
+
+    if ('deletedAt' in entity) {
+      await this.repo.update(id, {
+        deletedAt: new Date(),
+      } as unknown as import('typeorm').QueryDeepPartialEntity<T>);
+      return { id, softDeleted: true };
+    } else {
+      await this.repo.delete(id);
+      return { id, hardDeleted: true };
+    }
   }
 
-  if ('deletedAt' in entity) {
-    await this.repo.update(id, {
-      deletedAt: new Date(),
-    } as unknown as import('typeorm').QueryDeepPartialEntity<T>);
-    return { id, softDeleted: true }; // Trả về object thay vì không trả gì
-  } else {
-    await this.repo.delete(id);
-    return { id, hardDeleted: true }; // Trả về object
-  }
-}
   async findOne(options: FindOneOptions<T>): Promise<T | null> {
     return await this.repo.findOne(options);
   }
@@ -126,28 +156,67 @@ async delete(id: IdType): Promise<any> { // Đổi void thành any
     options: FindManyOptions<T> = {},
     page = 1,
     limit = 10,
+    search?: string,
+    searchFields: (keyof T)[] = [],
+    filters: Record<string, any> = {},
+    orderBy?: Partial<Record<keyof T, 'ASC' | 'DESC' | 'asc' | 'desc'>>[],
   ): Promise<{
     data: T[];
-    meta: {
-      total: number;
-      page: number;
-      limit: number;
-      totalPages: number;
-    };
+    meta: { total: number; page: number; limit: number; totalPages: number };
   }> {
     page = Number(page);
     limit = Number(limit);
+
     if (!Number.isInteger(page) || page < 1) {
       throw new BadRequestException('Page must be a positive integer');
     }
+
     if (!Number.isInteger(limit) || limit < 1 || limit > 1000) {
       throw new BadRequestException('Limit must be between 1 and 1000');
     }
+
+    let whereConditions: FindOptionsWhere<T>[] = [];
+
+    const filterCondition = this.applyFilters(filters);
+    const searchConditions = this.applySearch(search, searchFields);
+
+    if (searchConditions) {
+      whereConditions = searchConditions.map((s) => ({
+        ...s,
+        ...filterCondition,
+        ...(options.where as any),
+      }));
+    } else {
+      whereConditions = [
+        {
+          ...filterCondition,
+          ...(options.where as any),
+        },
+      ];
+    }
+
+    options.where = whereConditions;
+
+    // handle multi sort
+    let order: any = {};
+
+    if (orderBy && orderBy.length > 0) {
+      for (const item of orderBy) {
+        for (const key in item) {
+          order[key] = (item[key] as string).toUpperCase();
+        }
+      }
+    } else {
+      order['createdAt'] = 'DESC';
+    }
+
     const [data, total] = await this.repo.findAndCount({
       ...options,
+      order,
       skip: (page - 1) * limit,
       take: limit,
     });
+
     return {
       data,
       meta: {
@@ -172,5 +241,32 @@ async delete(id: IdType): Promise<any> { // Đổi void thành any
       ...options,
       where: filter,
     });
+  }
+
+  protected applyFilters(filters: Record<string, any>): FindOptionsWhere<T> {
+    const condition: any = {};
+
+    Object.keys(filters).forEach((key) => {
+      const value = filters[key];
+      if (value !== undefined && value !== null && value !== '') {
+        condition[key] = value;
+      }
+    });
+
+    return condition as FindOptionsWhere<T>;
+  }
+
+  protected applySearch(
+    search?: string,
+    searchFields: (keyof T)[] = [],
+  ): FindOptionsWhere<T>[] | null {
+    if (!search || searchFields.length === 0) return null;
+
+    return searchFields.map(
+      (field) =>
+        ({
+          [field]: ILike(`%${search}%`),
+        }) as FindOptionsWhere<T>,
+    );
   }
 }

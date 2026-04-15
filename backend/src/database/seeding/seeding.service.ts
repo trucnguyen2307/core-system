@@ -6,6 +6,7 @@ import { OrderSeed } from './seeds/order.seed';
 import { CategoriesSeed } from './seeds/category.seed';
 import { ProductSeed } from './seeds/product.seed';
 import { OrderItemSeed } from './seeds/order-item.seed';
+import { UserSeed } from './seeds/user.seed';
 
 @Injectable()
 export class SeedingService {
@@ -17,6 +18,7 @@ export class SeedingService {
     private readonly categoriesSeed: CategoriesSeed,
     private readonly productSeed: ProductSeed,
     private readonly orderItemSeed: OrderItemSeed,
+    private readonly userSeed : UserSeed,
   ) {}
 
   async run(): Promise<void> {
@@ -28,5 +30,6 @@ export class SeedingService {
     await this.productSeed.run();
     await this.orderSeed.run();
     await this.orderItemSeed.run();
+    await this.userSeed.run();
   }
 }

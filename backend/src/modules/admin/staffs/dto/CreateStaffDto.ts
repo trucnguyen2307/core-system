@@ -28,7 +28,12 @@ export class CreateStaffDto {
   @MinLength(6)
   password: string;
 
-  @ApiProperty({ example: 1, description: 'ID của role mà staff thuộc về' })
+  @ApiProperty({ example: '12345678' })
+  @IsString()
+  @IsNotEmpty()
+  confirmPassword: string;
+
+  @ApiProperty({ example: 1 })
   @Type(() => Number)
   @IsNumber()
   @IsNotEmpty()

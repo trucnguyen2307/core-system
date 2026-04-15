@@ -4,7 +4,7 @@ import { StaffsController } from './staffs.controller';
 import { Staff } from './staffs.entity';
 import { StaffsService } from './staffs.service';
 import { RefreshToken } from '../refresh-token/refresh-token.entity';
-import { User } from 'src/modules/client/users/users.entity';
+import { User } from '../users/user.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Staff, RefreshToken, User])],

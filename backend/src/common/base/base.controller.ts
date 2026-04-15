@@ -1,7 +1,16 @@
-import { Body, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { BaseService } from './base.service';
-import { ApiBearerAuth, ApiParam } from '@nestjs/swagger';
-import { Permissions } from '../decorators/permission.decorator';
+import { ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 import type { FindManyOptions, FindOneOptions } from 'typeorm';
 
 @ApiBearerAuth()
@@ -27,12 +36,42 @@ export class BaseController<
     return { where: { id } as any };
   }
 
-  @Get()
-  async findAll(@Query('page') page = 1, @Query('limit') limit = 10) {
-    return await this.service.paginate(this.getFindAllOptions(), page, limit);
+  protected getSearchFields(): (keyof T)[] {
+    return [];
   }
 
-  // 'id' can be of type string or number
+  @Get()
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiQuery({
+    name: 'orderBy',
+    required: false,
+    type: String,
+    example: '[{"createdAt":"DESC"},{"id":"ASC"}]',
+  })
+  async findAll(@Query() query: any) {
+    const { page = 1, limit = 10, search, orderBy, ...filters } = query;
+
+    let parsedOrderBy;
+
+    try {
+      parsedOrderBy = orderBy ? JSON.parse(orderBy) : undefined;
+    } catch (e) {
+      throw new BadRequestException('orderBy must be valid JSON array');
+    }
+
+    return await this.service.paginate(
+      this.getFindAllOptions(),
+      page,
+      limit,
+      search,
+      this.getSearchFields(),
+      filters,
+      parsedOrderBy,
+    );
+  }
+
   @Get(':id')
   @ApiParam({ name: 'id', type: String, description: 'ID của bản ghi' })
   async findOne(@Param('id') id: IdType) {
@@ -44,16 +83,22 @@ export class BaseController<
     return await this.service.create(dto as any);
   }
 
-  // 'id' can be of type string or number
   @Put(':id')
   async update(@Param('id') id: IdType, @Body() dto: UpdateDto) {
     return await this.service.update(id, dto as any);
   }
 
-  // 'id' can be of type string or number
   @Delete(':id')
   @ApiParam({ name: 'id', type: String })
   async remove(@Param('id') id: IdType) {
     return await this.service.delete(id);
+  }
+
+  @Patch('sort/:id')
+  async updateSort(
+    @Param('id') id: IdType,
+    @Body('sort') sort: number,
+  ): Promise<T> {
+    return this.service.updateSort(id, sort);
   }
 }
