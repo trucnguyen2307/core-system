@@ -7,12 +7,14 @@ import {
   TablePaginationChangeEvent,
   TablePaginationMeta,
 } from './model/table-list.interface';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { PaginatedResponse } from '@models/pagination-model';
 import { RouterModule } from '@angular/router';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 type TableFetchFn<T> = (
-  params: { page: number; limit: number } & Record<string, any>,
+  params: { page: number; limit: number; search?: string; status?: string } & Record<string, any>,
 ) => Observable<PaginatedResponse<T>>;
 
 @Component({
@@ -27,7 +29,7 @@ export class TableListComponent<T extends Record<string, any> = any> {
   loading = input<boolean>(false);
 
   showAdd = input<boolean>(true);
-  addLabel = input<string>('Thêm mới');
+  addLabel = input<string>('Add New');
 
   title = input<string | null>(null);
   subtitle = input<string | null>(null);
@@ -37,22 +39,29 @@ export class TableListComponent<T extends Record<string, any> = any> {
 
   meta = input<TablePaginationMeta | null>(null);
   page = input<number>(1);
-  limit = input<number>(10);
+  limit = input<number>(8);
+
+  statusOptions = input<string[]>([]);
 
   fetch = input<TableFetchFn<T> | null>(null);
   query = input<Record<string, any>>({});
 
   actionClick = output<TableActionEvent<T>>();
   paginationChange = output<TablePaginationChangeEvent>();
+  searchChange = output<string>();
+  statusChange = output<string>();
 
   private readonly internalData = signal<T[]>([]);
   private readonly internalMeta = signal<TablePaginationMeta | null>(null);
   private readonly internalLoading = signal<boolean>(false);
   private readonly internalPage = signal<number>(1);
   private readonly internalLimit = signal<number>(10);
+  private readonly internalSearch = signal<string>('');
+  private readonly internalStatus = signal<string>('');
   private readonly refreshCounter = signal<number>(0);
   private readonly initialized = signal<boolean>(false);
   private requestSeq = 0;
+  private readonly searchSubject = new Subject<string>();
 
   readonly rows = computed(() => (this.fetch() ? this.internalData() : this.data()));
   readonly paginationMeta = computed(() => (this.fetch() ? this.internalMeta() : this.meta()));
@@ -74,6 +83,20 @@ export class TableListComponent<T extends Record<string, any> = any> {
     Math.min(this.currentPage() * this.currentLimit(), this.totalItems()),
   );
 
+  pages = computed(() => {
+    const current = this.currentPage();
+    const total = this.totalPages();
+    const pages: (number | string)[] = [];
+    for (let i = 1; i <= total; i++) {
+      if (i === 1 || i === total || (i >= current - 1 && i <= current + 1)) {
+        pages.push(i);
+      } else if (pages[pages.length - 1] !== '...') {
+        pages.push('...');
+      }
+    }
+    return pages;
+  });
+
   constructor() {
     effect(() => {
       if (!this.fetch()) return;
@@ -90,12 +113,24 @@ export class TableListComponent<T extends Record<string, any> = any> {
       });
     });
 
+    this.searchSubject
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((value) => {
+        this.internalSearch.set(value);
+        this.searchChange.emit(value);
+      });
+
     effect(() => {
-      if (!this.fetch()) return;
-      this.query(); // track query ref changes
-      untracked(() => this.internalPage.set(1));
+      const s = this.internalSearch();
+      const st = this.internalStatus();
+      const q = this.query();
+
+      untracked(() => {
+        this.internalPage.set(1);
+      });
     });
 
+    // Effect 2: Fetch data
     effect((onCleanup) => {
       const fetchFn = this.fetch();
       if (!fetchFn) return;
@@ -103,20 +138,24 @@ export class TableListComponent<T extends Record<string, any> = any> {
       this.refreshCounter();
       const page = this.internalPage();
       const limit = this.internalLimit();
+      const search = this.internalSearch();
+      const status = this.internalStatus();
       const query = this.query();
+
+      const params = { page, limit, search, status, ...query };
 
       const seq = ++this.requestSeq;
       this.internalLoading.set(true);
 
-      const sub = fetchFn({ page, limit, ...query }).subscribe({
+      const sub = fetchFn(params).subscribe({
         next: (res) => {
           if (seq !== this.requestSeq) return;
           this.internalData.set(res.data);
           this.internalMeta.set(res.meta);
           this.internalLoading.set(false);
         },
-        error: () => {
-          if (seq !== this.requestSeq) return;
+        error: (err) => {
+          console.error('API Error:', err);
           this.internalLoading.set(false);
         },
       });
@@ -135,7 +174,12 @@ export class TableListComponent<T extends Record<string, any> = any> {
     return (key && (row as any)?.[key] != null ? (row as any)[key] : index) as unknown;
   };
 
-  handleAction(type: 'edit' | 'delete' | 'add', item?: T) {
+  handleAction(type: 'edit' | 'delete' | 'add' | 'block', item?: T) {
+    const allColumns = this.columns();
+    const actionCol = allColumns.find((col) => col.type === 'action');
+    if (item && actionCol?.actionGuard && actionCol.actionGuard(item)) {
+      if (type !== 'add') return;
+    }
     this.actionClick.emit({ action: type, item });
   }
 
@@ -145,8 +189,12 @@ export class TableListComponent<T extends Record<string, any> = any> {
     return (row as any)?.[key];
   }
 
-  getProp(row: T, key: string): unknown {
-    return (row as any)?.[key];
+  getProp(row: T, key: string): any {
+    const item = row as any;
+    if (key === 'name') {
+      return item.name || item.fullName || item.username;
+    }
+    return item[key];
   }
 
   goToPage(page: number) {
@@ -167,5 +215,26 @@ export class TableListComponent<T extends Record<string, any> = any> {
       return;
     }
     this.paginationChange.emit({ page: 1, limit: nextLimit });
+  }
+
+  onSearch(value: string) {
+    this.searchSubject.next(value);
+  }
+
+  onStatusChange(value: string) {
+    this.internalStatus.set(value);
+    this.statusChange.emit(value);
+  }
+
+  onSortChange(item: any, value: any, col: TableColumn<T>) {
+    const sort = Number(value);
+
+    if (!Number.isInteger(sort) || sort < 1) return;
+
+    this.actionClick.emit({
+      action: 'sort',
+      item,
+      value: sort,
+    });
   }
 }

@@ -1,33 +1,52 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { BaseService } from 'src/app/core/services/base.service';
+
 import { Observable } from 'rxjs';
+import { PaginatedResponse } from '@models/pagination-model';
 import { User } from '../model/user.model';
-import { environment } from 'src/environments/environment'; // Chỉnh lại theo project của bạn
+import { CreateUserPayload, UpdateUserPayload } from '../model/user.dto';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class UserService {
-  private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/admin/users`;
+@Injectable({ providedIn: 'root' })
+export class UserService extends BaseService {
+  private readonly endpoint = '/admin/users';
 
-  paginate(params: any): Observable<any> {
-    return this.http.get<any>(this.apiUrl, { params });
+  paginate(params: {
+    page?: number;
+    limit?: number;
+    [key: string]: any;
+  }): Observable<PaginatedResponse<User>> {
+    const finalParams = {
+      ...params,
+      orderBy: JSON.stringify([{ sort: 'ASC' }, { createdAt: 'DESC' }]),
+    };
+
+    return this.getPaginated<User>(this.endpoint, finalParams);
   }
 
   getById(id: string): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/${id}`);
+    return this.getOne<User>(this.endpoint, id);
   }
 
-  add(payload: any): Observable<User> {
-    return this.http.post<User>(this.apiUrl, payload);
+  add(payload: CreateUserPayload): Observable<User> {
+    return this.create<User>(this.endpoint, payload);
   }
 
-  edit(id: string, payload: any): Observable<User> {
-    return this.http.put<User>(`${this.apiUrl}/${id}`, payload);
+  edit(id: string, payload: UpdateUserPayload): Observable<User> {
+    return this.update<User>(this.endpoint, id, payload);
   }
 
-  delete(id: string): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/${id}`);
+  remove(id: string): Observable<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }> {
+    return this.delete<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }>(
+      this.endpoint,
+      id,
+    );
+  }
+
+  toggleBlock(id: string): Observable<User> {
+    return this.patch<User>('/admin/users/block', id, {});
+  }
+
+  sort(id: string | number, sort: number) {
+    return this.updateSort<User>(this.endpoint, id, sort);
   }
 }

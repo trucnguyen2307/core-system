@@ -8,6 +8,6 @@ import { OrderItemsService } from './order-items.service';
   imports: [TypeOrmModule.forFeature([OrderItem])],
   controllers: [OrderItemsController],
   providers: [OrderItemsService],
-  exports: [OrderItemsService], // Export để module Orders có thể dùng sau này
+  exports: [OrderItemsService],
 })
 export class OrderItemsModule {}

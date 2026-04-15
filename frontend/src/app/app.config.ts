@@ -1,11 +1,11 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { provideIcons } from '@ng-icons/core';
-import { provideCharts, withDefaultRegisterables } from 'ng2-charts'; // Đã xóa import dư thừa ở đây
-import { provideToastr } from 'ngx-toastr';
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
+
 import { routes } from './app.routes';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { transformInterceptor } from './core/interceptors/transform.interceptor';
@@ -31,9 +31,16 @@ import {
   heroShieldCheck,
   heroShoppingCart,
   heroTrash,
-
   heroUserCircle,
   heroUsers,
+  heroLockOpen,
+  heroNoSymbol,
+  heroChevronDown,
+  heroArrowDownTray,
+  heroCog6Tooth,
+  heroPlusCircle,
+  heroArrowRightOnRectangle,
+  heroUser
 } from '@ng-icons/heroicons/outline';
 
 export const appConfig: ApplicationConfig = {
@@ -41,16 +48,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
-    provideAnimationsAsync(),
-
-    provideToastr({
-      timeOut: 3000,
-      positionClass: 'toast-top-center',
-      preventDuplicates: true,
-      closeButton: true,
-      progressBar: false,
-
-    }),
+    provideAnimations(),
 
     provideIcons({
       heroChartBar,
@@ -74,6 +72,14 @@ export const appConfig: ApplicationConfig = {
       heroCube,
       heroTag,
       heroShoppingCart,
+      heroLockOpen,
+      heroNoSymbol,
+      heroChevronDown,
+      heroArrowDownTray,
+      heroCog6Tooth,
+      heroPlusCircle,
+      heroArrowRightOnRectangle,
+      heroUser
     }),
 
     provideCharts(withDefaultRegisterables()),

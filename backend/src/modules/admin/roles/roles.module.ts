@@ -3,9 +3,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { RolesController } from './roles.controller';
 import { Role } from './roles.entity';
 import { RolesService } from './roles.service';
+import { Permission } from '../permissions/permissions.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Role])],
+  imports: [TypeOrmModule.forFeature([Role, Permission])],
   providers: [RolesService],
   controllers: [RolesController],
   exports: [RolesService],

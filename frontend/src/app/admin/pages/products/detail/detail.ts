@@ -39,7 +39,6 @@ export class ProductDetail {
 
   // Cấu hình Fields giống hệt cách làm bên Staff
   readonly fields = computed<GenericFormField<typeof this.formModelDefaults>[]>(() => [
-
     {
       key: 'name',
       label: 'Tên sản phẩm',
@@ -101,11 +100,12 @@ export class ProductDetail {
   }
 
   private loadCategories() {
-  this.categoryService.getAll().subscribe((res: any) => { // Ép kiểu any để linh hoạt với cấu trúc wrapper
-    const data = res.data ? res.data : res;
-    this.categories.set(data);
-  });
-}
+    this.categoryService.getAll().subscribe((res: any) => {
+      // Ép kiểu any để linh hoạt với cấu trúc wrapper
+      const data = res.data ? res.data : res;
+      this.categories.set(data);
+    });
+  }
 
   private loadProductData(code: string) {
     this.productService.getByCode(code).subscribe({
@@ -139,58 +139,56 @@ export class ProductDetail {
       image_url: payload.image_url,
       price: Number(payload.price),
       stock: Number(payload.stock),
-      categoryId: Number(payload.category_id)
+      categoryId: Number(payload.category_id),
     };
 
-   const request$ = this.isEdit()
-  ? this.productService.editByCode(this.productCode()!, finalData) // Chuyển code sang số nếu cần
-  : this.productService.add(finalData);
-    request$.subscribe({
-      next: (res: any) => {
-        this.loading.set(false);
-        Swal.fire('Thành công', 'Dữ liệu sản phẩm đã được lưu', 'success');
-        this.router.navigate(['/admin/products']);
-      },
-      error: () => {
-        this.loading.set(false);
-        Swal.fire('Thất bại', 'Không thể lưu sản phẩm', 'error');
-      },
-    });
+    //  const request$ = this.isEdit()
+    // ? this.productService.editByCode(this.productCode()!, finalData) // Chuyển code sang số nếu cần
+    // : this.productService.add(finalData);
+    //   request$.subscribe({
+    //     next: (res: any) => {
+    //       this.loading.set(false);
+    //       Swal.fire('Thành công', 'Dữ liệu sản phẩm đã được lưu', 'success');
+    //       this.router.navigate(['/admin/products']);
+    //     },
+    //     error: () => {
+    //       this.loading.set(false);
+    //       Swal.fire('Thất bại', 'Không thể lưu sản phẩm', 'error');
+    //     },
+    //   });
   }
 
   onCancel() {
-  if (this.isEdit() && !this.isViewMode()) {
-    this.isViewMode.set(true);
-    this.form.disable();
-    // (Tùy chọn) Gọi lại loadProductData để reset dữ liệu cũ nếu người dùng đã lỡ nhập lung tung
-    this.loadProductData(this.productCode()!);
-  } else {
-    this.router.navigate(['/admin/products']);
+    if (this.isEdit() && !this.isViewMode()) {
+      this.isViewMode.set(true);
+      this.form.disable();
+      // (Tùy chọn) Gọi lại loadProductData để reset dữ liệu cũ nếu người dùng đã lỡ nhập lung tung
+      this.loadProductData(this.productCode()!);
+    } else {
+      this.router.navigate(['/admin/products']);
+    }
   }
-}
-imagePreview = signal<string | null>(null); // Khai báo cái này ở trên đầu class
-onFileSelected(event: any) {
-  const file: File = event.target.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.imagePreview.set(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+  imagePreview = signal<string | null>(null); // Khai báo cái này ở trên đầu class
+  onFileSelected(event: any) {
+    const file: File = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.imagePreview.set(reader.result as string);
+      };
+      reader.readAsDataURL(file);
 
-    // Truyền thêm chữ 'product' vào đây nè ní
-    this.productService.uploadImage(file, 'product').subscribe({
-      next: (res: any) => {
-        this.form.patchValue({ image_url: res.url });
-        // Swal thông báo nhẹ cái cho người dùng an tâm
-        console.log('Upload thành công vào folder product:', res.url);
-      },
-      error: () => {
-        Swal.fire('Lỗi', 'Không thể upload ảnh', 'error');
-      }
-    });
+      // Truyền thêm chữ 'product' vào đây nè ní
+      // this.productService.uploadImage(file, 'product').subscribe({
+      //   next: (res: any) => {
+      //     this.form.patchValue({ image_url: res.url });
+      //     // Swal thông báo nhẹ cái cho người dùng an tâm
+      //     console.log('Upload thành công vào folder product:', res.url);
+      //   },
+      //   error: () => {
+      //     Swal.fire('Lỗi', 'Không thể upload ảnh', 'error');
+      //   }
+      // });
+    }
   }
-
-}
-
 }

@@ -8,10 +8,9 @@ import { ChatService } from './chat.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './chat.component.html',
-  styleUrls: ['./chat.component.css']
+  styleUrls: ['./chat.component.css'],
 })
 export class ChatComponent implements OnInit {
-
   // UI state
   isOpen = false;
 
@@ -32,23 +31,22 @@ export class ChatComponent implements OnInit {
   constructor(private chatService: ChatService) {}
 
   ngOnInit() {
-
     // ✅ SSR safe localStorage
     if (typeof window !== 'undefined') {
       this.user = JSON.parse(localStorage.getItem('user') || '{}');
     }
 
     // 📥 realtime message
-    this.chatService.onMessage().subscribe((msg) => {
-      this.messages.push(msg);
-    });
+    // this.chatService.onMessage().subscribe((msg) => {
+    //   this.messages.push(msg);
+    // });
 
-    // 📥 load history
-    this.chatService.onLoadMessages().subscribe((msgs) => {
-      this.messages = msgs;
-    });
+    // // 📥 load history
+    // this.chatService.onLoadMessages().subscribe((msgs) => {
+    //   this.messages = msgs;
+    // });
 
-    this.chatService.loadMessages('global');
+    // this.chatService.loadMessages('global');
   }
 
   // ================= UI =================
@@ -64,12 +62,12 @@ export class ChatComponent implements OnInit {
   send() {
     if (!this.message.trim()) return;
 
-    this.chatService.sendMessage({
-      sender: this.user.username || 'guest',
-      type: 'text',
-      content: this.message,
-      roomId: 'global'
-    });
+    // this.chatService.sendMessage({
+    //   sender: this.user.username || 'guest',
+    //   type: 'text',
+    //   content: this.message,
+    //   roomId: 'global'
+    // });
 
     this.message = '';
   }
@@ -81,70 +79,65 @@ export class ChatComponent implements OnInit {
 
     const reader = new FileReader();
 
-    reader.onload = () => {
-      this.chatService.sendMessage({
-        sender: this.user.username || 'guest',
-        type: 'image',
-        fileUrl: reader.result,
-        roomId: 'global'
-      });
-    };
+    // reader.onload = () => {
+    //   this.chatService.sendMessage({
+    //     sender: this.user.username || 'guest',
+    //     type: 'image',
+    //     fileUrl: reader.result,
+    //     roomId: 'global'
+    //   });
+    // };
 
     reader.readAsDataURL(file);
   }
 
   // ================= VOICE =================
- async toggleVoice() {
+  async toggleVoice() {
+    if (typeof window === 'undefined') return;
 
-  if (typeof window === 'undefined') return;
-
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert('Trình duyệt không hỗ trợ voice');
-    return;
-  }
-
-  // start record
-  if (!this.isRecording) {
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-
-      this.mediaRecorder = new MediaRecorder(stream);
-      this.audioChunks = [];
-
-      this.mediaRecorder.ondataavailable = (e: any) => {
-        this.audioChunks.push(e.data);
-      };
-
-      this.mediaRecorder.onstop = () => {
-
-        const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
-
-        const reader = new FileReader();
-
-        reader.onload = () => {
-          this.chatService.sendMessage({
-            sender: this.user.username || 'guest',
-            type: 'voice',
-            fileUrl: reader.result,
-            roomId: 'global'
-          });
-        };
-
-        reader.readAsDataURL(audioBlob);
-      };
-
-      this.mediaRecorder.start();
-      this.isRecording = true;
-
-    } catch (err) {
-      console.error(err);
-      alert('Không thể truy cập microphone');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert('Trình duyệt không hỗ trợ voice');
+      return;
     }
 
-  } else {
-    this.mediaRecorder.stop();
-    this.isRecording = false;
+    // start record
+    if (!this.isRecording) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+        this.mediaRecorder = new MediaRecorder(stream);
+        this.audioChunks = [];
+
+        this.mediaRecorder.ondataavailable = (e: any) => {
+          this.audioChunks.push(e.data);
+        };
+
+        this.mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+
+          const reader = new FileReader();
+
+          // reader.onload = () => {
+          //   this.chatService.sendMessage({
+          //     sender: this.user.username || 'guest',
+          //     type: 'voice',
+          //     fileUrl: reader.result,
+          //     roomId: 'global'
+          //   });
+          // };
+
+          reader.readAsDataURL(audioBlob);
+        };
+
+        this.mediaRecorder.start();
+        this.isRecording = true;
+      } catch (err) {
+        console.error(err);
+        alert('Không thể truy cập microphone');
+      }
+    } else {
+      this.mediaRecorder.stop();
+      this.isRecording = false;
+    }
   }
-}
 }

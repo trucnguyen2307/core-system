@@ -20,8 +20,14 @@ export abstract class BaseService {
    * [READ PAGINATED] - Lấy danh sách theo chuẩn paginate { data, meta }
    */
   protected getPaginated<T>(endpoint: string, params?: any): Observable<PaginatedResponse<T>> {
-    const httpParams = new HttpParams({ fromObject: params ?? {} });
-    return this.http.get<PaginatedResponse<T>>(`${this.baseUrl}${endpoint}`, { params: httpParams });
+    const cleanParams = Object.keys(params || {})
+      .filter((key) => params[key] !== '' && params[key] !== null && params[key] !== undefined)
+      .reduce((acc, key) => ({ ...acc, [key]: params[key] }), {});
+
+    const httpParams = new HttpParams({ fromObject: cleanParams });
+    return this.http.get<PaginatedResponse<T>>(`${this.baseUrl}${endpoint}`, {
+      params: httpParams,
+    });
   }
 
   /**
@@ -57,5 +63,12 @@ export abstract class BaseService {
    */
   protected delete<T>(endpoint: string, id: string | number): Observable<T> {
     return this.http.delete<T>(`${this.baseUrl}${endpoint}/${id}`);
+  }
+
+  /**
+   * [PATCH] - Update sort
+   */
+  protected updateSort<T>(endpoint: string, id: string | number, sort: number): Observable<T> {
+    return this.patch<T>(`${endpoint}/sort`, id, { sort });
   }
 }

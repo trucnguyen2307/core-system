@@ -1,178 +1,178 @@
-<div class="admin-container">
-  <div
-    class="fixed inset-0 grid grid-cols-1 md:grid-cols-3 grid-rows-3 -z-10 pointer-events-none opacity-50"
-  >
-    <div
-      class="col-start-1 row-start-1 bg-rose-200/20 blur-3xl rounded-full transform -translate-x-1/2 -translate-y-1/2 animate-pulse"
-    ></div>
-    <div
-      class="col-start-3 row-start-2 bg-indigo-200/20 blur-3xl rounded-full transform translate-x-1/4 animate-bounce [animation-duration:10s]"
-    ></div>
-    <div class="col-start-2 row-start-3 bg-teal-100/20 blur-3xl rounded-full animate-pulse"></div>
-  </div>
-
-  <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
+<div class="h-screen flex flex-col text-gray-900">
+  <header class="flex items-center justify-between mb-8 shrink-0">
     <div>
-      <h1 class="text-3xl font-black text-gray-800 tracking-tighter">Hi Minh Truong, 👋</h1>
-      <p class="text-gray-800 text-sm font-medium opacity-70">
-        Hệ thống của bạn trông rất ấn tượng hôm nay.
+      <p class="text-xs font-bold tracking-[0.3em] text-gray-400 uppercase">
+        {{ getGreeting() }}
       </p>
+      <h2 class="text-2xl font-black tracking-tight text-black">
+        Welcome back,
+        <span class="text-blue-600">{{ currentUser()?.fullName || 'Administrator' }}</span>
+      </h2>
     </div>
-    <!-- <div class="flex gap-3 w-full md:w-auto">
-      <button
-        class="flex-1 md:flex-none px-6 py-3 bg-white/40 backdrop-blur-md border border-white/60 rounded-2xl text-gray-800 font-bold text-xs shadow-sm hover:bg-white/60 transition-all active:scale-95"
+    <!-- <div
+      class="flex items-center gap-3 bg-white border border-gray-100 p-2 rounded-2xl shadow-sm pr-6"
+    >
+      <div
+        class="w-10 h-10 rounded-xl bg-black flex items-center justify-center text-white overflow-hidden"
       >
-        XUẤT BÁO CÁO
-      </button>
-      <button
-        class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-indigo-200 hover:scale-105 transition-transform"
-      >
-        <ng-icon name="heroPlus" class="text-xl"></ng-icon>
-      </button>
+        <img
+          *ngIf="currentUser()?.avatar"
+          [src]="currentUser()?.avatar"
+          class="w-full h-full object-cover"
+        />
+        <ng-icon *ngIf="!currentUser()?.avatar" name="heroUser" class="text-base"></ng-icon>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-sm font-bold text-black leading-none mb-1">{{
+          currentUser()?.email
+        }}</span>
+        <span class="text-xs font-bold uppercase tracking-widest text-gray-400 leading-none">{{
+          currentUser()?.status
+        }}</span>
+      </div>
     </div> -->
-    <div class="px-5 mb-6">
-      <div class="flex items-center gap-3 transition-all duration-500">
-        <div
-          class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center shrink-0 border border-white shadow-sm overflow-hidden"
-        >
-          <span class="text-indigo-600 font-bold text-xs">MT</span>
-        </div>
+  </header>
 
-        <div class="transition-all duration-500 whitespace-nowrap overflow-hidden">
-          <p class="text-gray-800 text-sm font-bold truncate">Minh Truong</p>
-          <p class="text-gray-500 text-[10px] tracking-tighter uppercase font-semibold">Admin</p>
+  <section class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 shrink-0">
+    <button
+      *ngFor="let item of quickActions"
+      (click)="item.action()"
+      [className]="
+        'flex flex-col items-start p-4 bg-white border border-gray-100 rounded-2xl transition-all group ' +
+        item.hoverClass
+      "
+    >
+      <div
+        [className]="
+          'w-9 h-9 rounded-xl flex items-center justify-center mb-3 transition-colors ' +
+          item.colorClass
+        "
+      >
+        <ng-icon [name]="item.icon" class="text-lg"></ng-icon>
+      </div>
+      <span class="text-xs font-bold uppercase tracking-widest">{{ item.label }}</span>
+    </button>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-0">
+    <div class="lg:col-span-2 flex flex-col gap-6 min-h-0">
+      <div class="bg-white border border-gray-100 rounded-3xl p-6 flex flex-col flex-1 shadow-sm">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xs font-black uppercase tracking-widest text-black">Revenue Analytics</h3>
+          <div class="flex bg-gray-50 p-1 rounded-xl">
+            <button
+              (click)="filterData('month')"
+              class="px-4 py-1.5 text-xs font-bold uppercase rounded-lg hover:bg-white hover:shadow-sm transition-all"
+            >
+              Month
+            </button>
+            <button
+              (click)="filterData('year')"
+              class="px-4 py-1.5 text-xs font-bold uppercase rounded-lg bg-white shadow-sm"
+            >
+              Year
+            </button>
+          </div>
+        </div>
+        <div class="flex-1 min-h-0">
+          <canvas
+            baseChart
+            [data]="lineChartData"
+            [options]="lineChartOptions"
+            [type]="'line'"
+          ></canvas>
+        </div>
+      </div>
+
+      <div
+        class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm overflow-hidden flex flex-col h-72"
+      >
+        <h3 class="text-xs font-black uppercase tracking-widest text-black mb-4">
+          Urgent Processing
+        </h3>
+        <div class="overflow-y-auto flex-1 pr-2">
+          <table class="w-full text-left border-separate border-spacing-y-2">
+            <thead>
+              <tr class="text-xs font-black text-gray-400 uppercase tracking-widest">
+                <th class="pb-2 pl-4">ID</th>
+                <th class="pb-2">Customer</th>
+                <th class="pb-2">Amount</th>
+                <th class="pb-2 text-right pr-4">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let order of urgentOrders()"
+                class="bg-gray-50/50 hover:bg-gray-50 transition-colors"
+              >
+                <td class="py-3 pl-4 rounded-l-xl text-xs font-mono font-bold">
+                  {{ order.id }}
+                </td>
+                <td class="py-3 text-xs font-bold text-black">{{ order.customer }}</td>
+                <td class="py-3 text-xs font-black">${{ order.total }}</td>
+                <td class="py-3 pr-4 rounded-r-xl text-right">
+                  <button
+                    class="text-xs font-black text-blue-600 uppercase tracking-tighter hover:underline"
+                  >
+                    Process
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-    <div
-      class="lg:col-span-2 bg-white/50 backdrop-blur-2xl rounded-3xl p-6 md:p-8 shadow-lg border border-white/80 flex flex-col justify-between group transition-all"
-    >
-      <div class="flex flex-col md:flex-row justify-between gap-6">
-        <div>
-          <p class="text-gray-800 text-[10px] uppercase tracking-widest font-black opacity-50 mb-2">
-            Tổng tài sản
-          </p>
-          <h2 class="text-4xl md:text-5xl font-black text-gray-800 tracking-tighter">
-            $779,454.31
-          </h2>
+    <div class="lg:col-span-1 min-h-0">
+      <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm h-full flex flex-col">
+        <h3 class="text-xs font-black uppercase tracking-widest text-black mb-6">
+          Latest Customers
+        </h3>
+        <div class="space-y-4 flex-1 overflow-y-auto pr-2">
           <div
-            class="flex items-center gap-2 mt-4 text-emerald-600 font-black text-xs bg-emerald-50 w-fit px-3 py-1.5 rounded-full border border-emerald-100"
+            *ngFor="let user of latestUsers()"
+            class="flex items-center gap-4 p-3 rounded-2xl hover:bg-gray-50 transition-all border border-transparent hover:border-gray-100"
           >
-            <ng-icon name="heroArrowTrendingUp"></ng-icon> +12.5%
+            <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+              <img
+                *ngIf="user.avatar"
+                [src]="user.avatar"
+                class="w-full h-full object-cover rounded-xl"
+              />
+              <span *ngIf="!user.avatar" class="text-blue-600 font-bold text-xs">{{
+                user.fullName.charAt(0)
+              }}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-bold text-black truncate">{{ user.fullName }}</p>
+              <p class="text-xs text-gray-400 font-bold uppercase truncate">{{ user.email }}</p>
+            </div>
+            <div class="shrink-0">
+              <span
+                [class]="
+                  'text-xs font-black uppercase px-2 py-1 rounded-md ' +
+                  (user.status === 'active'
+                    ? 'bg-green-50 text-green-600'
+                    : 'bg-red-50 text-red-600')
+                "
+              >
+                {{ user.status }}
+              </span>
+            </div>
           </div>
         </div>
 
-        <div
-          class="flex bg-gray-800/5 p-1 rounded-2xl border border-gray-200/50 h-fit backdrop-blur-sm self-start"
-        >
-          <button
-            class="px-4 py-2 text-[10px] font-black text-white bg-indigo-600 rounded-xl shadow-md"
-          >
-            1D
-          </button>
-          <button
-            class="px-4 py-2 text-[10px] font-black text-gray-800 hover:bg-white/50 rounded-xl transition-all"
-          >
-            1W
-          </button>
-          <button
-            class="px-4 py-2 text-[10px] font-black text-gray-800 hover:bg-white/50 rounded-xl transition-all"
-          >
-            1M
-          </button>
-        </div>
-      </div>
-
-      <div class="h-64 mt-8 w-full">
-        <canvas baseChart [data]="chartData" [options]="chartOptions" [type]="'line'"></canvas>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 pt-8 border-t border-gray-200/50">
-        <div
-          class="bg-white/40 p-5 rounded-2xl border border-white hover:bg-white/80 transition-all shadow-sm"
-        >
-          <p class="text-gray-800 text-[10px] font-black opacity-40 uppercase tracking-widest">
-            Đầu tư
-          </p>
-          <p class="text-gray-800 text-2xl font-black mt-1">$151,341.44</p>
-        </div>
-        <div
-          class="bg-white/40 p-5 rounded-2xl border border-white hover:bg-white/80 transition-all shadow-sm"
-        >
-          <p class="text-gray-800 text-[10px] font-black opacity-40 uppercase tracking-widest">
-            Tiền mặt
-          </p>
-          <p class="text-gray-800 text-2xl font-black mt-1">$628,112.87</p>
-        </div>
-      </div>
-    </div>
-
-    <div
-      class="bg-white/50 backdrop-blur-2xl border border-white/80 rounded-3xl p-8 shadow-lg flex flex-col"
-    >
-      <div class="flex justify-between items-center mb-10">
-        <h3 class="text-gray-800 font-black tracking-tight text-xl uppercase">Phân bổ</h3>
-        <button
-          class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100/50 hover:bg-white transition-colors"
-        >
-          <ng-icon name="heroEllipsisHorizontal" class="text-gray-800 text-xl"></ng-icon>
-        </button>
-      </div>
-
-      <div class="relative w-48 h-48 mx-auto drop-shadow-xl">
-        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-          <circle
-            cx="18"
-            cy="18"
-            r="16"
-            fill="none"
-            class="text-gray-100"
-            stroke-width="4"
-            stroke="currentColor"
-          ></circle>
-          <circle
-            cx="18"
-            cy="18"
-            r="16"
-            fill="none"
-            class="text-indigo-600"
-            stroke-width="4"
-            stroke-dasharray="75, 100"
-            stroke-linecap="round"
-            stroke="currentColor"
-          ></circle>
-        </svg>
-        <div class="absolute inset-0 flex flex-col items-center justify-center">
-          <span class="text-gray-800 text-[10px] font-black opacity-40 tracking-widest">THÁNG</span>
-          <span class="text-gray-800 font-black text-2xl tracking-tighter">$6,472</span>
-        </div>
-      </div>
-
-      <div class="mt-auto pt-10 space-y-3">
-        <div
-          class="flex justify-between items-center bg-white/60 p-4 rounded-2xl border border-white shadow-sm"
-        >
-          <div class="flex items-center gap-3">
-            <div class="w-3 h-3 rounded-full bg-indigo-600"></div>
-            <span class="text-xs font-black text-gray-800 opacity-60 uppercase tracking-tighter"
-              >Thưởng</span
+        <div class="mt-6 pt-6 border-t border-gray-50 shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-black text-gray-400 uppercase tracking-widest"
+              >Database Usage</span
             >
+            <span class="text-xs font-black text-black uppercase">32%</span>
           </div>
-          <span class="text-sm font-black text-gray-800">$4,295</span>
-        </div>
-        <div
-          class="flex justify-between items-center bg-white/60 p-4 rounded-2xl border border-white shadow-sm"
-        >
-          <div class="flex items-center gap-3">
-            <div class="w-3 h-3 rounded-full bg-rose-400"></div>
-            <span class="text-xs font-black text-gray-800 opacity-60 uppercase tracking-tighter"
-              >Cổ phiếu</span
-            >
+          <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+            <div class="h-full bg-black w-[32%] rounded-full"></div>
           </div>
-          <span class="text-sm font-black text-gray-800">$2,177</span>
         </div>
       </div>
     </div>

@@ -6,10 +6,12 @@ import {
   ArrayNotEmpty,
   ArrayUnique,
   IsInt,
+  IsNotEmpty,
 } from 'class-validator';
 
 export class CreateRoleDto {
   @ApiProperty({ description: 'Role name', example: 'admin' })
+  @IsNotEmpty()
   @IsString()
   name: string;
 

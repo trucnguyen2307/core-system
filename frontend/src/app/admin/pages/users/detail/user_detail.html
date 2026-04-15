@@ -1,0 +1,19 @@
+<app-generic-form
+  [title]="isEdit() ? 'User Profile' : 'Create New User'"
+  [subtitle]="
+    isEdit()
+      ? 'Update account details and profile information'
+      : 'Fill in the information to create a new system user'
+  "
+  [fields]="fields()"
+  [form]="form"
+  [loading]="loading()"
+  [breadcrumbs]="[
+    { label: 'Dashboard', link: '/admin/dashboard' },
+    { label: 'Users', link: '/admin/users' },
+    { label: isEdit() ? 'Edit Profile' : 'Create' },
+  ]"
+  (submitted)="onSubmit($event)"
+  (canceled)="onCancel()"
+>
+</app-generic-form>

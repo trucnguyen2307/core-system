@@ -1,21 +1,21 @@
 import { Routes } from '@angular/router';
-import { UserListComponent } from './list/list';
-import { UserDetailComponent } from './detail/detail';
+import { UserList } from './list/user_list';
+import { UserDetail } from './detail/user_detail';
+
 export const USER_ROUTES: Routes = [
   {
     path: '',
-    component: UserListComponent,
+    component: UserList,
     title: 'Danh sách người dùng',
   },
-
   {
     path: 'create',
-    component: UserDetailComponent,
-    title: 'Thêm người dùng',
+    component: UserDetail,
+    title: 'Thêm người dùng mới',
   },
   {
-    path: 'detail/:id',
-    component: UserDetailComponent,
+    path: 'edit/:id',
+    component: UserDetail,
     title: 'Cập nhật người dùng',
   },
 ];

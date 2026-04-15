@@ -21,6 +21,10 @@ import { Product } from 'src/modules/admin/products/entities/product.entity';
 import { ProductSeed } from './seeds/product.seed';
 import { OrderItem } from 'src/modules/admin/order-item/order-items.entity';
 import { OrderItemSeed } from './seeds/order-item.seed';
+import { User } from 'src/modules/admin/users/user.entity';
+import { UserSeed } from './seeds/user.seed';
+
+
 
 @Module({
   imports: [
@@ -34,6 +38,7 @@ import { OrderItemSeed } from './seeds/order-item.seed';
       Category,
       Product,
       OrderItem,
+      User,
     ]),
     DiscoveryModule,
     RolesModule,
@@ -50,6 +55,7 @@ import { OrderItemSeed } from './seeds/order-item.seed';
     ProductSeed,
     OrderSeed,
     OrderItemSeed,
+    UserSeed,
   ],
 })
 export class SeedingModule {}

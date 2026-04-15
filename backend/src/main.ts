@@ -7,13 +7,12 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 import { ClassSerializerInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ServerConfig } from './config/server.config';
-import { IoAdapter } from '@nestjs/platform-socket.io'; 
 import cookieParser from 'cookie-parser';
-import { join } from 'path/win32';
+import { join } from 'path';
 import { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
- const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
   const serverConfig = configService.get<ServerConfig>('server');
 
@@ -29,7 +28,11 @@ async function bootstrap() {
 
   app.enableCors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)|| origin.includes('localhost')) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        origin.includes('localhost')
+      ) {
         callback(null, true);
       } else {
         callback(new Error('Not allowed by CORS policy'));
@@ -39,11 +42,9 @@ async function bootstrap() {
     credentials: true,
   });
 
-app.useStaticAssets(join(process.cwd(), 'uploads'), {
+  app.useStaticAssets(join(process.cwd(), 'uploads'), {
     prefix: '/uploads/',
   });
-  // ✅ IMPORTANT FIX SOCKET.IO
-  app.useWebSocketAdapter(new IoAdapter(app));
 
   // FORMAT RESPONSE SUCCESS
   app.useGlobalInterceptors(

@@ -1,7 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { TableActionEvent, TableColumn } from '@admin/components/table-list/model/table-list.interface';
+import {
+  TableActionEvent,
+  TableColumn,
+} from '@admin/components/table-list/model/table-list.interface';
 import { TableListComponent } from '@admin/components/table-list/table-list';
 import { PaginatedResponse } from '@models/pagination-model';
 import { Permission } from '../model/permission.model';
@@ -17,17 +20,19 @@ export class PermissionList {
   private permissionService = inject(PermissionService);
 
   readonly permissionColumns: TableColumn<Permission>[] = [
-    { key: 'id', label: 'ID', align: 'left' },
-    { key: 'name', label: 'Tên quyền', align: 'left' },
-    { key: 'code', label: 'Mã quyền', align: 'left' },
-    { key: 'module', label: 'Tính năng', align: 'left' },
-    { key: 'description', label: 'Mô tả', align: 'left' },
+    { key: 'id', label: 'ID', type: 'text', align: 'left' },
+    { key: 'name', label: 'Role Name', type: 'text', align: 'left' },
+    { key: 'code', label: 'Mã quyền', type: 'text', align: 'left' },
+    { key: 'module', label: 'Tính năng', type: 'text', align: 'left' },
+    { key: 'description', label: 'Mô tả', type: 'text', align: 'left' },
     { key: 'actions', label: 'Thao tác', type: 'action', align: 'right' },
   ];
 
-  fetchPermissions: (
-    params: { page: number; limit: number },
-  ) => Observable<PaginatedResponse<Permission>> = (params) => this.permissionService.paginate(params);
+  fetchPermissions: (params: {
+    page: number;
+    limit: number;
+  }) => Observable<PaginatedResponse<Permission>> = (params) =>
+    this.permissionService.paginate(params);
 
   handleTableAction(event: TableActionEvent<Permission>) {
     if (event.action === 'edit') {

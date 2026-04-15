@@ -1,12 +1,22 @@
-import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Req,
+  Res,
+  UseFilters,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { Public } from 'src/common/decorators/public.decorator';
 import { StaffLoginDto } from '../staffs/dto/StaffLoginDto';
 import { AuthService } from './auth.service';
+import { AuthExceptionFilter } from 'src/common/filters/auth-exception.filter';
 
 @ApiTags('Admin Auth')
 @Controller('/admin/auth')
+@UseFilters(AuthExceptionFilter)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
@@ -35,7 +45,7 @@ export class AuthController {
   }
 
   @Get('me')
-  getMe(@Req() req: Request) {
-    return this.authService.getMe(req);
+  getMe(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return this.authService.getMe(req, res);
   }
 }

@@ -1,42 +1,50 @@
-import { 
-  IsNotEmpty, 
-  IsNumber, 
-  IsOptional, 
-  IsString, 
-  MaxLength, 
-  Min 
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+  IsBoolean,
 } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateProductDto {
+  @ApiProperty({ example: 'iPhone 15 Pro Max' })
   @IsString()
-  @IsNotEmpty({ message: 'Tên sản phẩm không được để trống' })
+  @IsNotEmpty()
   @MaxLength(255)
   name: string;
 
+  @ApiPropertyOptional({ example: 'https://example.com/image.png' })
   @IsOptional()
   @IsString()
   @MaxLength(255)
   image_url?: string;
 
+  @ApiPropertyOptional({ example: 'Latest model from Apple' })
   @IsOptional()
   @IsString()
   description?: string;
 
+  @ApiProperty({ example: 1200 })
   @IsNumber()
-  @Min(0, { message: 'Giá sản phẩm phải lớn hơn hoặc bằng 0' })
+  @Min(0)
   price: number;
 
+  @ApiPropertyOptional({ example: 100 })
   @IsNumber()
   @IsOptional()
-  @Min(0, { message: 'Số lượng tồn kho không được âm' })
+  @Min(0)
   stock?: number;
 
+  @ApiProperty({ example: 1 })
   @IsNumber()
-  @IsNotEmpty({ message: 'Vui lòng chọn danh mục' })
-  categoryId: number; // Frontend thường gửi camelCase, Service sẽ map lại sau
+  @IsNotEmpty()
+  categoryId: number;
 
+  @ApiPropertyOptional({ example: true, default: true })
+  @IsBoolean()
   @IsOptional()
   isActive?: boolean;
-  
-  // Lưu ý: product_code không có ở đây vì Service sẽ tự sinh mã
 }

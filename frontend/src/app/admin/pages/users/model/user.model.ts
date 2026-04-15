@@ -1,19 +1,23 @@
 export enum AccountStatus {
-  ACTIVE = 'ACTIVE',
-  PENDING = 'PENDING',
-  BLOCKED = 'BLOCKED',
+  ACTIVE = 'active',
+  BLOCKED = 'blocked',
+  PENDING = 'pending',
 }
 
 export interface User {
   id: string;
   fullName: string;
-  avatar: string | null;
+  avatar?: string;
   email: string;
-  status: AccountStatus;
-  phone: string | null;
+  phone?: string;
   address: string;
-  emailVerifiedAt?: Date;
-  lastLoginAt?: Date;
-  createdAt: Date;
-  updatedAt: Date;
+  password: string;
+  confirmPassword: string;
+  currentPassword: string;
+  status: AccountStatus;
+  emailVerifiedAt?: Date | string;
+  lastLoginAt?: Date | string;
+  createdAt: Date | string;
+  updatedAt: Date | string;
+  deletedAt?: Date | string | null;
 }

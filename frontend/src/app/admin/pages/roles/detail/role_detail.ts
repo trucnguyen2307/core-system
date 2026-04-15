@@ -6,7 +6,6 @@ import { GenericFormComponent } from '@admin/components/generic-form/generic-for
 import { GenericFormField } from '@admin/components/generic-form/model/generic-form.interface';
 import { RolesService } from '../service/roles.service';
 import { Permission } from '@admin/pages/permission/model/permission.model';
-import { map } from 'rxjs/operators';
 import Swal from 'sweetalert2';
 import { PermissionService } from '@admin/pages/permission/service/permission.service';
 
@@ -38,16 +37,16 @@ export class RoleDetail {
   readonly fields = computed<GenericFormField<typeof this.formModelDefaults>[]>(() => [
     {
       key: 'name',
-      label: 'Tên vai trò',
+      label: 'Role Name',
       type: 'text',
       required: true,
       placeholder: 'Admin, Staff...',
     },
     {
       key: 'description',
-      label: 'Mô tả',
+      label: 'Description',
       type: 'textarea',
-      placeholder: 'Mô tả chức năng của vai trò',
+      placeholder: 'Describe role functions',
     },
   ]);
 
@@ -80,8 +79,8 @@ export class RoleDetail {
     this.permissionService.paginate({ page: 1, limit: 1000 }).subscribe({
       next: (res: any) => {
         const perms = res?.data || [];
-
         this.allPermissions.set(perms);
+
         const id = this.route.snapshot.params['id'];
         if (id) {
           this.isEdit.set(true);
@@ -92,7 +91,7 @@ export class RoleDetail {
         }
       },
       error: (err) => {
-        console.error('Lỗi gọi API Permission:', err);
+        console.error('Permission API Error:', err);
         this.loading.set(false);
       },
     });
@@ -102,7 +101,6 @@ export class RoleDetail {
     this.rolesService.getById(id).subscribe({
       next: (res: any) => {
         const role = res;
-
         if (role) {
           this.form.patchValue({
             name: role.name,
@@ -120,20 +118,22 @@ export class RoleDetail {
     });
   }
 
-  // --- Logic Checkbox (Giữ nguyên) ---
   isPermissionChecked(id: number): boolean {
     return this.selectedPermissionIds().includes(id);
   }
+
   togglePermission(id: number) {
     const current = this.selectedPermissionIds();
     this.selectedPermissionIds.set(
       current.includes(id) ? current.filter((pid) => pid !== id) : [...current, id],
     );
   }
+
   isGroupSelected(module: string): boolean {
     const groupPerms = this.allPermissions().filter((p) => p.module === module);
     return groupPerms.length > 0 && groupPerms.every((p) => this.isPermissionChecked(p.id));
   }
+
   toggleGroup(module: string, event: any) {
     const isChecked = event.target.checked;
     const groupIds = this.allPermissions()
@@ -146,12 +146,14 @@ export class RoleDetail {
         : current.filter((id) => !groupIds.includes(id)),
     );
   }
+
   toggleAllPermissions() {
     const allIds = this.allPermissions().map((p) => p.id);
     this.selectedPermissionIds.set(
       this.selectedPermissionIds().length === allIds.length ? [] : allIds,
     );
   }
+
   isAllSelected(): boolean {
     return (
       this.allPermissions().length > 0 &&
@@ -159,7 +161,6 @@ export class RoleDetail {
     );
   }
 
-  // --- Submit ---
   onSubmit(formValue: any) {
     this.loading.set(true);
     const payload = { ...formValue, permissions: this.selectedPermissionIds() };
@@ -173,15 +174,20 @@ export class RoleDetail {
         this.loading.set(false);
         Swal.fire({
           icon: 'success',
-          title: 'Thành công',
-          timer: 1200,
-          showConfirmButton: false,
+          title: 'Success',
+          text: 'The operation was completed successfully',
+          showConfirmButton: true,
         });
         this.router.navigate(['/admin/roles']);
       },
       error: () => {
         this.loading.set(false);
-        Swal.fire('Lỗi', 'Thao tác thất bại', 'error');
+        Swal.fire({
+          icon: 'error',
+          title: 'Operation Failed',
+          text: 'An error occurred while saving the role',
+          showConfirmButton: true,
+        });
       },
     });
   }

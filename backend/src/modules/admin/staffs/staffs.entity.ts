@@ -19,6 +19,9 @@ export class Staff {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  @Column({ default: 1 })
+  sort: number;
+
   @Column({
     type: 'enum',
     enum: AccountType,

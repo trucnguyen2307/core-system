@@ -1,32 +1,25 @@
-import {
-  Component,
-  ViewChild,
-  inject,
-  AfterViewInit,
-  ChangeDetectorRef
-} from '@angular/core';
+import { Component, ViewChild, inject, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
 import { DialogService } from '@core/services/dialog.service';
 import { Category } from '../model/category.model';
 import { CategoryService } from '../service/category.service';
-import { TableColumn, TableActionEvent } from '@admin/components/table-list/model/table-list.interface';
+import {
+  TableColumn,
+  TableActionEvent,
+} from '@admin/components/table-list/model/table-list.interface';
 import { TableListComponent } from '@admin/components/table-list/table-list';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-category-list',
   standalone: true,
-  imports: [
-    CommonModule,
-    TableListComponent
-  ],
+  imports: [CommonModule, TableListComponent],
   templateUrl: './category_list.html',
 })
 export class CategoryList implements AfterViewInit {
   private categoryService = inject(CategoryService);
   private router = inject(Router);
-  private toastr = inject(ToastrService);
   private dialogService = inject(DialogService);
   private cdr = inject(ChangeDetectorRef);
 
@@ -44,15 +37,18 @@ export class CategoryList implements AfterViewInit {
       value: (row) => {
         if (!row.image_url) return 'assets/images/no-image.png';
         const baseUrl = 'http://localhost:3000';
-        return row.image_url.startsWith('/') ? `${baseUrl}${row.image_url}` : `${baseUrl}/${row.image_url}`;
-      }
+        return row.image_url.startsWith('/')
+          ? `${baseUrl}${row.image_url}`
+          : `${baseUrl}/${row.image_url}`;
+      },
     },
-    { key: 'name', label: 'Tên danh mục' },
+    { key: 'name', label: 'Tên danh mục', type: 'text' },
     { key: 'actions', label: 'Thao tác', type: 'action', align: 'right' },
   ];
 
   // Hàm gọi API phân trang
-  listCategories = (params: { page: number; limit: number }) => this.categoryService.paginate(params);
+  listCategories = (params: { page: number; limit: number }) =>
+    this.categoryService.paginate(params);
 
   ngAfterViewInit() {
     // Cập nhật lại view sau khi Table đã khởi tạo
@@ -84,10 +80,10 @@ export class CategoryList implements AfterViewInit {
         // Ở đây dùng removeByCode (nếu service có) hoặc dùng ID như cũ nhưng sửa lại refresh
         this.categoryService.remove(item.id).subscribe({
           next: () => {
-            this.toastr.success(`Danh mục ${item.name} đã được xóa.`);
+            Swal.fire(`Danh mục ${item.name} đã được xóa.`);
             this.table?.refresh(); // Dùng biến table đã khai báo ở ViewChild
           },
-          error: () => this.toastr.error('Xóa thất bại!')
+          error: () => Swal.fire('Xóa thất bại!'),
         });
       }
     });

@@ -1,0 +1,10 @@
+<app-table-list
+  [title]="'User Management'"
+  [subtitle]="'List of members registered on the system'"
+  [columns]="userColumns"
+  [fetch]="listUsers"
+  [addLabel]="'Add User'"
+  [statusOptions]="statusOptions"
+  (actionClick)="handleTableAction($event)"
+>
+</app-table-list>

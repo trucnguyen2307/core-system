@@ -1,7 +1,7 @@
 <div
-  [class.w-64]="!isCollapsed()"
-  [class.w-20]="isCollapsed()"
-  class="h-full rounded-3xl bg-[#fdfdfd] border border-gray-100 shadow-[0_10px_40px_rgba(0,0,0,0.03)] transition-all duration-500 ease-in-out flex flex-col overflow-hidden relative"
+  [class.w-60]="!isCollapsed()"
+  [class.w-17]="isCollapsed()"
+  class="h-full bg-white border border-gray-100 shadow-[0_10px_40px_rgba(0,0,0,0.03)] transition-all duration-500 ease-in-out flex flex-col overflow-hidden relative"
 >
   <div class="py-4 px-3 flex items-center min-h-20 relative">
     <div
@@ -31,16 +31,16 @@
         <a
           [routerLink]="item.route"
           routerLinkActive="nav-item-active"
-          class="flex items-center py-3.5 rounded-2xl text-gray-400 hover:text-black hover:bg-white hover:shadow-sm transition-all duration-300 group whitespace-nowrap border border-transparent"
+          class="flex items-center py-2 gap-1 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-white hover:shadow-sm hover:border-gray-500 transition-all duration-300 group whitespace-nowrap border border-transparent active:scale-[0.98]"
         >
-          <div class="w-12 flex items-center justify-center shrink-0">
+          <div class="w-10 flex items-center justify-center shrink-0">
             <ng-icon
               [name]="item.icon"
               class="text-xl transition-transform duration-300 group-hover:scale-110"
             ></ng-icon>
           </div>
           <span
-            class="font-bold text-sm tracking-[0.2em] transition-all duration-500"
+            class="font-bold text-xs tracking-[0.2em] uppercase transition-all duration-500"
             [class.opacity-0]="isCollapsed()"
             [class.invisible]="isCollapsed()"
           >
@@ -58,7 +58,7 @@
       [class.nav-item-active]="showUserMenu"
     >
       <div
-        class="w-12.5 h-10 rounded-xl flex items-center justify-center shrink-0 text-gray-900 group-hover:text-black transition-colors"
+        class="w-10 rounded-xl flex items-center justify-center shrink-0 text-gray-900 group-hover:text-black transition-colors"
       >
         <ng-icon name="heroUser" class="text-xl"></ng-icon>
       </div>
@@ -80,18 +80,19 @@
       class="absolute bottom-20 left-4 right-4 bg-white border border-gray-100 shadow-md rounded-xl p-2 z-50 animate-in fade-in slide-in-from-bottom-2"
     >
       <button
-        class="w-full flex items-center gap-3 p-3 text-xs font-bold uppercase tracking-widest text-gray-600 hover:text-black hover:bg-gray-50 rounded-xl transition-all"
+        class="cursor-pointer w-full flex items-center gap-3 p-3 text-xs font-bold uppercase tracking-widest text-gray-600 hover:text-black hover:bg-gray-200 rounded-xl transition-all"
+        (mousedown)="profile()"
       >
         <ng-icon name="heroUserCircle" class="text-lg"></ng-icon>
-        Hồ sơ
+        Profile
       </button>
       <div class="h-px bg-gray-50 my-1"></div>
       <button
         (click)="logout()"
-        class="w-full flex items-center gap-3 p-3 text-xs font-bold uppercase tracking-widest text-red-500 hover:bg-red-50 rounded-xl transition-all"
+        class="cursor-pointer w-full flex items-center gap-3 p-3 text-xs font-bold uppercase tracking-widest text-red-500 hover:bg-red-50 rounded-xl transition-all"
       >
         <ng-icon name="heroArrowRightOnRectangle" class="text-lg"></ng-icon>
-        Đăng xuất
+        Logout
       </button>
     </div>
   </div>

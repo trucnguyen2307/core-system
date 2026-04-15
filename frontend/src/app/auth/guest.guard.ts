@@ -1,26 +1,18 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
+import { of } from 'rxjs';
 
-export const guestGuard: CanActivateFn = (route, state) => {
+export const guestGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  const currentUrl = state.url;
-  const isAdminRoute = currentUrl.startsWith('/admin');
+  const admin = authService.currentUser();
 
-  if (!isAdminRoute) {
-    return true;
+  if (admin) {
+    router.navigate(['/admin/dashboard']);
+    return of(false);
   }
 
-  return authService
-    .getMe('/admin/auth/me')
-    .toPromise()
-    .then(() => {
-      router.navigate(['/admin/dashboard']);
-      return false;
-    })
-    .catch(() => {
-      return true;
-    });
+  return of(true);
 };

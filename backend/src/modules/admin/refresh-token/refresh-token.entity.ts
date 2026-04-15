@@ -8,7 +8,7 @@ import {
 } from 'typeorm';
 import { Staff } from '../staffs/staffs.entity';
 
-@Entity('refresh_tokens')
+@Entity('staff_refresh_tokens')
 export class RefreshToken {
   @PrimaryGeneratedColumn('increment')
   id: number;

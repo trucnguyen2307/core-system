@@ -1,3 +1,4 @@
+// update-staff.dto.ts
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
@@ -19,24 +20,27 @@ export class UpdateStaffDto {
   @IsOptional()
   email?: string;
 
+  @ApiProperty({ example: 'currentPassword123' })
+  @IsString()
+  @IsOptional()
+  currentPassword?: string;
+
   @ApiProperty({ example: 'newpassword123' })
   @IsString()
   @IsOptional()
   password?: string;
 
-  @ApiProperty({
-    example: 2,
-    description: 'ID của role mới nếu muốn đổi role cho staff',
-  })
+  @ApiProperty({ example: 'newpassword123' })
+  @IsString()
+  @IsOptional()
+  confirmPassword?: string;
+
+  @ApiProperty({ example: 2 })
   @IsNumber()
   @IsOptional()
   roleId?: number;
 
-  @ApiProperty({
-    example: 2,
-    description: 'ID của role (snake_case) nếu muốn đổi role cho staff',
-    required: false,
-  })
+  @ApiProperty({ example: 2, required: false })
   @IsNumber()
   @IsOptional()
   role_id?: number;
