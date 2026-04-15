@@ -3,18 +3,30 @@ import { appConfig } from './app/app.config';
 import { App } from './app/app';
 
 import { provideIcons } from '@ng-icons/core';
-import { heroXMark, heroUser, heroEye, heroEyeSlash } from '@ng-icons/heroicons/outline';
+import {
+  heroXMark,
+  heroUser,
+  heroEye,
+  heroEyeSlash,
+  heroEllipsisHorizontal,
+  heroPencil,
+  heroTrash,
+  heroPlus
+} from '@ng-icons/heroicons/outline';
 
 bootstrapApplication(App, {
   ...appConfig,
   providers: [
     ...(appConfig.providers || []),
-
     provideIcons({
       heroXMark,
       heroUser,
       heroEye,
-      heroEyeSlash
+      heroEyeSlash,
+      heroEllipsisHorizontal,
+      heroPencil,
+      heroTrash,
+      heroPlus
     })
   ]
 }).catch(err => console.error(err));
