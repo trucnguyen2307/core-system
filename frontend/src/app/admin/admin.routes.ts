@@ -38,6 +38,10 @@ export const ADMIN_ROUTES: Routes = [
         path: 'orders',
         loadChildren: () => import('./pages/orders/order.routes').then((m) => m.ORDER_ROUTES),
       },
+      {
+        path: 'users',
+        loadChildren: () => import('./pages/users/user.routes').then((m) => m.USER_ROUTES),
+      },
     ],
   },
 ];

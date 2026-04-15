@@ -1,0 +1,28 @@
+<app-generic-form
+  [title]="isEdit() ? 'Cập nhật Khách hàng' : 'Thêm Khách hàng mới'"
+  [subtitle]="
+    isEdit()
+      ? 'Chỉnh sửa thông tin và trạng thái của khách hàng'
+      : 'Tạo tài khoản mới cho khách hàng'
+  "
+  [breadcrumbs]="[
+    { label: 'Khách hàng', link: '/admin/users' },
+    { label: isEdit() ? 'Cập nhật' : 'Thêm mới' }
+  ]"
+  [fields]="fields()"
+  [form]="form"
+  [loading]="loading()"
+  [submitLabel]="isEdit() ? 'Lưu thay đổi' : 'Tạo tài khoản'"
+  (submitted)="onSubmit($event)"
+  (canceled)="onCancel()"
+>
+  <div form-actions>
+    <button
+      type="button"
+      (click)="onCancel()"
+      class="px-4 py-2 text-xs font-bold uppercase text-gray-400 hover:text-black transition"
+    >
+      Quay lại
+    </button>
+  </div>
+</app-generic-form>

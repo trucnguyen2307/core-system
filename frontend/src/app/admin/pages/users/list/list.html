@@ -1,0 +1,9 @@
+<app-table-list
+  title="Quản lý Khách hàng"
+  subtitle="Theo dõi và quản lý thông tin người dùng trên hệ thống"
+  addLabel="Thêm khách hàng"
+  [columns]="tableColumns"
+  [fetch]="fetchData"
+  [breadcrumbs]="[{ label: 'Khách hàng' }]"
+  (actionClick)="onTableAction($event)"
+></app-table-list>

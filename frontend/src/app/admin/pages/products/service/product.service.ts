@@ -1,15 +1,24 @@
-    import { Injectable } from '@angular/core';
-    import { BaseService } from 'src/app/core/services/base.service';
-    import { Observable } from 'rxjs';
-    import {
-      Product,
-    } from '../model/product.model';
-    import { CreateProductPayload, UpdateProductPayload } from '../model/product.dto';
-    import { PaginatedResponse } from '@models/pagination-model';
+import { Injectable } from '@angular/core';
+import { BaseService } from 'src/app/core/services/base.service';
+import { Observable } from 'rxjs';
+import { Product } from '../model/product.model';
+import { PaginatedResponse } from '@models/pagination-model';
 
-    @Injectable({ providedIn: 'root' })
-    export class ProductService extends BaseService {
-      private readonly endpoint = '/admin/products';
+@Injectable({ providedIn: 'root' })
+export class ProductService extends BaseService {
+  private readonly endpoint = '/admin/products';
+
+  // Lấy danh sách sản phẩm (có phân trang)
+  getAll(params?: any): Observable<any> {
+    return this.getMany<Product>(this.endpoint, params);
+  }
+
+  // Lấy chi tiết sản phẩm qua mã (Ví dụ: GA00001)
+  // Trong product.service.ts
+  getByCode(code: string): Observable<Product> {
+    // Thay vì return this.getOne(...), hãy thử gọi trực tiếp để debug
+    return this.http.get<Product>(`${this.baseUrl}/admin/products/${code}`);
+  }
 
       /**
        * Lấy danh sách sản phẩm phân trang
@@ -57,17 +66,12 @@ uploadImage(file: File, folder: string = 'product') { // Thêm mặc định là
   const formData = new FormData();
   formData.append('file', file);
 
-  const token = localStorage.getItem('access_token');
-
-  // Thêm ?folder=${folder} vào cuối URL
-  return this.http.post<{ url: string }>(
-    `http://localhost:3000/api/admin/media/upload?folder=${folder}`,
-    formData,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    }
-  );
+  paginate(params: {
+    page?: number;
+    limit?: number;
+    [key: string]: any;
+  }): Observable<PaginatedResponse<Product>> {
+    return this.getPaginated<Product>(this.endpoint, params);
+  }
 }
   }

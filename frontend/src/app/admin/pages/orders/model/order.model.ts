@@ -1,4 +1,4 @@
-import { Staff } from "@admin/pages/staff/model/staff.model";
+import { Staff } from '@admin/pages/staff/model/staff.model';
 
 /**
  * Enum quản lý trạng thái đơn hàng
@@ -15,8 +15,17 @@ export enum OrderStatus {
  * Enum quản lý hình thức giao hàng
  */
 export enum DeliveryType {
-  STANDARD = 'STANDARD',
-  EXPRESS = 'EXPRESS',
+  STANDARD = 1,
+  EXPRESS = 2,
+}
+
+export interface OrderItem {
+  id?: string;
+  order_id?: string;
+  product_id: string; // Mã sản phẩm (Ví dụ: GA00001)
+  quantity: number; // Số lượng mua
+  price?: number; // Giá lúc mua (nếu Backend có trả về)
+  product?: any; // Chứa thông tin chi tiết SP (tên, hình) nếu BE dùng relations
 }
 
 /**
@@ -34,4 +43,5 @@ export interface Order {
   staff?: Staff;
   createdAt: Date;
   updatedAt: Date;
+  items?: OrderItem[];
 }

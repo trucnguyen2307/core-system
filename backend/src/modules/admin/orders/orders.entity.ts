@@ -27,11 +27,7 @@ export class Order {
   @Column({ type: 'char', length: 36 })
   user_id: string;
 
-  @Column({
-    type: 'geometry',
-    spatialFeatureType: 'LineString',
-    nullable: true,
-  })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   shipping_address: string;
 
   @Column({ type: 'enum', enum: OrderStatus, default: OrderStatus.PENDING })
