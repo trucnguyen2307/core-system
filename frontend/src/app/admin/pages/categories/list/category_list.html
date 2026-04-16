@@ -1,8 +1,9 @@
 <app-table-list
-[breadcrumbs]="[{ label: 'Trang chủ', link: '/admin' }, { label: 'Danh mục' }]"
-  [title]="'Danh mục sản phẩm'"
-  [subtitle]="'Quản lý các nhóm danh mục sản phẩm trong hệ thống'"
+  [breadcrumbs]="[{ label: 'Home', link: '/admin' }, { label: 'Categories' }]"
+  [title]="'Category Management'"
+  [subtitle]="'Manage your product categories and hierarchy'"
   [columns]="categoryColumns"
   [fetch]="listCategories"
-  (actionClick)="handleTableAction($any($event))">
+  (actionClick)="handleTableAction($event)"
+>
 </app-table-list>

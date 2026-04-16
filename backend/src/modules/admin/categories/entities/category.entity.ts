@@ -3,13 +3,12 @@ import {
   Entity,
   OneToMany,
   DeleteDateColumn,
+  AfterLoad,
 } from 'typeorm';
 import { Product } from '../../products/entities/product.entity';
 import { BaseEntity } from 'src/common/base/base.entity';
 @Entity('categories')
 export class Category extends BaseEntity {
-  // 💡 id, sort, createdAt, updatedAt đã được kế thừa từ BaseEntity
-
   @Column({ type: 'char', length: 2, unique: true })
   category_code: string;
 
@@ -18,6 +17,20 @@ export class Category extends BaseEntity {
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   image_url: string;
+
+  @AfterLoad()
+  updateImageUrl() {
+    const baseUrl = 'http://localhost:3000';
+
+    if (!this.image_url) {
+      this.image_url = `${baseUrl}/assets/images/noimage.png`;
+      return;
+    }
+
+    if (!this.image_url.startsWith('http')) {
+      this.image_url = `${baseUrl}/${this.image_url}`;
+    }
+  }
 
   @Column({ type: 'text', nullable: true })
   description: string;

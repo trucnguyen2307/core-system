@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
-import { CategoryList } from './list/list';
-import { Detail } from './detail/detail';
+import { CategoryList } from './list/category_list';
+import { Detail } from './detail/category_detail';
 export const CATEGORY_ROUTES: Routes = [
   {
     path: '',

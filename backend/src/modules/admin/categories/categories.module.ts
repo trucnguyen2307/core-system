@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CategoriesController } from './categories.controller';
+import { Category } from './entities/category.entity';
 import { CategoriesService } from './categories.service';
-import { Category } from './entities/category.entity'; // Đảm bảo đúng đường dẫn tới Entity
+import { UploadImageService } from 'src/modules/upload-image/upload-image.service';
 @Module({
   imports: [TypeOrmModule.forFeature([Category])],
   controllers: [CategoriesController],
-  providers: [CategoriesService], 
+  providers: [CategoriesService, UploadImageService],
   exports: [CategoriesService],
 })
 export class CategoriesModule {}

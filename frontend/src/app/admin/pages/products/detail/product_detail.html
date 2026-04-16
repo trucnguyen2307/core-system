@@ -1,0 +1,19 @@
+<app-generic-form
+  [title]="isEdit() ? 'Product Detail' : 'Create New Product'"
+  [subtitle]="
+    isEdit()
+      ? 'Update product information and details'
+      : 'Fill in the information to create a new product'
+  "
+  [fields]="fields()"
+  [form]="form"
+  [loading]="loading()"
+  [breadcrumbs]="[
+    { label: 'Dashboard', link: '/admin/dashboard' },
+    { label: 'Products', link: '/admin/products' },
+    { label: isEdit() ? 'Edit Product' : 'Create' },
+  ]"
+  (submitted)="onSubmit($event)"
+  (canceled)="onCancel()"
+>
+</app-generic-form>

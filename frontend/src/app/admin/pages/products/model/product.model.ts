@@ -31,7 +31,7 @@ export interface Product {
 
 
   // Foreign Key (Dùng khi xử lý logic ID)
-  category_id: number;
+  category_id?: number;
 
   // Relation (Dùng khi hiển thị: item.category?.name)
   category?: Category;

@@ -1,35 +1,9 @@
-<div class="p-6 bg-gray-50 min-h-screen">
-  <app-table-list
-    [breadcrumbs]="[{ label: 'Trang chủ', link: '/admin' }, { label: 'Sản phẩm' }]"
-    [title]="'Danh sách sản phẩm'"
-    [subtitle]="'Quản lý hàng hóa, giá bán và tồn kho'"
-    [columns]="productColumns"
-    [fetch]="listProducts"
-    (actionClick)="handleTableAction($event)"
-  >
-    <div table-actions class="flex items-center gap-2">
-
-      <div class="relative">
-        <input
-          type="text"
-          (input)="onSearch($event)"
-          placeholder="Tìm tên, mã..."
-          class="pl-3 pr-3 py-1.5 border border-gray-100 rounded-lg bg-gray-50/50 text-xs focus:bg-white focus:ring-1 focus:ring-black/10 outline-none transition-all w-40 md:w-56"
-        />
-      </div>
-
-      <select
-        (change)="onCategoryChange($event)"
-        class="pl-2 pr-6 py-1.5 border border-gray-100 rounded-lg bg-gray-50/50 text-xs font-medium focus:bg-white outline-none cursor-pointer hover:bg-gray-100/50 transition-all appearance-none"
-      >
-        <option value="">Tất cả danh mục</option>
-        @for (cat of categories; track cat.id) {
-          <option [value]="cat.id">{{ cat.name }}</option>
-        }
-      </select>
-
-      <div class="w-px h-4 bg-gray-200 mx-1"></div>
-    </div>
-
-  </app-table-list>
-</div>
+<app-table-list
+  [breadcrumbs]="[{ label: 'Home', link: '/admin' }, { label: 'Products' }]"
+  [title]="'Product Management'"
+  [subtitle]="'Manage your product catalog, pricing, and inventory'"
+  [columns]="productColumns"
+  [fetch]="listProducts"
+  (actionClick)="handleTableAction($event)"
+>
+</app-table-list>

@@ -36,6 +36,10 @@ export class OrdersController extends BaseController<
     super(ordersService, 'Order');
   }
 
+  protected override getSearchFields(): (keyof Order)[] {
+    return ['order_code', 'shipping_address'];
+  }
+
   @Post()
   @ApiBody({ type: CreateOrderDto })
   @ApiResponse({

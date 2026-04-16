@@ -121,7 +121,7 @@
               @for (col of columns(); track col.key) {
                 <td
                   [class]="
-                    'py-4 px-4 ' +
+                    'p-3 ' +
                     (col.align === 'center'
                       ? 'text-center'
                       : col.align === 'right'
@@ -130,17 +130,6 @@
                   "
                 >
                   @switch (col.type) {
-                    @case ('image') {
-                        <div class="flex justify-center">
-                          <div class="w-12 h-12 rounded-xl overflow-hidden border border-gray-100 bg-gray-50 shadow-sm group-hover:scale-110 transition-transform duration-500">
-                            <img
-                              [src]="getCellValue(col, item)"
-                              class="w-full h-full object-cover"
-                              (error)="$any($event.target).src = 'assets/images/no-image.png'"
-                            >
-                          </div>
-                        </div>
-                      }
                     @case ('sort') {
                       <div class="flex items-center justify-center">
                         <input
@@ -179,12 +168,25 @@
                         </div>
                       </div>
                     }
+                    @case ('image') {
+                      <div class="flex justify-center">
+                        <div
+                          class="w-20 h-20 rounded-xl overflow-hidden border border-gray-100 bg-gray-50"
+                        >
+                          <img [src]="getCellValue(col, item)" class="w-full h-full object-cover" />
+                        </div>
+                      </div>
+                    }
                     @case ('badge') {
                       <div
                         [ngClass]="{
-                          'bg-blue-50 text-blue-600 border-blue-200/50': $any(getCellValue(col, item)) === 'Tiêu chuẩn',
-                          'bg-orange-50 text-orange-600 border-orange-200/50': $any(getCellValue(col, item)) === 'Hỏa tốc',
-                          'bg-gray-50 text-gray-600 border-gray-200/50': $any(getCellValue(col, item)) !== 'Tiêu chuẩn' && $any(getCellValue(col, item)) !== 'Hỏa tốc'
+                          'bg-blue-50 text-blue-600 border-blue-200/50':
+                            $any(getCellValue(col, item)) === 'Tiêu chuẩn',
+                          'bg-orange-50 text-orange-600 border-orange-200/50':
+                            $any(getCellValue(col, item)) === 'Hỏa tốc',
+                          'bg-gray-50 text-gray-600 border-gray-200/50':
+                            $any(getCellValue(col, item)) !== 'Tiêu chuẩn' &&
+                            $any(getCellValue(col, item)) !== 'Hỏa tốc',
                         }"
                         class="inline-flex items-center px-3 py-1 rounded-full border"
                       >
@@ -199,19 +201,30 @@
                       <div class="flex flex-col items-center justify-center">
                         <span
                           [ngClass]="{
-                            'text-green-500': ['active', 'SHIPPED', 'DELIVERED'].includes($any(getCellValue(col, item))),
-                            'text-red-500': ['blocked', 'CANCELLED'].includes($any(getCellValue(col, item))),
-                            'text-yellow-500': ['pending', 'PENDING'].includes($any(getCellValue(col, item))),
+                            'text-green-500': ['active', 'SHIPPED', 'DELIVERED'].includes(
+                              $any(getCellValue(col, item))
+                            ),
+                            'text-red-500': ['blocked', 'CANCELLED'].includes(
+                              $any(getCellValue(col, item))
+                            ),
+                            'text-yellow-500': ['pending', 'PENDING'].includes(
+                              $any(getCellValue(col, item))
+                            ),
                           }"
                           class="text-xs font-bold"
                         >
                           {{
-                            $any(getCellValue(col, item)) === 'active' ? 'Hoạt động' :
-                            $any(getCellValue(col, item)) === 'blocked' ? 'Đã khóa' :
-                            $any(getCellValue(col, item)) === 'SHIPPED' ? 'Đang giao' :
-                            $any(getCellValue(col, item)) === 'DELIVERED' ? 'Đã giao' :
-                            $any(getCellValue(col, item)) === 'CANCELLED' ? 'Đã hủy' :
-                            'Chờ xử lý'
+                            $any(getCellValue(col, item)) === 'active'
+                              ? 'Hoạt động'
+                              : $any(getCellValue(col, item)) === 'blocked'
+                                ? 'Đã khóa'
+                                : $any(getCellValue(col, item)) === 'SHIPPED'
+                                  ? 'Đang giao'
+                                  : $any(getCellValue(col, item)) === 'DELIVERED'
+                                    ? 'Đã giao'
+                                    : $any(getCellValue(col, item)) === 'CANCELLED'
+                                      ? 'Đã hủy'
+                                      : 'Chờ xử lý'
                           }}
                         </span>
                         <div class="w-6 h-px bg-gray-100 mt-1"></div>

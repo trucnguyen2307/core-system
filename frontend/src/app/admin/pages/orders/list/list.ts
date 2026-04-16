@@ -2,7 +2,7 @@ import { Component, inject, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 // Cập nhật lại đường dẫn import cho đúng với project của bạn nhé
-import { DeliveryType, Order } from '../model/order.model';
+import { DeliveryType, Order, OrderStatus } from '../model/order.model';
 import { TableListComponent } from '@admin/components/table-list/table-list';
 import {
   TableActionEvent,
@@ -20,6 +20,9 @@ import { ActionHelper } from '@core/utils/action.helper';
 export class OrderListComponent {
   private ordersService = inject(OrderService);
   private router = inject(Router);
+
+  readonly statusOptions = Object.values(OrderStatus);
+
   @ViewChild(TableListComponent) private table?: TableListComponent<Order>;
 
   // 1. Nguồn dữ liệu: Truyền hàm gọi API vào
@@ -94,17 +97,21 @@ export class OrderListComponent {
         }
         break;
 
-      // case 'delete':
-      //   if (item?.id) {
-      //     ActionHelper.confirmDelete(item.order_code ?? 'Đơn hàng này', () =>
-      //       this.ordersService.remove(item.id),
-      //     ).subscribe({
-      //       next: () => {
-      //         this.table?.refresh();
-      //       },
-      //     });
-      //   }
-      //   break;
+      case 'delete':
+        if (item?.id) {
+          ActionHelper.confirm(
+            {
+              title: 'Delete Product?',
+              text: `This action cannot be undone. Delete "${item.order_code}"?`,
+              confirmButtonText: 'Delete',
+              confirmButtonColor: '#ef4444',
+            },
+            () => this.ordersService.remove(item.id),
+          ).subscribe({
+            next: () => this.table?.refresh(),
+          });
+        }
+        break;
     }
   }
 }
