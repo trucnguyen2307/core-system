@@ -52,7 +52,7 @@ export class StaffsController extends BaseController<
   }
 
   protected override getFindOneOptions(id: string): FindOneOptions<Staff> {
-    return { where: { id } as any, relations: { role: true } };
+    return;
   }
 
   @Post()

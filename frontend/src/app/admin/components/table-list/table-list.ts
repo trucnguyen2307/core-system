@@ -4,6 +4,7 @@ import { NgIconComponent } from '@ng-icons/core';
 import {
   TableActionEvent,
   TableColumn,
+  TableFilterOption,
   TablePaginationChangeEvent,
   TablePaginationMeta,
 } from './model/table-list.interface';
@@ -54,6 +55,10 @@ export class TableListComponent<T extends Record<string, any> = any> {
   statusChange = output<string>();
 
   enabledActions = input<TableActionEvent['action'][]>(['edit', 'delete']);
+
+  filterConfigs = input<TableFilterOption[]>([]);
+
+  private readonly internalFilters = signal<Record<string, any>>({});
   private readonly internalData = signal<T[]>([]);
   private readonly internalMeta = signal<TablePaginationMeta | null>(null);
   private readonly internalLoading = signal<boolean>(false);
@@ -145,7 +150,9 @@ export class TableListComponent<T extends Record<string, any> = any> {
       const status = this.internalStatus();
       const query = this.query();
 
-      const params = { page, limit, search, status, ...query };
+      const extraFilters = this.internalFilters();
+
+      const params = { page, limit, search, status, ...query, ...extraFilters };
 
       const seq = ++this.requestSeq;
       this.internalLoading.set(true);
@@ -239,5 +246,18 @@ export class TableListComponent<T extends Record<string, any> = any> {
       item,
       value: sort,
     });
+  }
+
+  onFilterChange(key: string, value: string) {
+    this.internalFilters.update((prev) => {
+      const next = { ...prev };
+      if (value === '') {
+        delete next[key];
+      } else {
+        next[key] = value;
+      }
+      return next;
+    });
+    this.internalPage.set(1);
   }
 }

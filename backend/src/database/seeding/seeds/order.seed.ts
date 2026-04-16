@@ -26,13 +26,17 @@ export class OrderSeed {
     const count = await this.orderRepo.count();
     if (count > 0) return;
 
-    // 1. Lấy Staff
+    // 1. Lấy Staff (Lấy kèm cả staffCode để làm snapshot)
     const staff = await this.staffRepo.findOne({
       where: { email: 'staff1@gmail.com' },
     });
-    const staffId = staff ? staff.id : null;
 
-    // 2. Lấy danh sách Users thực tế đã seed
+    if (!staff) {
+      console.log('⚠️ Hãy seed Staff trước!');
+      return;
+    }
+
+    // 2. Lấy danh sách Users thực tế
     const users = await this.userRepo.find();
     if (users.length === 0) {
       console.log('⚠️ Hãy seed Users trước!');
@@ -48,12 +52,12 @@ export class OrderSeed {
 
     const ordersToInsert: Partial<Order>[] = [];
 
+    // Tạo đơn hàng dựa trên danh sách sản phẩm
     for (let i = 0; i < products.length; i++) {
       const product = products[i];
-
-      // Chọn ngẫu nhiên một User từ danh sách đã có thay vì dùng dummy ID
       const randomUser = users[i % users.length];
 
+      // Logic tạo mã đơn hàng: Loại giao hàng(1) + Mã SP(7) + Ngẫu nhiên(8) = 16 ký tự
       const deliveryValue = i % 2 === 0 ? '1' : '2';
       const deliveryType =
         i % 2 === 0 ? DeliveryType.STANDARD : DeliveryType.EXPRESS;
@@ -65,18 +69,19 @@ export class OrderSeed {
 
       ordersToInsert.push({
         order_code: orderCode,
-        user_id: randomUser.id, // 👈 Dùng ID thật từ Database
-        staff_id: staffId,
+        user_id: randomUser.id,
+        staff_id: staff.id,
+        staff_code: staff.staffCode, // 👈 Lưu snapshot mã nhân viên xử lý
         status: i === 0 ? OrderStatus.SHIPPED : OrderStatus.PENDING,
         delivery_type: deliveryType,
-        total_amount: Number(product.price) * 1.1,
-        shipping_address: '123 Main St, City, Country',
+        total_amount: Number(product.price) * 1.1, // Tạm tính giá + 10% phí
+        shipping_address: randomUser.address || 'Địa chỉ mặc định hệ thống',
       });
     }
 
     const newOrders = this.orderRepo.create(ordersToInsert);
     await this.orderRepo.save(newOrders);
 
-    console.log(`--- [Seed] Created ${newOrders.length} orders successfully.`);
+    console.log(`--- [Seed] Đã tạo ${newOrders.length} đơn hàng thành công.`);
   }
 }

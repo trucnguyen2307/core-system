@@ -30,3 +30,9 @@ export interface TableConfig {
   rowHoverEffect?: boolean;
   glassMode?: boolean;
 }
+
+export interface TableFilterOption {
+  key: string;
+  label: string;
+  options: { label: string; value: any }[];
+}

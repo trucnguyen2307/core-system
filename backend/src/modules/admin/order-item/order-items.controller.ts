@@ -5,6 +5,7 @@ import { OrderItem } from './order-items.entity';
 import { OrderItemsService } from './order-items.service';
 import { CreateOrderItemDto } from './dto/create-order-items.dto';
 import { UpdateOrderItemDto } from './dto/update-order-items.dto';
+import { FindManyOptions } from 'typeorm';
 
 @ApiTags('Order Items')
 @ApiBearerAuth()
@@ -13,9 +14,13 @@ export class OrderItemsController extends BaseController<
   OrderItem,
   CreateOrderItemDto,
   UpdateOrderItemDto,
-  string // id là bigint nên truyền dạng string
+  number
 > {
   constructor(private readonly orderItemsService: OrderItemsService) {
     super(orderItemsService, 'Order Item');
+  }
+
+  protected override getFindAllOptions(): FindManyOptions<OrderItem> {
+    return { relations: { product: true } };
   }
 }
