@@ -46,6 +46,10 @@ async function bootstrap() {
     prefix: '/uploads/',
   });
 
+  app.useStaticAssets(join(__dirname, '..', 'src/assets'), {
+    prefix: '/assets/',
+  });
+
   // FORMAT RESPONSE SUCCESS
   app.useGlobalInterceptors(
     new ClassSerializerInterceptor(app.get(Reflector)),

@@ -33,17 +33,17 @@ export class ProductList {
       align: 'center',
       sortKey: 'sort',
     },
-    // {
-    //   key: 'image_url',
-    //   label: 'Image',
-    //   type: 'image',
-    //   align: 'center',
-    // },
     {
       key: 'name',
       label: 'Product Name',
       type: 'text',
       align: 'left',
+    },
+    {
+      key: 'image_url',
+      label: 'Image',
+      type: 'image',
+      align: 'center',
     },
     {
       key: 'price',

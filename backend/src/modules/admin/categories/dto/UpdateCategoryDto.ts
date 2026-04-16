@@ -18,7 +18,7 @@ export class UpdateCategoryDto {
   @IsOptional()
   @IsString()
   @MaxLength(255)
-  image_url?: string;
+  image_url?: Express.Multer.File;
 
   @ApiProperty({ required: false })
   @IsOptional()
