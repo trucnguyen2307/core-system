@@ -26,10 +26,10 @@ export class SeedingService {
     await this.roleSeed.run();
     await this.permissionSeed.run();
     await this.staffSeed.run();
+    await this.userSeed.run();
     await this.categoriesSeed.run();
     await this.productSeed.run();
     await this.orderSeed.run();
     await this.orderItemSeed.run();
-    await this.userSeed.run();
   }
 }

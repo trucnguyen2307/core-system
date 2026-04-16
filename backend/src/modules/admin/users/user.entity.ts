@@ -1,4 +1,3 @@
-// user.entity.ts
 import { Exclude } from 'class-transformer';
 import { AccountStatus } from 'src/common/enums/account-status.enum';
 import {
@@ -12,30 +11,32 @@ import {
   OneToMany,
 } from 'typeorm';
 import { UserRefreshToken } from '../refresh-token/user_refresh-token.entity';
+import { Order } from '../orders/orders.entity';
 
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ default: 1 })
+  @Column({ type: 'int', default: 1 })
   sort: number;
 
   @Column({ name: 'full_name', length: 255 })
   fullName: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'avatar', nullable: true, length: 255 })
   avatar: string;
 
   @Index({ unique: true })
-  @Column({ length: 255 })
+  @Column({ name: 'email', length: 255 })
   email: string;
 
   @Exclude()
-  @Column()
+  @Column({ name: 'password', length: 255 })
   password: string;
 
   @Column({
+    name: 'status',
     type: 'enum',
     enum: AccountStatus,
     default: AccountStatus.ACTIVE,
@@ -45,7 +46,7 @@ export class User {
   @Column({ name: 'phone', nullable: true, length: 20 })
   phone: string;
 
-  @Column({ name: 'address', nullable: false, type: 'text' })
+  @Column({ name: 'address', nullable: true, type: 'text' })
   address: string;
 
   @Column({ name: 'email_verified_at', type: 'timestamp', nullable: true })
@@ -56,6 +57,9 @@ export class User {
 
   @OneToMany(() => UserRefreshToken, (token) => token.user)
   refreshTokens: UserRefreshToken[];
+
+  @OneToMany(() => Order, (order) => order.user)
+  orders: Order[];
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
