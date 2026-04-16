@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  NotFoundException,
   Param,
   Patch,
   Post,
@@ -22,16 +23,16 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { OrdersService } from './orders.service';
 import { OrderStatus } from 'src/common/enums/order-status.enum';
-import { FindManyOptions } from 'typeorm';
+import { FindManyOptions, FindOneOptions } from 'typeorm';
 
 @ApiTags('Orders')
 @SetMetadata('entity', 'ORDER')
-@Controller('/admin/orders') // Ở đây có thể dùng đường dẫn public cho User, không nhất thiết phải admin
+@Controller('/admin/orders')
 export class OrdersController extends BaseController<
   Order,
   CreateOrderDto,
   UpdateOrderDto,
-  string // id là bigint nên truyền dạng string
+  string
 > {
   constructor(private readonly ordersService: OrdersService) {
     super(ordersService, 'Order');
@@ -51,18 +52,29 @@ export class OrdersController extends BaseController<
     return { relations: { order_items: true, staff: true, user: true } };
   }
 
-  override async create(@Body() dto: CreateOrderDto) {
-    return await this.ordersService.createOrder(dto);
+  protected override getFindOneOptions(id: string): FindOneOptions<Order> {
+    return {
+      where: { id: id as any },
+      relations: ['staff', 'user', 'order_items', 'order_items.product'],
+    };
   }
 
   @Get(':id')
   @ApiParam({ name: 'id', type: String, description: 'ID của đơn hàng' })
   override async findOne(@Param('id') id: string): Promise<any> {
-    const order = await this.ordersService.findOne({
-      where: { id: id as any },
-      relations: ['order_items', 'order_items.product'],
-    });
+    // Gọi getFindOneOptions để lấy cấu hình relations đầy đủ
+    const options = this.getFindOneOptions(id);
+    const order = await this.service.findOne(options);
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
     return { data: order };
+  }
+
+  override async create(@Body() dto: CreateOrderDto) {
+    return await this.ordersService.createOrder(dto);
   }
 
   @Put(':id')
