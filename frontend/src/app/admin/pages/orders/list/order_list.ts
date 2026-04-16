@@ -26,17 +26,22 @@ export class OrderList {
   readonly statusOptions = Object.values(OrderStatus);
   readonly orderFilters = signal<TableFilterOption[]>([
     {
+      key: 'user_id',
+      label: 'Customer',
+      options: [],
+    },
+    {
+      key: 'staff_id',
+      label: 'Staff',
+      options: [],
+    },
+    {
       key: 'delivery_type',
       label: 'Delivery',
       options: [
         { label: 'Standard', value: '1' },
         { label: 'Express', value: '2' },
       ],
-    },
-    {
-      key: 'staff_id',
-      label: 'Staff',
-      options: [],
     },
   ]);
 
@@ -47,6 +52,7 @@ export class OrderList {
       tap((res) => {
         if (res.data) {
           const staffMap = new Map<string, { label: string; value: any }>();
+          const userMap = new Map<string, { label: string; value: any }>();
 
           res.data.forEach((order) => {
             if (order.staff) {
@@ -55,28 +61,46 @@ export class OrderList {
                 value: order.staff.id,
               });
             }
+
+            if (order.user) {
+              userMap.set(order.user.id, {
+                label: order.user.fullName,
+                value: order.user.id,
+              });
+            }
           });
 
           const staffOptions = Array.from(staffMap.values());
+          const userOptions = Array.from(userMap.values());
 
-          if (staffOptions.length > 0) {
-            this.orderFilters.update((filters) =>
-              filters.map((f) =>
-                f.key === 'staff_id'
-                  ? {
-                      ...f,
-                      options: [
-                        ...f.options,
-                        ...staffOptions.filter(
-                          (newOpt) =>
-                            !f.options.some((existing) => existing.value === newOpt.value),
-                        ),
-                      ],
-                    }
-                  : f,
-              ),
-            );
-          }
+          this.orderFilters.update((filters) =>
+            filters.map((f) => {
+              if (f.key === 'staff_id') {
+                return {
+                  ...f,
+                  options: [
+                    ...f.options,
+                    ...staffOptions.filter(
+                      (newOpt) => !f.options.some((existing) => existing.value === newOpt.value),
+                    ),
+                  ],
+                };
+              }
+
+              if (f.key === 'user_id') {
+                return {
+                  ...f,
+                  options: [
+                    ...f.options,
+                    ...userOptions.filter(
+                      (newOpt) => !f.options.some((existing) => existing.value === newOpt.value),
+                    ),
+                  ],
+                };
+              }
+              return f;
+            }),
+          );
         }
       }),
     );
