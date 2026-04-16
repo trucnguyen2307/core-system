@@ -1,10 +1,12 @@
 <app-table-list
   [breadcrumbs]="[{ label: 'Home', link: '/admin' }, { label: 'Staff' }]"
   [title]="'Staff Directory'"
+  [searchPlaceholder]="'Staff name ...'"
   [subtitle]="'Manage all system employees and account access'"
   [columns]="staffColumns"
   [fetch]="listStaffs"
   [statusOptions]="statusOptions"
+  [enabledActions]="['edit', 'delete', 'block']"
   (actionClick)="handleTableAction($event)"
 >
 </app-table-list>

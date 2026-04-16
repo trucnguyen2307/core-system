@@ -4,11 +4,15 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
+  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { OrderItem } from '../order-item/order-items.entity';
+import { User } from '../users/user.entity';
+import { Staff } from '../staffs/staffs.entity';
 
 @Entity('orders')
 export class Order {
@@ -18,36 +22,71 @@ export class Order {
   @Column({ type: 'int', default: 1 })
   sort: number;
 
-  @Column({ type: 'char', length: 16, unique: true })
+  @Column({ name: 'order_code', type: 'char', length: 16, unique: true })
   order_code: string;
 
-  @Column({ type: 'char', length: 36, nullable: true })
+  @Column({ name: 'staff_id', type: 'char', length: 36, nullable: true })
   staff_id: string;
 
-  @Column({ type: 'char', length: 36 })
+  @ManyToOne(() => Staff, (staff) => staff.orders, {
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'staff_id' })
+  staff: Staff;
+
+  @Column({ name: 'staff_code', type: 'varchar', length: 20, nullable: true })
+  staff_code: string;
+
+  @Column({ name: 'user_id', type: 'char', length: 36, nullable: true })
   user_id: string;
 
-  @Column({ type: 'varchar', length: 255, nullable: true })
+  @ManyToOne(() => User, (user) => user.orders, {
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'user_id' })
+  user: User;
+
+  @Column({
+    name: 'shipping_address',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
   shipping_address: string;
 
-  @Column({ type: 'enum', enum: OrderStatus, default: OrderStatus.PENDING })
+  @Column({
+    type: 'enum',
+    enum: OrderStatus,
+    default: OrderStatus.PENDING,
+  })
   status: OrderStatus;
 
-  @Column({ type: 'enum', enum: DeliveryType })
+  @Column({
+    type: 'enum',
+    enum: DeliveryType,
+  })
   delivery_type: DeliveryType;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2 })
+  @Column({
+    name: 'total_amount',
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    transformer: {
+      to: (value: number) => value,
+      from: (value: string) => parseFloat(value),
+    },
+  })
   total_amount: number;
 
-  @CreateDateColumn({ type: 'timestamp' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
   createdAt: Date;
 
-  @UpdateDateColumn({ type: 'timestamp' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
   updatedAt: Date;
 
-  // LƯU Ý: Đảm bảo trong file order-items.entity.ts, bạn có biến quan hệ tên là 'order'
   @OneToMany(() => OrderItem, (orderItem) => orderItem.order, {
-    cascade: true,
+    cascade: ['insert', 'update', 'remove'],
   })
   order_items: OrderItem[];
 }

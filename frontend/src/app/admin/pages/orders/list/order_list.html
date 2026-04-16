@@ -1,0 +1,11 @@
+<app-table-list
+  [breadcrumbs]="[{ label: 'Home', link: '/admin' }, { label: 'Orders' }]"
+  title="Order Management"
+  subtitle="Track, manage, and fulfill all customer orders across the system."
+  searchPlaceholder="Search by order code ..."
+  [showAdd]="false"
+  [columns]="tableColumns"
+  [fetch]="fetchData"
+  [statusOptions]="statusOptions"
+  (actionClick)="handleTableAction($event)"
+></app-table-list>

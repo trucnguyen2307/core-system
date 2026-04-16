@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
-import { OrderDetail } from './detail/detail';
-import { OrderListComponent } from './list/list';
+import { OrderDetail } from './detail/order_detail';
+import { OrderList } from './list/order_list';
 
 export const ORDER_ROUTES: Routes = [
   {
     path: '',
-    component: OrderListComponent,
+    component: OrderList,
     title: 'Danh sách đơn hàng',
   },
 

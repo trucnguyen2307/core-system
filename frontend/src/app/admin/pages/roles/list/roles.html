@@ -2,6 +2,7 @@
   [breadcrumbs]="[{ label: 'Home', link: '/admin' }, { label: 'Roles & Permissions' }]"
   [title]="'Role Management'"
   [subtitle]="'Manage access levels and functional permissions for user groups'"
+  [searchPlaceholder]="'Role name ...'"
   [columns]="roleColumns"
   [fetch]="listRoles"
   (actionClick)="handleTableAction($event)"
