@@ -1,47 +1,67 @@
 import { Staff } from '@admin/pages/staff/model/staff.model';
 
-/**
- * Enum quản lý trạng thái đơn hàng
- * Khớp 1:1 với OrderStatus enum bên NestJS
- */
 export enum OrderStatus {
   PENDING = 'PENDING',
+  PROCESSING = 'PROCESSING', // Bổ sung thêm cho logic thực tế
   SHIPPED = 'SHIPPED',
   DELIVERED = 'DELIVERED',
+  COMPLETE = 'COMPLETE',
   CANCELLED = 'CANCELLED',
 }
 
-/**
- * Enum quản lý hình thức giao hàng
- */
 export enum DeliveryType {
-  STANDARD = 1,
-  EXPRESS = 2,
+  STANDARD = '1', // Sửa lại thành string vì JSON của bạn trả về "1"
+  EXPRESS = '2',
+}
+
+/**
+ * Interface thu gọn cho User (Buyer)
+ */
+export interface OrderUser {
+  id: string;
+  fullName: string;
+  phone?: string;
+  avatar?: string;
+}
+
+/**
+ * Interface thu gọn cho Staff (Người xử lý)
+ */
+export interface OrderStaff {
+  id: string;
+  name: string;
+  staffCode: string;
 }
 
 export interface OrderItem {
-  id?: string;
-  order_id?: string;
-  product_id: string; // Mã sản phẩm (Ví dụ: GA00001)
-  quantity: number; // Số lượng mua
-  price?: number; // Giá lúc mua (nếu Backend có trả về)
-  product?: any; // Chứa thông tin chi tiết SP (tên, hình) nếu BE dùng relations
+  id: number; // Theo database của bạn là number tự tăng
+  order_id: string;
+  product_id: number;
+  quantity: number;
+  price: number;
+  status: string;
+  product?: {
+    name: string;
+    image_url: string;
+    product_code: string;
+  };
 }
 
-/**
- * Interface chính cho bảng Orders
- */
 export interface Order {
   id: string;
+  sort: number;
   order_code: string;
+  staff_id: string | null;
+  staff_code: string | null;
   user_id: string;
+  shipping_address: string;
   status: OrderStatus;
   delivery_type: DeliveryType;
   total_amount: number;
-  shipping_address: string;
-  staff_id: string | null;
-  staff?: Staff;
-  createdAt: Date;
-  updatedAt: Date;
-  items?: OrderItem[];
+  createdAt: string | Date;
+  updatedAt: string | Date;
+
+  user?: OrderUser;
+  staff?: OrderStaff;
+  order_items?: OrderItem[];
 }

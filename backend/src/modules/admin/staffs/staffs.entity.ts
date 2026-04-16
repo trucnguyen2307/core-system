@@ -23,7 +23,7 @@ export class Staff {
   id: string;
 
   @Index({ unique: true })
-  @Column({ name: 'staff_code', type: 'varchar', length: 20, unique: true })
+  @Column({ name: 'staff_code', type: 'varchar', length: 20 })
   staffCode: string;
 
   @Column({ name: 'sort', type: 'int', default: 1 })

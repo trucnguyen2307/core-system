@@ -34,14 +34,16 @@ export class StaffSeed {
 
     const rawStaffs: Array<Partial<Staff>> = [
       {
+        staffCode: 'ADM001', // Mã Admin
         name: 'Administrators',
         email: 'admin@gmail.com',
         password: 'admin#123',
         role: adminRole,
-        type: AccountType.ADMIN,
+        type: AccountType.ADMIN, // Chỉ duy nhất tài khoản này là ADMIN
         status: AccountStatus.ACTIVE,
       },
       {
+        staffCode: 'STF001',
         name: 'Staff 1',
         email: 'staff1@gmail.com',
         password: 'staff#123',
@@ -50,14 +52,16 @@ export class StaffSeed {
         status: AccountStatus.ACTIVE,
       },
       {
+        staffCode: 'STF002',
         name: 'Manager 1',
         email: 'manager1@gmail.com',
         password: 'manager#123',
-        role: adminRole,
-        type: AccountType.ADMIN,
+        role: staffRole ?? adminRole, // Dùng staffRole cho chuẩn nghiệp vụ
+        type: AccountType.STAFF,
         status: AccountStatus.ACTIVE,
       },
       {
+        staffCode: 'STF003',
         name: 'Support 1',
         email: 'support1@gmail.com',
         password: 'support#123',
@@ -66,6 +70,7 @@ export class StaffSeed {
         status: AccountStatus.ACTIVE,
       },
       {
+        staffCode: 'STF004',
         name: 'Operator 1',
         email: 'operator1@gmail.com',
         password: 'operator#123',
@@ -82,6 +87,11 @@ export class StaffSeed {
       })),
     );
 
-    await this.staffRepo.save(this.staffRepo.create(staffData));
+    const newStaffs = this.staffRepo.create(staffData);
+    await this.staffRepo.save(newStaffs);
+
+    console.log(
+      `--- [Seed] Created ${newStaffs.length} staffs with staffCodes.`,
+    );
   }
 }

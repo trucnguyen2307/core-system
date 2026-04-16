@@ -236,7 +236,6 @@ export class OrderDetail {
     this.loading.set(true);
     const rawData = this.form.getRawValue();
 
-    // Nếu mảng items rỗng, cảnh báo người dùng
     if (!rawData.items || rawData.items.length === 0) {
       this.loading.set(false);
       Swal.fire('Cảnh báo', 'Vui lòng chọn ít nhất một sản phẩm', 'warning');
@@ -252,10 +251,10 @@ export class OrderDetail {
       user_id: rawData.user_id ?? '',
 
       // Đẩy mảng items đã định dạng chuẩn xác
-      items: rawData.items.map((item: any) => ({
-        product_id: item.product_id,
-        quantity: Number(item.quantity),
-      })),
+      // items: rawData.items.map((item: any) => ({
+      //   product_id: item.product_id,
+      //   quantity: Number(item.quantity),
+      // })),
     };
 
     const request$ = this.orderService.edit(this.orderId()!, payload);

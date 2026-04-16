@@ -22,6 +22,7 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { OrdersService } from './orders.service';
 import { OrderStatus } from 'src/common/enums/order-status.enum';
+import { FindManyOptions } from 'typeorm';
 
 @ApiTags('Orders')
 @SetMetadata('entity', 'ORDER')
@@ -46,6 +47,10 @@ export class OrdersController extends BaseController<
     status: 201,
     description: 'Order created with unique 16-digit code',
   })
+  protected override getFindAllOptions(): FindManyOptions<Order> {
+    return { relations: { order_items: true, staff: true, user: true } };
+  }
+
   override async create(@Body() dto: CreateOrderDto) {
     return await this.ordersService.createOrder(dto);
   }

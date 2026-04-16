@@ -4,6 +4,7 @@
   subtitle="Track, manage, and fulfill all customer orders across the system."
   searchPlaceholder="Search by order code ..."
   [showAdd]="false"
+  [filterConfigs]="orderFilters()"
   [columns]="tableColumns"
   [fetch]="fetchData"
   [statusOptions]="statusOptions"
