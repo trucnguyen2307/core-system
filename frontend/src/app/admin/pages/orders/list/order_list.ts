@@ -1,7 +1,6 @@
 import { Component, inject, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-// Cập nhật lại đường dẫn import cho đúng với project của bạn nhé
 import { DeliveryType, Order, OrderStatus } from '../model/order.model';
 import { TableListComponent } from '@admin/components/table-list/table-list';
 import {
@@ -10,14 +9,16 @@ import {
 } from '@admin/components/table-list/model/table-list.interface';
 import { OrderService } from '../service/order.service';
 import { ActionHelper } from '@core/utils/action.helper';
+import { PaginatedResponse } from '@models/pagination-model';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-orders-list',
   standalone: true,
   imports: [CommonModule, TableListComponent],
-  templateUrl: './list.html',
+  templateUrl: './order_list.html',
 })
-export class OrderListComponent {
+export class OrderList {
   private ordersService = inject(OrderService);
   private router = inject(Router);
 
@@ -25,71 +26,89 @@ export class OrderListComponent {
 
   @ViewChild(TableListComponent) private table?: TableListComponent<Order>;
 
-  // 1. Nguồn dữ liệu: Truyền hàm gọi API vào
-  fetchData = (params: any) => this.ordersService.paginate(params);
+  fetchData: (params: { page: number; limit: number }) => Observable<PaginatedResponse<Order>> = (
+    params,
+  ) => this.ordersService.paginate(params);
 
-  // 2. Cấu hình bảng hiển thị
   tableColumns: TableColumn<Order>[] = [
     {
+      key: 'sort',
+      label: 'STT',
+      type: 'sort',
+      align: 'center',
+      sortKey: 'sort',
+    },
+    {
       key: 'order_code',
-      label: 'Mã Đơn',
+      label: 'Order ID',
       type: 'badge',
       align: 'left',
     },
     {
       key: 'total_amount',
-      label: 'Tổng Tiền',
+      label: 'Total Amount',
       type: 'text',
-      align: 'right',
-      // Format số tiền sang VNĐ (VD: 150,000 ₫)
+      align: 'left',
       value: (row: Order) =>
-        new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(
-          row.total_amount,
-        ),
+        new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+        }).format(row.total_amount),
     },
     {
       key: 'delivery_type',
-      label: 'Giao hàng',
+      label: 'Shipping Method',
       type: 'badge',
       align: 'center',
       value: (row: Order) => {
         const DeliveryLabels: Record<DeliveryType, string> = {
-          [DeliveryType.STANDARD]: 'Tiêu chuẩn',
-          [DeliveryType.EXPRESS]: 'Hỏa tốc',
+          [DeliveryType.STANDARD]: 'Standard',
+          [DeliveryType.EXPRESS]: 'Express',
         };
-        return DeliveryLabels[row.delivery_type] || 'Không rõ';
+        return DeliveryLabels[row.delivery_type] || 'Unknown';
       },
     },
     {
       key: 'status',
-      label: 'Trạng thái',
+      label: 'Status',
       type: 'status',
       align: 'center',
     },
     {
       key: 'createdAt',
-      label: 'Ngày tạo',
+      label: 'Date Created',
       type: 'text',
       align: 'center',
-      // Format ngày tháng chuẩn Việt Nam
-      value: (row: Order) => new Date(row.createdAt).toLocaleDateString('vi-VN'),
+      value: (row: Order) =>
+        new Date(row.createdAt).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+        }),
     },
     {
       key: 'actions',
-      label: 'Thao tác',
+      label: 'Actions',
       type: 'action',
-      align: 'right',
+      align: 'center',
     },
   ];
 
   handleTableAction(event: TableActionEvent<Order>) {
-    console.log('Sếp vừa bấm nút:', event.action, 'với item:', event.item);
     const item = event.item;
 
     switch (event.action) {
-      case 'add':
-        this.router.navigate(['/admin/orders/create']);
+      case 'sort': {
+        const id = item!.id;
+        const sort = Number(event.value);
+
+        if (!Number.isInteger(sort) || sort < 1) return;
+
+        this.ordersService.sort(id, sort).subscribe(() => {
+          this.table?.refresh();
+        });
         break;
+      }
 
       case 'edit':
         if (item?.id) {
@@ -101,8 +120,8 @@ export class OrderListComponent {
         if (item?.id) {
           ActionHelper.confirm(
             {
-              title: 'Delete Product?',
-              text: `This action cannot be undone. Delete "${item.order_code}"?`,
+              title: 'Delete Order?',
+              text: `Are you sure you want to delete order "${item.order_code}"? This action cannot be undone.`,
               confirmButtonText: 'Delete',
               confirmButtonColor: '#ef4444',
             },

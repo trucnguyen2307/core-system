@@ -51,6 +51,12 @@ export class CategoryList {
       align: 'center',
     },
     {
+      key: 'description',
+      label: 'Description ',
+      type: 'text',
+      align: 'left',
+    },
+    {
       key: 'actions',
       label: 'Actions',
       type: 'action',

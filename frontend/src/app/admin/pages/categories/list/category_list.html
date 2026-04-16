@@ -1,6 +1,7 @@
 <app-table-list
   [breadcrumbs]="[{ label: 'Home', link: '/admin' }, { label: 'Categories' }]"
   [title]="'Category Management'"
+  [searchPlaceholder]="'Category name, code ...'"
   [subtitle]="'Manage your product categories and hierarchy'"
   [columns]="categoryColumns"
   [fetch]="listCategories"

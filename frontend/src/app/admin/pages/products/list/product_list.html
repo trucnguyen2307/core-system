@@ -1,6 +1,7 @@
 <app-table-list
   [breadcrumbs]="[{ label: 'Home', link: '/admin' }, { label: 'Products' }]"
   [title]="'Product Management'"
+  [searchPlaceholder]="'Product name or product code ...'"
   [subtitle]="'Manage your product catalog, pricing, and inventory'"
   [columns]="productColumns"
   [fetch]="listProducts"

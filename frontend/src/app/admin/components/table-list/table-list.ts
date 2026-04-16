@@ -48,9 +48,12 @@ export class TableListComponent<T extends Record<string, any> = any> {
 
   actionClick = output<TableActionEvent<T>>();
   paginationChange = output<TablePaginationChangeEvent>();
+
+  searchPlaceholder = input<string>('Search...');
   searchChange = output<string>();
   statusChange = output<string>();
 
+  enabledActions = input<TableActionEvent['action'][]>(['edit', 'delete']);
   private readonly internalData = signal<T[]>([]);
   private readonly internalMeta = signal<TablePaginationMeta | null>(null);
   private readonly internalLoading = signal<boolean>(false);

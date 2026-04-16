@@ -1,10 +1,12 @@
 <app-table-list
   [title]="'User Management'"
   [subtitle]="'List of members registered on the system'"
+  [searchPlaceholder]="'User name, email, address ...'"
   [columns]="userColumns"
   [fetch]="listUsers"
   [addLabel]="'Add User'"
   [statusOptions]="statusOptions"
+  [enabledActions]="['edit', 'delete', 'block']"
   (actionClick)="handleTableAction($event)"
 >
 </app-table-list>

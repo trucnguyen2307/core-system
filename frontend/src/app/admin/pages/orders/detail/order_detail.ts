@@ -19,7 +19,7 @@ import { OrderService } from '../service/order.service';
   selector: 'app-order-detail',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, GenericFormComponent],
-  templateUrl: './detail.html',
+  templateUrl: './order_detail.html',
 })
 export class OrderDetail {
   private fb = inject(FormBuilder);
@@ -36,10 +36,9 @@ export class OrderDetail {
   orderId = signal<string | null>(null);
   products = signal<any[]>([]);
   users = signal<User[]>([]);
-  currentOrder = signal<any>(null); // Lưu toàn bộ data đơn hàng
-  firstItem = signal<any>(null); // Lưu riêng cái sản phẩm đầu tiên
+  currentOrder = signal<any>(null);
+  firstItem = signal<any>(null);
 
-  // 1. Định nghĩa Model mặc định
   private readonly formModelDefaults = {
     order_code: '',
     total_amount: 0,
@@ -50,7 +49,6 @@ export class OrderDetail {
     user_id: null as string | null,
   };
 
-  // 2. Cấu hình các trường hiển thị trên Generic Form
   readonly fields = computed<GenericFormField<typeof this.formModelDefaults>[]>(() => [
     {
       key: 'order_code',
@@ -260,9 +258,7 @@ export class OrderDetail {
       })),
     };
 
-    const request$ = this.isEdit()
-      ? this.orderService.edit(this.orderId()!, payload)
-      : this.orderService.add(payload);
+    const request$ = this.orderService.edit(this.orderId()!, payload);
 
     request$.subscribe({
       next: () => {
