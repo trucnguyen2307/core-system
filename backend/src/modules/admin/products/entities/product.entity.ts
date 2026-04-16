@@ -5,15 +5,14 @@ import {
   DeleteDateColumn,
   JoinColumn,
   OneToMany,
+  Index,
 } from 'typeorm';
 import { Category } from 'src/modules/admin/categories/entities/category.entity';
 import { OrderItem } from '../../order-item/order-items.entity';
 import { BaseEntity } from 'src/common/base/base.entity';
 
-
 @Entity('products')
 export class Product extends BaseEntity {
-
   @Column({ type: 'varchar', length: 7, unique: true })
   product_code: string;
 

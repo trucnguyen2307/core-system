@@ -2,9 +2,18 @@ import { extname } from 'path';
 
 export class FileFormatter {
   private static readonly MAX_SIZE_BYTES = 4 * 1024 * 1024;
+  private static readonly ALLOWED_MIME_TYPES = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+  ];
 
   static isValidSize(size: number): boolean {
     return size <= this.MAX_SIZE_BYTES;
+  }
+
+  static isValidImageType(mimetype: string): boolean {
+    return this.ALLOWED_MIME_TYPES.includes(mimetype);
   }
 
   static formatSafeName(originalName: string): string {

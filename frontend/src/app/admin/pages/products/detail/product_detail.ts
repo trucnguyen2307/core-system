@@ -1,0 +1,200 @@
+import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { GenericFormComponent } from '@admin/components/generic-form/generic-form';
+import { GenericFormField } from '@admin/components/generic-form/model/generic-form.interface';
+import Swal from 'sweetalert2';
+import { ProductService } from '../service/product.service';
+import { Product } from '../model/product.model';
+import { CategoryService } from '@admin/pages/categories/service/category.service';
+
+@Component({
+  selector: 'app-product-detail',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, GenericFormComponent],
+  templateUrl: './product_detail.html',
+})
+export class ProductDetail {
+  private fb = inject(FormBuilder);
+  private productService = inject(ProductService);
+  private categoryService = inject(CategoryService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
+  loading = signal(false);
+  isEdit = signal(false);
+  productId = signal<number | null>(null);
+
+  categories = signal<any[]>([]);
+
+  private readonly formModelDefaults = {
+    product_code: '',
+    name: '',
+    image_url: '',
+    description: '',
+    price: 0,
+    stock: 0,
+    category_id: null,
+  };
+
+  readonly fields = computed<GenericFormField<any>[]>(() => {
+    const categoryOptions = this.categories().map((c) => ({
+      label: c.name,
+      value: c.id,
+    }));
+
+    return [
+      {
+        key: 'product_code',
+        label: 'Product Code',
+        type: 'text',
+        disabled: true,
+      },
+      {
+        key: 'image_url',
+        label: 'Product Image',
+        type: 'image',
+      },
+      {
+        key: 'name',
+        label: 'Product Name',
+        type: 'text',
+        required: true,
+      },
+      {
+        key: 'price',
+        label: 'Price',
+        type: 'number',
+        required: true,
+      },
+      {
+        key: 'stock',
+        label: 'Stock',
+        type: 'number',
+      },
+      {
+        key: 'category_id',
+        label: 'Category',
+        type: 'select',
+        options: categoryOptions,
+        required: true,
+      },
+      {
+        key: 'description',
+        label: 'Description',
+        type: 'textarea',
+      },
+    ];
+  });
+
+  form = this.fb.group({
+    product_code: [{ value: '', disabled: true }],
+    image_url: [''],
+    name: ['', [Validators.required]],
+    description: [''],
+    price: [0, [Validators.required, Validators.min(0)]],
+    stock: [0, [Validators.min(0)]],
+    category_id: [null as number | null, [Validators.required]],
+  });
+
+  constructor() {
+    this.loadCategories();
+
+    this.form.get('category_id')?.valueChanges.subscribe((categoryId) => {
+      if (!categoryId || this.isEdit()) return;
+
+      this.productService.generateCode(categoryId).subscribe({
+        next: (res: any) => {
+          this.form.patchValue({
+            product_code: res.code,
+          });
+        },
+      });
+    });
+
+    const id = this.route.snapshot.params['id'];
+    if (id) {
+      this.isEdit.set(true);
+      this.productId.set(Number(id));
+      this.loadProductData(Number(id));
+    }
+  }
+
+  private loadCategories() {
+    this.categoryService.paginate({ page: 1, limit: 100 }).subscribe({
+      next: (res: any) => {
+        this.categories.set(res.data || []);
+      },
+    });
+  }
+
+  private loadProductData(id: number) {
+    this.productService.getById(id).subscribe({
+      next: (res: Product) => {
+        this.form.patchValue({
+          product_code: res.product_code,
+          image_url: res.image_url ?? '',
+          name: res.name ?? '',
+          description: res.description ?? '',
+          price: Number(res.price) ?? 0,
+          stock: res.stock ?? 0,
+          category_id: res.category_id ?? null,
+        });
+      },
+    });
+  }
+
+  onSubmit(payload: any) {
+    this.loading.set(true);
+
+    const finalPayload: any = { ...payload };
+
+    Object.keys(finalPayload).forEach((key) => {
+      const value = finalPayload[key];
+      if (value === null || value === undefined || value === '') {
+        delete finalPayload[key];
+      }
+    });
+
+    const hasFile = Object.values(finalPayload).some((v) => v instanceof File);
+
+    let body: any = finalPayload;
+
+    if (hasFile) {
+      const formData = new FormData();
+
+      Object.keys(finalPayload).forEach((key) => {
+        const value = finalPayload[key];
+
+        if (value instanceof File) {
+          formData.append(key, value);
+        } else {
+          formData.append(key, String(value));
+        }
+      });
+
+      body = formData;
+    }
+
+    const request$ = this.isEdit()
+      ? this.productService.edit(this.productId()!, body)
+      : this.productService.add(body);
+
+    request$.subscribe({
+      next: () => {
+        this.loading.set(false);
+        Swal.fire('Success', 'Product saved successfully', 'success');
+        this.router.navigate(['/admin/products']);
+      },
+      error: (err) => {
+        this.loading.set(false);
+        Swal.fire('Error', err.error?.message || 'Something went wrong', 'error');
+      },
+    });
+  }
+
+  onCancel() {
+    this.router.navigate(['/admin/products']);
+  }
+}

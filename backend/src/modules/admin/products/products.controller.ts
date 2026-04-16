@@ -9,12 +9,15 @@ import {
   Query,
   UseGuards,
   SetMetadata,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
   ApiExcludeEndpoint,
   ApiOperation,
+  ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
@@ -23,6 +26,7 @@ import { CreateProductDto } from './dto/CreateProductDto';
 import { UpdateProductDto } from './dto/UpdateProductDto';
 import { Product } from './entities/product.entity';
 import { ProductsService } from './products.service';
+import { FileInterceptor } from '@nestjs/platform-express';
 @ApiTags('Admin - Products')
 @SetMetadata('entity', 'PRODUCT')
 @Controller('admin/products')
@@ -41,14 +45,44 @@ export class ProductsController extends BaseController<
   }
 
   @Post()
+  @UseInterceptors(FileInterceptor('image_url'))
   @ApiBody({ type: CreateProductDto })
-  async create(@Body() dto: CreateProductDto) {
-    return await this.productsService.create(dto);
+  async create(
+    @Body() dto: CreateProductDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    if (file) {
+      dto.image_url = file;
+    }
+    console.log(dto);
+    return await this.productsService.createProduct(dto, 'products');
   }
 
   @Put(':id')
+  @UseInterceptors(FileInterceptor('image_url'))
   @ApiBody({ type: UpdateProductDto })
-  async update(@Param('id') id: number, @Body() dto: UpdateProductDto) {
-    return await this.productsService.update(id, dto);
+  async update(
+    @Param('id') id: number,
+    @Body() dto: UpdateProductDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    if (file) {
+      dto.image_url = file;
+    }
+
+    return await this.productsService.updateProduct(id, dto, 'products');
+  }
+
+  @Delete(':id')
+  @ApiParam({ name: 'id' })
+  async delete(@Param('id') id: number) {
+    return await this.productsService.delete(id);
+  }
+
+  @Get('generate-code/:categoryId')
+  async generateCode(@Param('categoryId') categoryId: number) {
+    return {
+      code: await this.productsService.generateCodeByCategoryId(categoryId),
+    };
   }
 }

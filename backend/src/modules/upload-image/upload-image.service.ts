@@ -13,6 +13,12 @@ export class FileSizeLimitException extends BadRequestException {
   }
 }
 
+export class FileTypeException extends BadRequestException {
+  constructor() {
+    super('Only jpg, png, webp images are allowed');
+  }
+}
+
 export class FileStorageException extends InternalServerErrorException {
   constructor() {
     super('Could not handle file operation on disk');
@@ -23,51 +29,49 @@ export class FileStorageException extends InternalServerErrorException {
 export class UploadImageService {
   private readonly ROOT_PATH = 'uploads';
 
-  async upload(
-    file: Express.Multer.File,
-    subFolder: string,
-    oldFilePath?: string,
-  ): Promise<string> {
+  async upload(file: Express.Multer.File, subFolder: string): Promise<string> {
     if (!FileFormatter.isValidSize(file.size)) {
-      throw new BadRequestException('File size exceeds the 4MB limit');
+      throw new FileSizeLimitException();
     }
 
-    if (oldFilePath) {
-      this.deleteOldFile(oldFilePath);
+    if (!FileFormatter.isValidImageType(file.mimetype)) {
+      throw new FileTypeException();
     }
 
     const targetDir = join(process.cwd(), this.ROOT_PATH, subFolder);
 
-    try {
-      if (!existsSync(targetDir)) {
-        mkdirSync(targetDir, { recursive: true });
-      }
-
-      const safeName = FileFormatter.formatSafeName(file.originalname);
-      const uniqueFileName = `${Date.now()}-${safeName}`;
-      const fullPath = join(targetDir, uniqueFileName);
-
-      writeFileSync(fullPath, file.buffer);
-
-      return join(this.ROOT_PATH, subFolder, uniqueFileName).replace(
-        /\\/g,
-        '/',
-      );
-    } catch (error) {
-      throw new InternalServerErrorException('Failed to store file on disk');
+    if (!existsSync(targetDir)) {
+      mkdirSync(targetDir, { recursive: true });
     }
+
+    const safeName = FileFormatter.formatSafeName(file.originalname);
+    const uniqueFileName = `${Date.now()}-${safeName}`;
+    const fullPath = join(targetDir, uniqueFileName);
+
+    writeFileSync(fullPath, file.buffer);
+
+    return join(this.ROOT_PATH, subFolder, uniqueFileName).replace(/\\/g, '/');
   }
 
-  private deleteOldFile(relativeFilePath: string): void {
+  public deleteFile(filePath: string): void {
     try {
-      const absolutePath = join(process.cwd(), relativeFilePath);
+      if (!filePath) return;
+
+      let cleanPath = filePath;
+
+      if (cleanPath.startsWith('http')) {
+        cleanPath = new URL(cleanPath).pathname;
+      }
+
+      cleanPath = cleanPath.replace(/^\/+/, '');
+
+      const absolutePath = join(process.cwd(), cleanPath);
+
       if (existsSync(absolutePath)) {
         unlinkSync(absolutePath);
       }
-    } catch (error) {
-      throw new InternalServerErrorException(
-        `Failed to delete existing file: ${relativeFilePath}`,
-      );
+    } catch (err) {
+      console.error('Delete file failed:', err);
     }
   }
 }

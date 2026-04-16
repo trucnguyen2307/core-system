@@ -94,17 +94,21 @@ export class OrderListComponent {
         }
         break;
 
-      // case 'delete':
-      //   if (item?.id) {
-      //     ActionHelper.confirmDelete(item.order_code ?? 'Đơn hàng này', () =>
-      //       this.ordersService.remove(item.id),
-      //     ).subscribe({
-      //       next: () => {
-      //         this.table?.refresh();
-      //       },
-      //     });
-      //   }
-      //   break;
+      case 'delete':
+        if (item?.id) {
+          ActionHelper.confirm(
+            {
+              title: 'Delete Product?',
+              text: `This action cannot be undone. Delete "${item.order_code}"?`,
+              confirmButtonText: 'Delete',
+              confirmButtonColor: '#ef4444',
+            },
+            () => this.ordersService.remove(item.id),
+          ).subscribe({
+            next: () => this.table?.refresh(),
+          });
+        }
+        break;
     }
   }
 }

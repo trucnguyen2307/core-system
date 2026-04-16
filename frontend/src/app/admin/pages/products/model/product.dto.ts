@@ -1,17 +1,16 @@
-
 export interface CreateProductPayload {
   name: string;
   image_url?: string;
   description?: string;
   price: number;
   stock?: number;
-  categoryId: number; // Dùng camelCase để khớp với DTO bên NestJS
+  categoryId: number;
   isActive?: boolean;
 }
 
 export interface UpdateProductPayload {
   name?: string;
-  product_code?: string; // Cho phép sửa mã nếu cần
+  product_code?: string;
   image_url?: string;
   description?: string;
   price?: number;
