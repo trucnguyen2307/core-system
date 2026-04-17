@@ -1,7 +1,11 @@
 <app-generic-form
   [title]="'Order Details'"
   [subtitle]="'Update order status and assign handling staff'"
-  [breadcrumbs]="[{ label: 'Orders', link: '/admin/orders' }, { label: 'Details' }]"
+  [breadcrumbs]="[
+    { label: 'Dashboard', link: '/admin/dashboard' },
+    { label: 'Orders', link: '/admin/orders' },
+    { label: 'Details' },
+  ]"
   [fields]="fields()"
   [form]="form"
   [loading]="loading()"

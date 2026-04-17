@@ -2,6 +2,7 @@
   [title]="isEdit() ? 'Update Role' : 'Create New Role'"
   [subtitle]="'Manage name, description, and detailed permissions for user groups'"
   [breadcrumbs]="[
+    { label: 'Dashboard', link: '/admin/dashboard' },
     { label: 'Roles', link: '/admin/roles' },
     { label: isEdit() ? 'Update' : 'Add New' },
   ]"
