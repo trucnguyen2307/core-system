@@ -3,5 +3,5 @@ export enum PaymentMethod {
   // BANK = 'BANK',
   MOMO = 'MOMO',
   // VNPAY = 'VNPAY',
-  //sepay
+  SEPAY = 'SEPAY',
 }

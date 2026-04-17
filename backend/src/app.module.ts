@@ -1,9 +1,9 @@
+// import { ChatModule } from './socket/chat.module';
 import { Module } from '@nestjs/common';
 import { AppConfigModule } from './config/app-config.module';
 import { DatabaseModule } from './database/database.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { ClientModule } from './modules/client/client.module';
-import { MediaModule } from './modules/admin/media/media.module';
 @Module({
   imports: [
     AppConfigModule,
@@ -11,7 +11,6 @@ import { MediaModule } from './modules/admin/media/media.module';
     AdminModule,
     ClientModule,
     // ChatModule,
-    // MediaModule,
   ],
 })
 export class AppModule {}
