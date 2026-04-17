@@ -28,7 +28,7 @@ export class UserList {
   readonly statusOptions = Object.values(AccountStatus);
 
   readonly userColumns: TableColumn<User>[] = [
-    { key: 'sort', label: 'STT', type: 'sort', align: 'center' },
+    { key: 'sort', label: '#', type: 'sort', align: 'center' },
     { key: 'info', label: 'User Info', type: 'info', align: 'left' },
     {
       key: 'phone',

@@ -28,7 +28,7 @@ export class RoleList {
   readonly roleColumns: TableColumn<Role>[] = [
     {
       key: 'sort',
-      label: 'STT',
+      label: '#',
       type: 'sort',
       align: 'center',
       sortKey: 'sort',

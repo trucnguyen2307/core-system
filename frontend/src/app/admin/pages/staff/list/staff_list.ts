@@ -28,7 +28,7 @@ export class StaffList {
   readonly statusOptions = Object.values(AccountStatus);
 
   readonly staffColumns: TableColumn<Staff>[] = [
-    { key: 'sort', label: 'STT', type: 'sort', align: 'center' },
+    { key: 'sort', label: '#', type: 'sort', align: 'center' },
     { key: 'info', label: 'Employee Info', type: 'info', align: 'left' },
     { key: 'role', label: 'Role & Permissions', type: 'badge', align: 'center' },
     { key: 'status', label: 'Status', type: 'status', align: 'center' },

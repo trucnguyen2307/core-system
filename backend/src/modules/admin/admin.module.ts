@@ -12,6 +12,7 @@ import { CategoriesModule } from './categories/categories.module';
 import { ProductsModule } from './products/products.module';
 import { PaymentsModule } from './payment/payments.module';
 import { UsersModule } from './users/user.module';
+import { OrderRefundModule } from './order-refunds/order-refund.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { UsersModule } from './users/user.module';
     PermissionsModule,
     StaffsModule,
     OrdersModule,
+    OrderRefundModule,
     OrderItemsModule,
     CategoriesModule,
     ProductsModule,

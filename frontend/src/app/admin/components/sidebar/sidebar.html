@@ -28,25 +28,73 @@
   <nav class="flex-1 px-3 no-scrollbar overflow-y-auto overflow-x-hidden">
     <ul class="space-y-3">
       <li *ngFor="let item of menuItems()">
-        <a
-          [routerLink]="item.route"
-          routerLinkActive="nav-item-active"
-          class="flex items-center py-2 gap-1 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-white hover:shadow-sm hover:border-gray-500 transition-all duration-300 group whitespace-nowrap border border-transparent active:scale-[0.98]"
-        >
-          <div class="w-10 flex items-center justify-center shrink-0">
-            <ng-icon
-              [name]="item.icon"
-              class="text-xl transition-transform duration-300 group-hover:scale-110"
-            ></ng-icon>
-          </div>
-          <span
-            class="font-bold text-xs tracking-[0.2em] uppercase transition-all duration-500"
-            [class.opacity-0]="isCollapsed()"
-            [class.invisible]="isCollapsed()"
+        <ng-container *ngIf="item.children; else singleItem">
+          <button
+            (click)="toggleSubmenu(item.label, $event)"
+            class="w-full flex items-center py-2 gap-1 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-white transition-all duration-300 group whitespace-nowrap border border-transparent"
+            [class.nav-item-active]="isChildActive(item) || expandedMenu() === item.label"
           >
-            {{ item.label }}
-          </span>
-        </a>
+            <div class="w-10 flex items-center justify-center shrink-0">
+              <ng-icon
+                [name]="item.icon"
+                class="text-xl transition-transform duration-300 group-hover:scale-110"
+              ></ng-icon>
+            </div>
+            <span
+              class="font-bold text-xs tracking-[0.2em] uppercase flex-1 text-left transition-all duration-500"
+              [class.hidden]="isCollapsed()"
+            >
+              {{ item.label }}
+            </span>
+            <ng-icon
+              *ngIf="!isCollapsed()"
+              name="heroChevronDown"
+              class="mr-2 transition-transform duration-300"
+              [style.transform]="expandedMenu() === item.label ? 'rotate(180deg)' : 'rotate(0)'"
+            ></ng-icon>
+          </button>
+
+          <ul
+            *ngIf="expandedMenu() === item.label && !isCollapsed()"
+            class="mt-2 ml-4 border-l border-gray-200 pl-2 space-y-2"
+          >
+            <li *ngFor="let sub of item.children">
+              <a
+                [routerLink]="sub.route"
+                routerLinkActive="nav-item-active"
+                class="flex items-center py-2 px-3 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-white transition-all text-xs font-semibold uppercase tracking-widest border border-transparent"
+              >
+                <div class="w-10 flex items-center justify-center shrink-0">
+                  <ng-icon [name]="sub.icon" class="text-xl"></ng-icon>
+                </div>
+                {{ sub.label }}
+              </a>
+            </li>
+          </ul>
+        </ng-container>
+
+        <ng-template #singleItem>
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="nav-item-active"
+            (click)="expandedMenu.set(null)"
+            class="flex items-center py-2 gap-1 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-white hover:shadow-sm hover:border-gray-500 transition-all duration-300 group whitespace-nowrap border border-transparent active:scale-[0.98]"
+          >
+            <div class="w-10 flex items-center justify-center shrink-0">
+              <ng-icon
+                [name]="item.icon"
+                class="text-xl transition-transform duration-300 group-hover:scale-110"
+              ></ng-icon>
+            </div>
+            <span
+              class="font-bold text-xs tracking-[0.2em] uppercase transition-all duration-500"
+              [class.opacity-0]="isCollapsed()"
+              [class.invisible]="isCollapsed()"
+            >
+              {{ item.label }}
+            </span>
+          </a>
+        </ng-template>
       </li>
     </ul>
   </nav>
