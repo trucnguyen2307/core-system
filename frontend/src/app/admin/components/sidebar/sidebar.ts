@@ -20,13 +20,24 @@ export class SidebarComponent {
   user = this.authService.currentUser;
 
   private allMenuItems = [
-    { icon: 'heroChartBar', label: 'Dashboard', route: '/admin/dashboard', module: 'dashboard' },
-    { icon: 'heroUsers', label: 'Staff', route: '/admin/staffs', module: 'staffs' },
-    { icon: 'heroTag', label: 'Categories', route: '/admin/categories', module: 'categories' },
-    { icon: 'heroShieldCheck', label: 'Permissions', route: '/admin/roles', module: 'roles' },
-    { icon: 'heroUser', label: 'Users', route: '/admin/users', module: 'users' },
-    { icon: 'heroCube', label: 'Products', route: '/admin/products', module: 'products' },
-    { icon: 'heroShoppingCart', label: 'Orders', route: '/admin/orders', module: 'orders' },
+    { icon: 'heroChartBar', label: 'Thống kê', route: '/admin/dashboard', module: 'dashboard' },
+    { icon: 'heroUsers', label: 'Nhân viên', route: '/admin/staffs', module: 'staffs' },
+    { icon: 'heroTag', label: 'Danh mục', route: '/admin/categories', module: 'categories' },
+    {
+      icon: 'heroShieldCheck',
+      label: 'Phân quyền',
+      route: '/admin/roles',
+      module: 'roles',
+    },
+    { icon: 'heroUser', label: 'Người dùng', route: '/admin/users', module: 'users' },
+    { icon: 'heroCube', label: 'Sản phẩm', route: '/admin/products', module: 'products' },
+    { icon: 'heroShoppingCart', label: 'Đơn hàng', route: '/admin/orders', module: 'orders' },
+    {
+      icon: 'heroChartBar',
+      label: 'Lịch sử thanh toán',
+      route: '/admin/payment-history',
+      module: 'payment-history',
+    },
   ];
 
   menuItems = computed(() => {
@@ -36,7 +47,8 @@ export class SidebarComponent {
       if (
         item.module === 'dashboard' ||
         item.module === 'products' ||
-        item.module === 'categories'
+        item.module === 'categories' ||
+        item.module === 'payment-history'
       ) {
         return true;
       }

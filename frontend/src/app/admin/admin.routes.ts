@@ -39,12 +39,11 @@ export const ADMIN_ROUTES: Routes = [
         loadChildren: () => import('./pages/orders/order.routes').then((m) => m.ORDER_ROUTES),
       },
       {
-        path: 'users',
-        loadChildren: () => import('./pages/users/user.routes').then((m) => m.USER_ROUTES),
-      },
-      {
-        path: 'profile',
-        loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfileComponent),
+        path: 'payment-history',
+        loadChildren: () =>
+          import('./pages/payment_history/payment_history.routes').then(
+            (m) => m.PAYMENT_HISTORY_ROUTES,
+          ),
       },
     ],
   },
