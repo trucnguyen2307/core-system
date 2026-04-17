@@ -3,7 +3,7 @@ import { Column, Entity, JoinColumn, ManyToOne, OneToOne } from 'typeorm';
 import { Order } from '../orders/orders.entity';
 import { Product } from '../products/entities/product.entity';
 import { OrderItemStatus } from 'src/common/enums/oder-item-status.enum';
-import { OrderRefund } from '../order-refund/order-refund.entity';
+import { OrderRefund } from '../order-refunds/order-refund.entity';
 
 @Entity('order_items')
 export class OrderItem extends BaseEntity {

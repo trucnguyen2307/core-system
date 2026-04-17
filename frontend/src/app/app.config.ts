@@ -40,7 +40,10 @@ import {
   heroCog6Tooth,
   heroPlusCircle,
   heroArrowRightOnRectangle,
-  heroUser
+  heroUser,
+  heroArchiveBox,
+  heroListBullet,
+  heroArrowPath
 } from '@ng-icons/heroicons/outline';
 
 export const appConfig: ApplicationConfig = {
@@ -79,7 +82,10 @@ export const appConfig: ApplicationConfig = {
       heroCog6Tooth,
       heroPlusCircle,
       heroArrowRightOnRectangle,
-      heroUser
+      heroUser,
+      heroArchiveBox,
+      heroListBullet,
+      heroArrowPath
     }),
 
     provideCharts(withDefaultRegisterables()),

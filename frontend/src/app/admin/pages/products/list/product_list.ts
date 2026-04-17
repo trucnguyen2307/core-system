@@ -28,7 +28,7 @@ export class ProductList {
   readonly productColumns: TableColumn<Product>[] = [
     {
       key: 'sort',
-      label: 'STT',
+      label: '#',
       type: 'sort',
       align: 'center',
       sortKey: 'sort',

@@ -2,7 +2,7 @@ import { Staff } from '@admin/pages/staff/model/staff.model';
 
 export enum OrderStatus {
   PENDING = 'PENDING',
-  PROCESSING = 'PROCESSING', // Bổ sung thêm cho logic thực tế
+  PROCESSING = 'PROCESSING',
   SHIPPED = 'SHIPPED',
   DELIVERED = 'DELIVERED',
   COMPLETE = 'COMPLETE',
@@ -10,23 +10,16 @@ export enum OrderStatus {
 }
 
 export enum DeliveryType {
-  STANDARD = '1', // Sửa lại thành string vì JSON của bạn trả về "1"
+  STANDARD = '1',
   EXPRESS = '2',
 }
 
-/**
- * Interface thu gọn cho User (Buyer)
- */
 export interface OrderUser {
   id: string;
   fullName: string;
   phone?: string;
   avatar?: string;
 }
-
-/**
- * Interface thu gọn cho Staff (Người xử lý)
- */
 export interface OrderStaff {
   id: string;
   name: string;
@@ -34,7 +27,7 @@ export interface OrderStaff {
 }
 
 export interface OrderItem {
-  id: number; // Theo database của bạn là number tự tăng
+  id: number;
   order_id: string;
   product_id: number;
   quantity: number;
@@ -60,7 +53,6 @@ export interface Order {
   total_amount: number;
   createdAt: string | Date;
   updatedAt: string | Date;
-
   user?: OrderUser;
   staff?: OrderStaff;
   order_items?: OrderItem[];

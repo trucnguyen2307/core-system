@@ -1,0 +1,11 @@
+<app-table-list
+  [breadcrumbs]="[{ label: 'Dashboard', link: '/admin' }, { label: 'Refund Orders' }]"
+  title="Refund Orders"
+  subtitle="View and manage all returned and refunded orders across the system."
+  searchPlaceholder="Search by order ID..."
+  [showAdd]="false"
+  [columns]="tableColumns"
+  [fetch]="fetchData"
+  [statusOptions]="statusOptions"
+  (actionClick)="handleTableAction($event)"
+></app-table-list>

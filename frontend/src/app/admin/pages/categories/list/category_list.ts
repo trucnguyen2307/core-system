@@ -27,7 +27,7 @@ export class CategoryList {
   readonly categoryColumns: TableColumn<Category>[] = [
     {
       key: 'sort',
-      label: 'STT',
+      label: '#',
       type: 'sort',
       align: 'center',
       sortKey: 'sort',

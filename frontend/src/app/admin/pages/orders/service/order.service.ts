@@ -11,9 +11,8 @@ import { Order, OrderStatus } from '../model/order.model';
 export class OrderService extends BaseService {
   private readonly endpoint = '/admin/orders';
 
-  /**
-   * Lấy danh sách tất cả đơn hàng (ít dùng cho Table, thường dùng cho Dropdown)
-   */
+  private readonly endpoinRefund = '/admin/order-items'
+
   getAll(): Observable<Order[]> {
     return this.getMany<Order>(this.endpoint);
   }
@@ -25,10 +24,23 @@ export class OrderService extends BaseService {
   }): Observable<PaginatedResponse<Order>> {
     const finalParams = {
       ...params,
-      orderBy: JSON.stringify([{ sort: 'ASC' }, { id: 'DESC' }]),
+      orderBy: JSON.stringify([{ sort: 'ASC' }, { createdAt: 'DESC' }]),
     };
 
     return this.getPaginated<Order>(this.endpoint, finalParams);
+  }
+
+  paginateOrderRefund(params: {
+    page?: number;
+    limit?: number;
+    [key: string]: any;
+  }): Observable<PaginatedResponse<Order>> {
+    const finalParams = {
+      ...params,
+      orderBy: JSON.stringify([{ sort: 'ASC' }, { createdAt: 'DESC' }]),
+    };
+
+    return this.getPaginated<Order>(this.endpoinRefund, finalParams);
   }
 
   getById(id: string): Observable<Order> {

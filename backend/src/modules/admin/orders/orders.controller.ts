@@ -10,13 +10,7 @@ import {
   Put,
   SetMetadata,
 } from '@nestjs/common';
-import {
-  ApiBody,
-  ApiResponse,
-  ApiTags,
-  ApiBearerAuth,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiBody, ApiResponse, ApiTags, ApiParam } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
 import { Order } from './orders.entity';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -38,20 +32,23 @@ export class OrdersController extends BaseController<
     super(ordersService, 'Order');
   }
 
+  /**
+   * Define searchable fields for order queries.
+   */
   protected override getSearchFields(): (keyof Order)[] {
     return ['order_code', 'shipping_address'];
   }
 
-  @Post()
-  @ApiBody({ type: CreateOrderDto })
-  @ApiResponse({
-    status: 201,
-    description: 'Order created with unique 16-digit code',
-  })
+  /**
+   * Configure relations for fetching multiple orders.
+   */
   protected override getFindAllOptions(): FindManyOptions<Order> {
     return { relations: { order_items: true, staff: true, user: true } };
   }
 
+  /**
+   * Configure relations for fetching a single order by ID.
+   */
   protected override getFindOneOptions(id: string): FindOneOptions<Order> {
     return {
       where: { id: id as any },
@@ -59,10 +56,12 @@ export class OrdersController extends BaseController<
     };
   }
 
+  /**
+   * Retrieve a single order with full relations.
+   */
   @Get(':id')
-  @ApiParam({ name: 'id', type: String, description: 'ID của đơn hàng' })
+  @ApiParam({ name: 'id', type: String, description: 'Order ID' })
   override async findOne(@Param('id') id: string): Promise<any> {
-    // Gọi getFindOneOptions để lấy cấu hình relations đầy đủ
     const options = this.getFindOneOptions(id);
     const order = await this.service.findOne(options);
 
@@ -73,18 +72,33 @@ export class OrdersController extends BaseController<
     return { data: order };
   }
 
+  /**
+   * Create a new order.
+   */
+  @Post()
+  @ApiBody({ type: CreateOrderDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Order created with unique code',
+  })
   override async create(@Body() dto: CreateOrderDto) {
     return await this.ordersService.createOrder(dto);
   }
 
+  /**
+   * Update order information by ID.
+   */
   @Put(':id')
   @ApiBody({ type: UpdateOrderDto })
   override async update(@Param('id') id: string, @Body() dto: UpdateOrderDto) {
     return await this.ordersService.updateOrder(id, dto);
   }
 
+  /**
+   * Update the status of an order.
+   */
   @Patch(':id/status')
-  @ApiParam({ name: 'id', type: String, description: 'ID của đơn hàng' })
+  @ApiParam({ name: 'id', type: String, description: 'Order ID' })
   @ApiBody({
     schema: {
       type: 'object',

@@ -45,6 +45,19 @@ export const ADMIN_ROUTES: Routes = [
             (m) => m.PAYMENT_HISTORY_ROUTES,
           ),
       },
+      {
+        path: 'orders-refund',
+        loadChildren: () =>
+          import('./pages/order-refunds/order-refund.routes').then((m) => m.ORDER_REFUND_ROUTES),
+      },
+      {
+        path: 'users',
+        loadChildren: () => import('./pages/users/user.routes').then((m) => m.USER_ROUTES),
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfileComponent),
+      },
     ],
   },
 ];

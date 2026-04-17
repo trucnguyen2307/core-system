@@ -8,12 +8,6 @@ export const ORDER_ROUTES: Routes = [
     component: OrderList,
     title: 'Danh sách đơn hàng',
   },
-
-  {
-    path: 'create',
-    component: OrderDetail,
-    title: 'Thêm đơn hàng',
-  },
   {
     path: 'edit/:id',
     component: OrderDetail,
