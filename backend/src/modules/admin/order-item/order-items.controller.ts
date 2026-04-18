@@ -9,8 +9,7 @@ import { FindManyOptions, FindOneOptions } from 'typeorm';
 import { Order } from '../orders/orders.entity';
 
 @ApiTags('Order Items')
-@ApiBearerAuth()
-@SetMetadata('OrderItem', 'ORDER_ITEM')
+@SetMetadata('entity', 'ORDER_ITEM')
 @Controller('/admin/order-items')
 export class OrderItemsController extends BaseController<
   OrderItem,

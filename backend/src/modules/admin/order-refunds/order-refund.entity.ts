@@ -1,15 +1,40 @@
 import { BaseEntity } from 'src/common/base/base.entity';
-import { Column, Entity, JoinColumn, OneToOne } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { OrderItem } from '../order-item/order-items.entity';
+import { Order } from '../orders/orders.entity';
+import { Staff } from '../staffs/staffs.entity';
 import { OrderRefundStatus } from 'src/common/enums/order-refund-status.enum';
+import { User } from '../users/user.entity';
 
 @Entity('order_refunds')
 export class OrderRefund extends BaseEntity {
+  @Column({ name: 'order_id', type: 'uuid' })
+  order_id: string;
+
+  @ManyToOne(() => Order, (order) => order.refunds, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'order_id' })
+  order: Order;
+
   @Column({ name: 'order_item_id', type: 'int' })
   order_item_id: number;
 
-  @Column({ name: 'reason', type: 'text' })
-  reason: string;
+  @ManyToOne(() => OrderItem, (orderItem) => orderItem.refunds, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'order_item_id' })
+  orderItem: OrderItem;
+
+  @Column({ name: 'user_id', type: 'uuid' })
+  user_id: string;
+
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user: User;
+
+  @Column({ type: 'int' })
+  quantity: number;
 
   @Column({
     name: 'refund_amount',
@@ -23,12 +48,8 @@ export class OrderRefund extends BaseEntity {
   })
   refund_amount: number;
 
-  @Column({
-    type: 'varchar',
-    length: 50,
-    default: OrderRefundStatus.PENDING,
-  })
-  status: OrderRefundStatus;
+  @Column({ type: 'text' })
+  reason: string;
 
   @Column({
     name: 'evidence_image',
@@ -36,11 +57,28 @@ export class OrderRefund extends BaseEntity {
     length: 255,
     nullable: true,
   })
-  evidenceImage: Express.Multer.File;
+  evidence_image: string;
 
-  @OneToOne(() => OrderItem, (orderItem) => orderItem.refund, {
-    onDelete: 'CASCADE',
+  @Column({
+    type: 'enum',
+    enum: OrderRefundStatus,
+    default: OrderRefundStatus.PENDING,
   })
-  @JoinColumn({ name: 'order_item_id' })
-  orderItem: OrderItem;
+  status: OrderRefundStatus;
+
+  @Column({ name: 'staff_id', type: 'uuid', nullable: true })
+  staff_id: string;
+
+  @ManyToOne(() => Staff, { nullable: true })
+  @JoinColumn({ name: 'staff_id' })
+  staff: Staff;
+
+  @Column({ name: 'staff_code', type: 'varchar', length: 20, nullable: true })
+  staff_code: string;
+
+  @Column({ type: 'timestamp', nullable: true })
+  processed_at: Date;
+
+  @Column({ type: 'text', nullable: true })
+  staff_note: string;
 }

@@ -1,5 +1,5 @@
 import { BaseEntity } from 'src/common/base/base.entity';
-import { Column, Entity, JoinColumn, ManyToOne, OneToOne } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { Order } from '../orders/orders.entity';
 import { Product } from '../products/entities/product.entity';
 import { OrderItemStatus } from 'src/common/enums/oder-item-status.enum';
@@ -18,6 +18,9 @@ export class OrderItem extends BaseEntity {
 
   @Column({ type: 'int', default: 1 })
   quantity: number;
+
+  @Column({ name: 'refunded_quantity', type: 'int', default: 0 })
+  refunded_quantity: number;
 
   @Column({
     name: 'price',
@@ -51,6 +54,6 @@ export class OrderItem extends BaseEntity {
   @JoinColumn({ name: 'order_id' })
   order: Order;
 
-  @OneToOne(() => OrderRefund, (refund) => refund.orderItem)
-  refund: OrderRefund;
+  @OneToMany(() => OrderRefund, (refund) => refund.orderItem)
+  refunds: OrderRefund[];
 }

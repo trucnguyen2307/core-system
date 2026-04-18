@@ -1,0 +1,12 @@
+<app-table-list
+  [breadcrumbs]="[{ label: 'Dashboard', link: '/admin' }, { label: 'Deliverires' }]"
+  title="Deliveries Management"
+  subtitle="Track, manage, and fulfill all customer orders across the system."
+  searchPlaceholder="Search by order code ..."
+  [showAdd]="false"
+  [filterConfigs]="orderFilters()"
+  [columns]="tableColumns"
+  [fetch]="fetchData"
+  [enabledActions]="['edit', 'cancel', 'accept']"
+  (actionClick)="handleTableAction($event)"
+></app-table-list>

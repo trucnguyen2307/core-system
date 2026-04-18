@@ -9,6 +9,7 @@ import { StaffService } from '../service/staff.service';
 import { RolesService } from '@admin/pages/roles/service/roles.service';
 import { Role } from '@admin/pages/roles/model/role.model';
 import Swal from 'sweetalert2';
+import { AccountType } from '../model/staff.dto';
 
 @Component({
   selector: 'app-staff-detail',
@@ -29,8 +30,10 @@ export class StaffDetail {
   staffId = signal<string | null>(null);
 
   private readonly formModelDefaults = {
+    staffCode: '',
     name: '',
     email: '',
+    type: '',
     password: '',
     confirmPassword: '',
     currentPassword: '',
@@ -53,6 +56,12 @@ export class StaffDetail {
 
     return [
       {
+        key: 'staffCode',
+        label: 'Staff Code',
+        type: 'text',
+        required: true,
+      },
+      {
         key: 'name',
         label: 'Full Name',
         type: 'text',
@@ -65,6 +74,16 @@ export class StaffDetail {
         type: 'email',
         required: true,
         placeholder: 'email@company.com',
+      },
+      {
+        key: 'type',
+        label: 'Account Type',
+        type: 'select',
+        hidden: !isAdmin,
+        options: [
+          { label: 'Staff', value: AccountType.STAFF },
+          { label: 'Shipper', value: AccountType.SHIPPER },
+        ],
       },
       {
         key: 'currentPassword',
@@ -96,6 +115,7 @@ export class StaffDetail {
         label: 'System Role',
         type: 'select',
         required: true,
+        hidden: !isAdmin,
         options: [...this.roles().map((r) => ({ label: r.name, value: r.id }))],
       },
       {
@@ -112,9 +132,11 @@ export class StaffDetail {
   });
 
   form = this.fb.group({
+    staffCode: ['', [Validators.required]],
     avatar: [''],
     name: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
+    type: [''],
     password: ['', [Validators.minLength(6)]],
     confirmPassword: [''],
     currentPassword: [''],
@@ -139,8 +161,10 @@ export class StaffDetail {
     this.staffService.getById(id).subscribe({
       next: (staff) => {
         this.form.patchValue({
+          staffCode: staff.staffCode,
           name: staff.name ?? '',
           email: staff.email ?? '',
+          type: staff.type ?? '',
           role_id: staff.role?.id ?? (staff as any).role_id ?? null,
           status: staff.status ?? AccountStatus.ACTIVE,
         });

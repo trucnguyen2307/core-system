@@ -13,6 +13,9 @@ import { ProductsModule } from './products/products.module';
 import { PaymentsModule } from './payment/payments.module';
 import { UsersModule } from './users/user.module';
 import { OrderRefundModule } from './order-refunds/order-refund.module';
+import { DeliveryModule } from './deliveries/deliveries.module';
+import { DeliveryMethodModule } from './delivery-methods/delivery-method.module';
+import { PaymentMethodModule } from './payment-methods/payment-methods.module';
 
 @Module({
   imports: [
@@ -27,6 +30,9 @@ import { OrderRefundModule } from './order-refunds/order-refund.module';
     ProductsModule,
     PaymentsModule,
     UsersModule,
+    DeliveryModule,
+    DeliveryMethodModule,
+    PaymentMethodModule,
   ],
   providers: [
     {

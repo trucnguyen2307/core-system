@@ -1,4 +1,3 @@
-import { DeliveryType } from 'src/common/enums/delivery-type.enum';
 import { OrderStatus } from 'src/common/enums/order-status.enum';
 import {
   Column,
@@ -12,7 +11,10 @@ import {
 } from 'typeorm';
 import { OrderItem } from '../order-item/order-items.entity';
 import { User } from '../users/user.entity';
-import { Staff } from '../staffs/staffs.entity';
+import { Delivery } from '../deliveries/deliveries.entity';
+import { OrderRefund } from '../order-refunds/order-refund.entity';
+import { DeliveryMethod } from '../delivery-methods/delivery-method.entity';
+import { PaymentMethod } from '../payment-methods/payment-methods.entity';
 
 @Entity('orders')
 export class Order {
@@ -25,19 +27,7 @@ export class Order {
   @Column({ name: 'order_code', type: 'char', length: 16, unique: true })
   order_code: string;
 
-  @Column({ name: 'staff_id', type: 'char', length: 36, nullable: true })
-  staff_id: string;
-
-  @ManyToOne(() => Staff, (staff) => staff.orders, {
-    onDelete: 'SET NULL',
-  })
-  @JoinColumn({ name: 'staff_id' })
-  staff: Staff;
-
-  @Column({ name: 'staff_code', type: 'varchar', length: 20, nullable: true })
-  staff_code: string;
-
-  @Column({ name: 'user_id', type: 'char', length: 36, nullable: true })
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
   user_id: string;
 
   @ManyToOne(() => User, (user) => user.orders, {
@@ -46,13 +36,44 @@ export class Order {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @Column({
-    name: 'shipping_address',
-    type: 'varchar',
-    length: 255,
-    nullable: true,
-  })
+  @Column({ nullable: true })
+  receiver_name: string;
+
+  @Column({ nullable: true })
+  receiver_phone: string;
+
+  @Column({ type: 'varchar', length: 255 })
   shipping_address: string;
+
+  @Column({ name: 'delivery_method_id', type: 'int' })
+  delivery_method_id: number;
+
+  @ManyToOne(() => DeliveryMethod)
+  @JoinColumn({ name: 'delivery_method_id' })
+  delivery_method: DeliveryMethod;
+
+  @Column({
+    name: 'delivery_price',
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    default: 0,
+  })
+  delivery_price: number;
+
+  @Column({
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+  })
+  total_amount: number;
+
+  @Column({ name: 'payment_method_id', type: 'int' })
+  payment_method_id: number;
+
+  @ManyToOne(() => PaymentMethod)
+  @JoinColumn({ name: 'payment_method_id' })
+  payment_method: PaymentMethod;
 
   @Column({
     type: 'enum',
@@ -61,32 +82,20 @@ export class Order {
   })
   status: OrderStatus;
 
-  @Column({
-    type: 'enum',
-    enum: DeliveryType,
-  })
-  delivery_type: DeliveryType;
-
-  @Column({
-    name: 'total_amount',
-    type: 'decimal',
-    precision: 12,
-    scale: 2,
-    transformer: {
-      to: (value: number) => value,
-      from: (value: string) => parseFloat(value),
-    },
-  })
-  total_amount: number;
-
-  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
-  updatedAt: Date;
+  @OneToMany(() => Delivery, (delivery) => delivery.order)
+  deliveries: Delivery[];
 
   @OneToMany(() => OrderItem, (orderItem) => orderItem.order, {
-    cascade: ['insert', 'update', 'remove'],
+    cascade: true,
   })
   order_items: OrderItem[];
+
+  @OneToMany(() => OrderRefund, (refund) => refund.order)
+  refunds: OrderRefund[];
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

@@ -23,8 +23,11 @@ import { OrderItem } from 'src/modules/admin/order-item/order-items.entity';
 import { OrderItemSeed } from './seeds/order-item.seed';
 import { User } from 'src/modules/admin/users/user.entity';
 import { UserSeed } from './seeds/user.seed';
-
-
+import { Delivery } from 'src/modules/admin/deliveries/deliveries.entity';
+import { DeliveryMethod } from 'src/modules/admin/delivery-methods/delivery-method.entity';
+import { DeliveryMethodsSeed } from './seeds/delivery-methods';
+import { PaymentMethod } from 'src/modules/admin/payment-methods/payment-methods.entity';
+import { PaymentMethodsSeed } from './seeds/payment-method.seed';
 
 @Module({
   imports: [
@@ -39,6 +42,8 @@ import { UserSeed } from './seeds/user.seed';
       Product,
       OrderItem,
       User,
+      DeliveryMethod,
+      PaymentMethod,
     ]),
     DiscoveryModule,
     RolesModule,
@@ -56,6 +61,8 @@ import { UserSeed } from './seeds/user.seed';
     OrderSeed,
     OrderItemSeed,
     UserSeed,
+    DeliveryMethodsSeed,
+    PaymentMethodsSeed,
   ],
 })
 export class SeedingModule {}

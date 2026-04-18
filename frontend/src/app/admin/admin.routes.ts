@@ -52,6 +52,11 @@ export const ADMIN_ROUTES: Routes = [
           import('./pages/order-refunds/order-refund.routes').then((m) => m.ORDER_REFUND_ROUTES),
       },
       {
+        path: 'deliveries',
+        loadChildren: () =>
+          import('./pages/deliverires/delivery.routes').then((m) => m.DELIVERY_ROUTES),
+      },
+      {
         path: 'users',
         loadChildren: () => import('./pages/users/user.routes').then((m) => m.USER_ROUTES),
       },

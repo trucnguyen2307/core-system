@@ -1,7 +1,7 @@
 import { Component, inject, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { DeliveryType, Order, OrderStatus } from '../model/order.model';
+import { Order, OrderStatus } from '../model/order.model';
 import { TableListComponent } from '@admin/components/table-list/table-list';
 import {
   TableActionEvent,
@@ -35,14 +35,6 @@ export class OrderList {
       label: 'Staff',
       options: [],
     },
-    {
-      key: 'delivery_type',
-      label: 'Delivery',
-      options: [
-        { label: 'Standard', value: '1' },
-        { label: 'Express', value: '2' },
-      ],
-    },
   ]);
 
   @ViewChild(TableListComponent) private table?: TableListComponent<Order>;
@@ -53,6 +45,7 @@ export class OrderList {
         if (res.data) {
           const staffMap = new Map<string, { label: string; value: any }>();
           const userMap = new Map<string, { label: string; value: any }>();
+          const deliveryTypeMap = new Map<string, { label: string; value: any }>();
 
           res.data.forEach((order) => {
             if (order.staff) {
@@ -68,6 +61,23 @@ export class OrderList {
                 value: order.user.id,
               });
             }
+
+            const delivery = this.getLatestDelivery(order);
+
+            if (delivery) {
+              const map: Record<string, string> = {
+                '1': 'Standard',
+                '2': 'Express',
+              };
+
+              const typeLabel = map[delivery.type?.toString()];
+              if (typeLabel) {
+                deliveryTypeMap.set(delivery.type.toString(), {
+                  label: typeLabel,
+                  value: delivery.type.toString(),
+                });
+              }
+            }
           });
 
           const staffOptions = Array.from(staffMap.values());
@@ -81,7 +91,7 @@ export class OrderList {
                   options: [
                     ...f.options,
                     ...staffOptions.filter(
-                      (newOpt) => !f.options.some((existing) => existing.value === newOpt.value),
+                      (newOpt) => !f.options.some((e) => e.value === newOpt.value),
                     ),
                   ],
                 };
@@ -93,17 +103,26 @@ export class OrderList {
                   options: [
                     ...f.options,
                     ...userOptions.filter(
-                      (newOpt) => !f.options.some((existing) => existing.value === newOpt.value),
+                      (newOpt) => !f.options.some((e) => e.value === newOpt.value),
                     ),
                   ],
                 };
               }
+
               return f;
             }),
           );
         }
       }),
     );
+
+  private getLatestDelivery(order: Order) {
+    if (!order.deliveries || order.deliveries.length === 0) return null;
+
+    return order.deliveries.reduce((latest, current) => {
+      return new Date(current.createdAt) > new Date(latest.createdAt) ? current : latest;
+    });
+  }
 
   tableColumns: TableColumn<Order>[] = [
     {
@@ -128,7 +147,7 @@ export class OrderList {
     },
     {
       key: 'staff',
-      label: 'Assigned Staff',
+      label: 'Shipper',
       type: 'text',
       align: 'center',
       value: (row: Order) => {
@@ -148,37 +167,10 @@ export class OrderList {
         }).format(row.total_amount),
     },
     {
-      key: 'delivery_type',
-      label: 'Shipping Method',
-      type: 'badge',
-      align: 'center',
-      value: (row: Order) => {
-        const DeliveryLabels: Record<string, string> = {
-          '1': 'Standard',
-          '2': 'Express',
-        };
-        return DeliveryLabels[row.delivery_type.toString()] || 'N/A';
-      },
-    },
-    {
       key: 'status',
-      label: 'Status',
+      label: 'Order Status',
       type: 'status',
       align: 'center',
-    },
-    {
-      key: 'createdAt',
-      label: 'Date of Purchase',
-      type: 'text',
-      align: 'center',
-      value: (row: Order) =>
-        new Date(row.createdAt).toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'short',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
     },
     {
       key: 'actions',

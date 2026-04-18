@@ -15,7 +15,8 @@ import { Role } from '../roles/roles.entity';
 import { AccountStatus } from 'src/common/enums/account-status.enum';
 import { Exclude } from 'class-transformer';
 import { AccountType } from 'src/common/enums/account-type.enum';
-import { Order } from '../orders/orders.entity';
+import { Delivery } from '../deliveries/deliveries.entity';
+import { OrderRefund } from '../order-refunds/order-refund.entity';
 
 @Entity('staffs')
 export class Staff {
@@ -47,6 +48,9 @@ export class Staff {
   @Column({ name: 'name', nullable: true, length: 255 })
   name: string;
 
+  @Column({ name: 'phone', nullable: true })
+  phone: string;
+
   @Column({
     name: 'status',
     type: 'enum',
@@ -55,7 +59,9 @@ export class Staff {
   })
   status: AccountStatus;
 
-  // 🔗 RELATION: Role
+  @Column({ default: false })
+  is_online: boolean;
+
   @Column({ name: 'role_id', type: 'int' })
   role_id: number;
 
@@ -63,13 +69,15 @@ export class Staff {
   @JoinColumn({ name: 'role_id' })
   role: Role;
 
-  // 🔗 RELATION: Refresh Tokens
   @Exclude()
   @OneToMany(() => RefreshToken, (rt) => rt.staff)
   refreshTokens: RefreshToken[];
 
-  @OneToMany(() => Order, (order) => order.staff)
-  orders: Order[];
+  @OneToMany(() => Delivery, (delivery) => delivery.staff)
+  deliveries: Delivery[];
+
+  @OneToMany(() => OrderRefund, (refund) => refund.staff)
+  refunds: OrderRefund[];
 
   @Column({ name: 'last_login_at', type: 'timestamp', nullable: true })
   lastLoginAt: Date;

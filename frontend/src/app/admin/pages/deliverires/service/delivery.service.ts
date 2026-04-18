@@ -1,0 +1,47 @@
+// src/app/admin/pages/orders/service/order.service.ts
+import { Injectable } from '@angular/core';
+import { BaseService } from 'src/app/core/services/base.service';
+import { Observable } from 'rxjs';
+import { PaginatedResponse } from '@models/pagination-model';
+import { Delivery } from '../model/delivery.model';
+
+@Injectable({ providedIn: 'root' })
+export class DeliveryService extends BaseService {
+  private readonly endpoint = '/admin/deliverires';
+
+  getAll(): Observable<Delivery[]> {
+    return this.getMany<Delivery>(this.endpoint);
+  }
+
+  paginate(params: {
+    page?: number;
+    limit?: number;
+    [key: string]: any;
+  }): Observable<PaginatedResponse<Delivery>> {
+    const finalParams = {
+      ...params,
+      orderBy: JSON.stringify([{ sort: 'ASC' }, { createdAt: 'DESC' }]),
+    };
+
+    return this.getPaginated<Delivery>(this.endpoint, finalParams);
+  }
+
+  getById(id: string): Observable<Delivery> {
+    return this.getOne<Delivery>(this.endpoint, id);
+  }
+
+  edit(id: string, payload: any): Observable<Delivery> {
+    return this.update<Delivery>(this.endpoint, id, payload);
+  }
+
+  remove(id: string): Observable<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }> {
+    return this.delete<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }>(
+      this.endpoint,
+      id,
+    );
+  }
+
+  sort(id: string | number, sort: number) {
+    return this.updateSort<Delivery>(this.endpoint, id, sort);
+  }
+}

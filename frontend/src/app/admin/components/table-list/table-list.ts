@@ -184,7 +184,7 @@ export class TableListComponent<T extends Record<string, any> = any> {
     return (key && (row as any)?.[key] != null ? (row as any)[key] : index) as unknown;
   };
 
-  handleAction(type: 'edit' | 'delete' | 'add' | 'block', item?: T) {
+  handleAction(type: 'edit' | 'delete' | 'add' | 'block' | 'cancel' | 'accept', item?: T) {
     const allColumns = this.columns();
     const actionCol = allColumns.find((col) => col.type === 'action');
     if (item && actionCol?.actionGuard && actionCol.actionGuard(item)) {
