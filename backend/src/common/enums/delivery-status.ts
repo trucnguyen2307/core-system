@@ -5,4 +5,5 @@ export enum DeliveryStatus {
   SHIPPING = 'SHIPPING',
   DELIVERED = 'DELIVERED',
   FAILED = 'FAILED',
+  CANCELLED = 'CANCELLED',
 }

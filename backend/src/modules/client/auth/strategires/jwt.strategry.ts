@@ -13,11 +13,10 @@ export interface JwtUser {
 
 const cookieExtractor = (req: Request): string | null => {
   if (req && req.cookies) {
-    return req.cookies['accessToken'];
+    return req.cookies['user_access_token'];
   }
   return null;
 };
-
 
 @Injectable()
 export class JwtUserStrategy extends PassportStrategy(Strategy, 'jwt-user') {
