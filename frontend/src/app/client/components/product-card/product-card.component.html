@@ -1,0 +1,64 @@
+<div class="item" style="width: 100% ; float: none ;">
+  <div class="img-ser">
+    <div class="on-sale">Sale</div>
+
+    <div class="thumb">
+      <img
+        class="img-1"
+        [src]="product.image_url || 'images/item-img-1-1.jpg'"
+        [alt]="product.name"
+        style="width: 100%; object-fit: cover; aspect-ratio: 3/4"
+      />
+
+      <img
+        class="img-2"
+        [src]="product.image_url || 'images/item-img-1-1-1.jpg'"
+        [alt]="product.name"
+        style="width: 100%; object-fit: cover; aspect-ratio: 3/4"
+      />
+
+      <div class="overlay">
+        <div class="position-center-center">
+          <a class="popup-with-move-anim" style="cursor: pointer"><i class="icon-eye"></i></a>
+        </div>
+        <div class="add-crt">
+          <a style="cursor: pointer"><i class="icon-basket margin-right-10"></i> Add To Cart</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-name fr-grd">
+      <a [routerLink]="['/product-detail', product.id]" class="i-tittle">{{ product.name }}</a>
+      <span class="price">
+        {{ product.price | currency: 'USD' }}
+      </span>
+      <a class="deta animated fadeInRight" [routerLink]="['/product-detail', product.id]"
+        >View Detail</a
+      >
+    </div>
+
+    <div class="cap-text">
+      <div class="item-name">
+        <a [routerLink]="['/product-detail', product.id]" class="i-tittle">{{ product.name }}</a>
+        <span class="price">{{ product.price | currency: 'USD' }}</span>
+
+        <div class="stras">
+          <i class="fa fa-star"></i> <i class="fa fa-star"></i> <i class="fa fa-star"></i>
+          <i class="fa fa-star"></i>
+          <i class="fa fa-star-half-o"></i>
+          <a style="cursor: pointer" class="wsh-list"><i class="icon-heart"></i> ADD TO WISHLIST</a>
+        </div>
+
+        <p>
+          Phasellus lacinia fermentum bibendum. Interdum et malesuada fames ac ante ipsum primis in
+          faucibus.
+        </p>
+
+        <ul class="list-style">
+          <li>Category: {{ product.category?.name || 'N/A' }}</li>
+          <li>Stock: {{ product.stock }}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

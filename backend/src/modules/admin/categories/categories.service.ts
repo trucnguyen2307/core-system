@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DeepPartial } from 'typeorm';
 import { BaseService } from 'src/common/base/base.service';
@@ -85,5 +89,32 @@ export class CategoriesService extends BaseService<Category, number> {
     }
 
     await this.categoryRepository.delete(id);
+  }
+
+  async getCategoriesWithProductCount(): Promise<any[]> {
+    const sql = `
+    SELECT 
+      c.id, 
+      c.name, 
+      c.category_code, 
+      c.image_url, 
+      c.sort,
+      (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id) as productCount
+    FROM categories c
+    WHERE c.deletedAt IS NULL
+    ORDER BY c.sort ASC
+  `;
+
+    // Chạy lệnh SQL thuần
+    const rawData = await this.categoryRepository.query(sql);
+
+    // Log ra để kiểm chứng xem productCount đã xuất hiện chưa
+    console.log('DỮ LIỆU ĐÃ CÓ PRODUCT COUNT:', rawData);
+
+    // Ép kiểu cho chắc ăn
+    return rawData.map((item) => ({
+      ...item,
+      productCount: parseInt(item.productCount, 10) || 0,
+    }));
   }
 }

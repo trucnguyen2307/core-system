@@ -1,0 +1,158 @@
+<app-breadcrumb title="The Pet Shop Collection" [items]="breadcrumbData"></app-breadcrumb>
+
+<div id="content">
+  <section class="shop-page padding-top-100 padding-bottom-100">
+    <div class="container-full">
+      <div class="row">
+        <div class="col-md-2">
+          <div class="shop-sidebar">
+            <h5 class="shop-tittle margin-bottom-30">Category</h5>
+            <ul class="shop-cate">
+              @for (cate of categoryList(); track cate.id) {
+                <li>
+                  <a [routerLink]="['/product-category']" [queryParams]="{ categoryId: cate.id }">
+                    {{ cate.name }}
+                    <span>{{ cate.productCount || 0 }}</span>
+                  </a>
+                </li>
+              } @empty {
+                <li><a href="javascript:void(0);">Đang tải danh mục...</a></li>
+              }
+            </ul>
+
+            <h5 class="shop-tittle margin-top-60 margin-bottom-30">Filter By Price</h5>
+
+            <h5 class="shop-tittle margin-top-60 margin-bottom-30">Filter By Colors</h5>
+            <ul class="colors">
+              <li><a href="#." style="background: #958170"></a></li>
+              <li><a href="#." style="background: #c9a688"></a></li>
+              <li><a href="#." style="background: #c9c288"></a></li>
+              <li><a href="#." style="background: #a7c988"></a></li>
+              <li><a href="#." style="background: #9ed66b"></a></li>
+              <li><a href="#." style="background: #6bd6b1"></a></li>
+              <li><a href="#." style="background: #82c2dc"></a></li>
+              <li><a href="#." style="background: #8295dc"></a></li>
+              <li><a href="#." style="background: #9b82dc"></a></li>
+              <li><a href="#." style="background: #dc82d9"></a></li>
+              <li><a href="#." style="background: #dc82a2"></a></li>
+              <li><a href="#." style="background: #e04756"></a></li>
+              <li><a href="#." style="background: #f56868"></a></li>
+              <li><a href="#." style="background: #eda339"></a></li>
+              <li><a href="#." style="background: #edd639"></a></li>
+              <li><a href="#." style="background: #daed39"></a></li>
+              <li><a href="#." style="background: #a3ed39"></a></li>
+              <li><a href="#." style="background: #f56868"></a></li>
+            </ul>
+
+            <h5 class="shop-tittle margin-top-60 margin-bottom-30">Popular Tags</h5>
+            <ul class="shop-tags">
+              <li><a href="#.">Towels</a></li>
+              <li><a href="#.">Chair</a></li>
+              <li><a href="#.">Bedsheets</a></li>
+              <li><a href="#.">Shoe</a></li>
+              <li><a href="#.">Curtains</a></li>
+              <li><a href="#.">Clocks</a></li>
+              <li><a href="#.">TV Cabinets</a></li>
+              <li><a href="#.">Best Seller</a></li>
+              <li><a href="#.">Top Selling</a></li>
+            </ul>
+
+            <h5 class="shop-tittle margin-top-60 margin-bottom-30">Brands</h5>
+            <ul class="shop-cate">
+              <li><a href="#.">G-Furniture</a></li>
+              <li><a href="#.">BigYellow</a></li>
+              <li><a href="#.">WoodenBazaar</a></li>
+              <li><a href="#.">GreenWoods</a></li>
+              <li><a href="#.">Hot-n-Fire </a></li>
+            </ul>
+
+            <div class="side-bnr margin-top-50">
+              <img class="img-responsive" src="images/sidebar-bnr.jpg" alt="" />
+              <div class="position-center-center">
+                <span class="price"><small>$</small>299</span>
+                <div class="bnr-text">look hot with style</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-10">
+          <div class="sidebar-layout">
+            <div class="item-fltr">
+              <div class="short-by">Showing 1–10 of 20 results</div>
+              <div class="lst-grd">
+                <a href="#" id="list"><i class="flaticon-interface"></i></a>
+                <a href="#" id="grid"><i class="icon-grid"></i></a>
+                <select>
+                  <option>Short By: New</option>
+                  <option>Short By: Price Low to High</option>
+                  <option>Short By: Price High to Low</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="products" class="arrival-block">
+  <div class="row">
+    @for (item of productList(); track item.id) {
+      <div class="col-md-4 col-sm-6 mb-4">
+        <app-product-card [product]="item" style="display: block; width: 100%">
+        </app-product-card>
+      </div>
+    } @empty {
+      <div class="col-12 text-center">
+        <p>Không có sản phẩm nào!</p>
+      </div>
+    }
+  </div>
+</div>
+
+            <ul class="pagination">
+              <li class="active"><a href="#">1</a></li>
+              <li><a href="#">2</a></li>
+              <li><a href="#">3</a></li>
+              <li><a href="#">...</a></li>
+              <li><a href="#">></a></li>
+            </ul>
+
+            <div id="qck-view-shop" class="zoom-anim-dialog qck-inside mfp-hide">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="images-slider">
+                    <ul class="slides">
+                      <li data-thumb="images/item-img-1-1.jpg">
+                        <img src="images/item-img-1-1.jpg" alt="" />
+                      </li>
+                      <li data-thumb="images/item-img-1-1-1.jpg">
+                        <img src="images/item-img-1-1-1.jpg" alt="" />
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="contnt-info">
+                    <h3>Mid Rise Skinny Jeans</h3>
+                    <p>This is dummy copy. It is not meant to be read...</p>
+                    <div class="add-info">
+                      <div class="quantity">
+                        <input
+                          type="number"
+                          min="1"
+                          max="100"
+                          step="1"
+                          value="1"
+                          class="form-control qty"
+                        />
+                      </div>
+                      <a href="#." class="btn btn-inverse"><i class="icon-heart"></i></a>
+                      <a href="#." class="btn">ADD TO CART </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

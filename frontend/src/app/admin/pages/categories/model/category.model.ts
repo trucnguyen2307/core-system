@@ -9,4 +9,5 @@ export interface Category {
   created_at: Date;
   updated_at: Date;
   deletedAt?: Date | null;
+  productCount?: number;
 }
