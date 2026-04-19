@@ -46,6 +46,10 @@ import {
   heroArrowPath,
   heroCheck,
   heroXMark,
+  heroTruck,
+  heroUserPlus,
+  heroPaperAirplane,
+  heroCheckBadge,
 } from '@ng-icons/heroicons/outline';
 
 export const appConfig: ApplicationConfig = {
@@ -90,6 +94,10 @@ export const appConfig: ApplicationConfig = {
       heroArrowPath,
       heroCheck,
       heroXMark,
+      heroTruck,
+      heroUserPlus,
+      heroPaperAirplane,
+      heroCheckBadge,
     }),
 
     provideCharts(withDefaultRegisterables()),

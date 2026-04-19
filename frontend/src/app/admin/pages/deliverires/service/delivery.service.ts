@@ -3,11 +3,11 @@ import { Injectable } from '@angular/core';
 import { BaseService } from 'src/app/core/services/base.service';
 import { Observable } from 'rxjs';
 import { PaginatedResponse } from '@models/pagination-model';
-import { Delivery } from '../model/delivery.model';
+import { Delivery, DeliveryStatus } from '../model/delivery.model';
 
 @Injectable({ providedIn: 'root' })
 export class DeliveryService extends BaseService {
-  private readonly endpoint = '/admin/deliverires';
+  private readonly endpoint = '/admin/deliveries';
 
   getAll(): Observable<Delivery[]> {
     return this.getMany<Delivery>(this.endpoint);
@@ -26,15 +26,28 @@ export class DeliveryService extends BaseService {
     return this.getPaginated<Delivery>(this.endpoint, finalParams);
   }
 
-  getById(id: string): Observable<Delivery> {
+  getById(id: number): Observable<Delivery> {
     return this.getOne<Delivery>(this.endpoint, id);
   }
 
-  edit(id: string, payload: any): Observable<Delivery> {
+  edit(id: number, payload: any): Observable<Delivery> {
     return this.update<Delivery>(this.endpoint, id, payload);
   }
 
-  remove(id: string): Observable<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }> {
+  updateStatus(id: number, status: DeliveryStatus, fail_reson?: string): Observable<Delivery> {
+    const payload = {
+      status,
+      fail_reson: fail_reson || null,
+    };
+
+    return this.patch<Delivery>(`${this.endpoint}/status`, id, payload);
+  }
+
+  cancel(id: number, status: DeliveryStatus): Observable<Delivery> {
+    return this.patch<Delivery>(`${this.endpoint}/status`, id, { status });
+  }
+
+  remove(id: number): Observable<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }> {
     return this.delete<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }>(
       this.endpoint,
       id,

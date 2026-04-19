@@ -1,8 +1,12 @@
 import {
   BadRequestException,
+  Body,
   Controller,
   Get,
+  Param,
+  Patch,
   Query,
+  Req,
   SetMetadata,
   UseGuards,
 } from '@nestjs/common';
@@ -17,22 +21,33 @@ import { OrdersService } from '../orders/orders.service';
 import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { Order } from '../orders/orders.entity';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { DeliveryStatus } from 'src/common/enums/delivery-status';
 
 @ApiTags('Deliveries')
 @UseGuards(JwtAdminAuthGuard)
 @SetMetadata('entity', 'DELIVERIES')
-@Controller('/admin/deliverires')
+@Controller('/admin/deliveries')
 export class DeliveryController extends BaseController<
   Delivery,
   CreateDeliveryDto,
   UpdateDeliveryDto,
   number
 > {
-  constructor(
-    private readonly deliveryService: DeliveryService,
-    private readonly ordersService: OrdersService,
-  ) {
+  constructor(private readonly deliveryService: DeliveryService) {
     super(deliveryService, 'Delivery');
+  }
+
+  protected override getFindOneOptions(id: number): FindOneOptions<Delivery> {
+    return {
+      where: { id: id as any },
+      relations: [
+        'order',
+        'order.user',
+        'order.order_items',
+        'order.order_items.product',
+        'staff',
+      ],
+    };
   }
 
   protected override getFindAllOptions(): FindManyOptions<Delivery> {
@@ -56,40 +71,26 @@ export class DeliveryController extends BaseController<
     };
   }
 
-  @Get('order-pending')
-  @ApiQuery({ name: 'page', required: false, type: Number })
-  @ApiQuery({ name: 'limit', required: false, type: Number })
-  @ApiQuery({ name: 'search', required: false, type: String })
-  @ApiQuery({
-    name: 'orderBy',
-    required: false,
-    type: String,
-    example: '[{"createdAt":"DESC"},{"id":"ASC"}]',
-  })
-  async findOrderPending(@Query() query: any) {
-    const { page = 1, limit = 10, search, orderBy, ...filters } = query;
+  /**
+   * Update delivery status
+   */
+  @Patch('status/:id')
+  async updateStatus(
+    @Param('id') id: number,
+    @Body() body: { status: DeliveryStatus; fail_reason?: string },
+    @Req() req: any,
+  ) {
+    const staff = req.user;
+    const { status, fail_reason } = body;
 
-    let parsedOrderBy;
-
-    try {
-      parsedOrderBy = orderBy ? JSON.parse(orderBy) : undefined;
-    } catch (e) {
-      throw new BadRequestException('OrderBy must be valid JSON array');
-    }
-
-    const mergedFilters = {
-      ...filters,
-      status: OrderStatus.PENDING,
-    };
-
-    return await this.ordersService.paginate(
-      this.getOrderFindAllOptions(),
-      page,
-      limit,
-      search,
-      this.getOrderSearchFields(),
-      mergedFilters,
-      parsedOrderBy,
+    return this.deliveryService.updateStatus(
+      id,
+      status,
+      {
+        id: staff.id,
+        staff_code: staff.staff_code,
+      },
+      fail_reason,
     );
   }
 }

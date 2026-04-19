@@ -1,17 +1,13 @@
-// src/app/admin/pages/orders/service/order.service.ts
 import { Injectable } from '@angular/core';
 import { BaseService } from 'src/app/core/services/base.service';
 import { Observable } from 'rxjs';
 import { PaginatedResponse } from '@models/pagination-model';
-import { Order, OrderStatus } from '../model/order.model';
-// Nếu có file DTO riêng (như CreateOrderDto, UpdateOrderDto) thì import vào đây
-// import { CreateOrderDto, UpdateOrderDto } from '../model/order.dto';
+import { Order } from '../model/order.model';
 
 @Injectable({ providedIn: 'root' })
 export class OrderService extends BaseService {
   private readonly endpoint = '/admin/orders';
-
-  private readonly endpoinRefund = '/admin/order-items'
+  private readonly endpoinRefund = '/admin/order-items';
 
   getAll(): Observable<Order[]> {
     return this.getMany<Order>(this.endpoint);
@@ -60,5 +56,13 @@ export class OrderService extends BaseService {
 
   sort(id: string | number, sort: number) {
     return this.updateSort<Order>(this.endpoint, id, sort);
+  }
+
+  confirmOrder(id: string): Observable<any> {
+    return this.patch<any>(`${this.endpoint}/confirm`, id, {});
+  }
+
+  cancelOrder(id: string): Observable<any> {
+    return this.patch<any>(`${this.endpoint}/cancel`, id, {});
   }
 }

@@ -1,12 +1,11 @@
-import { Staff } from '@admin/pages/staff/model/staff.model';
-
 export enum OrderStatus {
   PENDING = 'PENDING',
   PROCESSING = 'PROCESSING',
   SHIPPED = 'SHIPPED',
   DELIVERED = 'DELIVERED',
-  COMPLETE = 'COMPLETE',
   CANCELLED = 'CANCELLED',
+  ASSIGNED = 'ASSIGNED',
+  COMPLETED = 'COMPLETED',
 }
 
 export enum DeliveryStatus {
@@ -20,12 +19,23 @@ export enum DeliveryStatus {
 
 export interface OrderDeliveries {
   id: number;
+  sort?: number;
   order_id: string;
   staff_id?: string | null;
   staff_code?: string | null;
   shipping_address?: string;
-  type: number | string;
   status: DeliveryStatus;
+
+  assignedAt?: string | Date | null;
+  pickedAt?: string | Date | null;
+  shippedAt?: string | Date | null;
+  deliveredAt?: string | Date | null;
+  failedAt?: string | Date | null;
+
+  fail_reason?: string | null;
+  retry_count?: number;
+  note?: string | null;
+
   createdAt: string | Date;
   updatedAt: string | Date;
   staff?: OrderStaff;
@@ -36,6 +46,7 @@ export interface OrderUser {
   fullName: string;
   phone?: string;
   avatar?: string;
+  email?: string;
 }
 
 export interface OrderStaff {
@@ -51,10 +62,12 @@ export interface OrderItem {
   quantity: number;
   price: number;
   status: string;
-  product?: {
+  product: {
+    id?: number;
     name: string;
     image_url: string;
     product_code: string;
+    description?: string;
   };
 }
 
@@ -65,13 +78,18 @@ export interface Order {
   staff_id: string | null;
   staff_code: string | null;
   user_id: string;
-  shipping_address: string;
+  shipping_address: string | null;
   status: OrderStatus;
   total_amount: number;
+  delivery_price?: string | number;
+  delivery_method_id?: number | string;
+  payment_method_id?: number | string;
+
   createdAt: string | Date;
   updatedAt: string | Date;
+
   user?: OrderUser;
   staff?: OrderStaff;
   deliveries: OrderDeliveries[];
-  order_items?: OrderItem[];
+  order_items: OrderItem[];
 }

@@ -109,12 +109,49 @@ export class OrderList {
       label: 'Order Status',
       type: 'status',
       align: 'center',
+      value: (row: Order) => row.status,
+
+      statusConfig: [
+        {
+          value: OrderStatus.PENDING,
+          label: 'Pending',
+          class: 'text-yellow-500',
+        },
+        {
+          value: OrderStatus.PROCESSING,
+          label: 'Processing',
+          class: 'text-blue-500',
+        },
+        {
+          value: OrderStatus.SHIPPED,
+          label: 'Shipped',
+          class: 'text-purple-500',
+        },
+        {
+          value: OrderStatus.DELIVERED,
+          label: 'Delivered',
+          class: 'text-green-500',
+        },
+        {
+          value: OrderStatus.CANCELLED,
+          label: 'Cancelled',
+          class: 'text-red-500',
+        },
+      ],
     },
     {
       key: 'actions',
       label: 'Actions',
       type: 'action',
       align: 'center',
+      actionConfig: {
+        accept: {
+          disabled: (row: any) => row.status !== OrderStatus.PENDING,
+        },
+        cancel: {
+          disabled: (row: any) => row.status === OrderStatus.CANCELLED,
+        },
+      },
     },
   ];
 
@@ -148,6 +185,32 @@ export class OrderList {
               confirmButtonColor: '#ef4444',
             },
             () => this.ordersService.remove(item!.id),
+          ).subscribe({
+            next: () => this.table?.refresh(),
+          });
+        }
+        break;
+      case 'accept':
+        if (item?.id) {
+          ActionHelper.confirm(
+            {
+              title: 'Accept Order?',
+              text: `Are you sure you want to accept order "${item.order_code}"?`,
+            },
+            () => this.ordersService.confirmOrder(item!.id),
+          ).subscribe({
+            next: () => this.table?.refresh(),
+          });
+        }
+        break;
+      case 'cancel':
+        if (item?.id) {
+          ActionHelper.confirm(
+            {
+              title: 'Cancel Order?',
+              text: `Are you sure you want to cancel order "${item.order_code}"?`,
+            },
+            () => this.ordersService.cancelOrder(item!.id),
           ).subscribe({
             next: () => this.table?.refresh(),
           });

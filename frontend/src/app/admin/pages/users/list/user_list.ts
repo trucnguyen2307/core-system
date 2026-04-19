@@ -38,7 +38,30 @@ export class UserList {
       value: (item) => item.phone ?? 'N/A',
     },
     { key: 'address', label: 'Address', type: 'text' },
-    { key: 'status', label: 'Status', type: 'status', align: 'center' },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'status',
+      align: 'center',
+      value: (item: User) => item.status,
+      statusConfig: [
+        {
+          value: AccountStatus.ACTIVE,
+          label: 'Active',
+          class: 'text-green-500',
+        },
+        {
+          value: AccountStatus.BLOCKED,
+          label: 'Blocked',
+          class: 'text-red-500',
+        },
+        {
+          value: AccountStatus.PENDING,
+          label: 'Pending',
+          class: 'text-yellow-500',
+        },
+      ],
+    },
     {
       key: 'createdAt',
       label: 'Joined Date',

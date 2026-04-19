@@ -216,6 +216,14 @@ export class TableListComponent<T extends Record<string, any> = any> {
     this.paginationChange.emit({ page: nextPage, limit: this.currentLimit() });
   }
 
+  checkDisabled(disabled: boolean | ((row: T) => boolean) | undefined, item: T): boolean {
+    if (disabled === undefined) return false;
+    if (typeof disabled === 'function') {
+      return disabled(item);
+    }
+    return disabled;
+  }
+
   changeLimit(limit: number) {
     const nextLimit = Number(limit);
     if (!Number.isFinite(nextLimit) || nextLimit < 1) return;
