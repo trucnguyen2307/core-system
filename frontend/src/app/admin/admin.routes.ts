@@ -45,6 +45,7 @@ export const ADMIN_ROUTES: Routes = [
             (m) => m.PAYMENT_HISTORY_ROUTES,
           ),
       },
+<<<<<<< Updated upstream
       {
         path: 'orders-refund',
         loadChildren: () =>
@@ -58,6 +59,8 @@ export const ADMIN_ROUTES: Routes = [
         path: 'profile',
         loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfileComponent),
       },
+=======
+>>>>>>> Stashed changes
     ],
   },
 ];

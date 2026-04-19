@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { map, Observable } from 'rxjs';
@@ -10,11 +11,19 @@ import {
   TableFilterOption,
 } from '@admin/components/table-list/model/table-list.interface';
 import { Router } from '@angular/router';
+=======
+import { Component, OnInit, signal, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { PaymentHistory, PaymentMethod, PaymentStatus } from './model/payment_history.moddel';
+import { PaymentHistoryService } from './service/payment.service';
+>>>>>>> Stashed changes
 
 @Component({
   selector: 'app-payment-history',
   templateUrl: './payment_history.html',
   standalone: true,
+<<<<<<< Updated upstream
   imports: [CommonModule, TableListComponent],
 })
 export class PaymentHistoryComponent {
@@ -119,6 +128,82 @@ export class PaymentHistoryComponent {
         }
         break;
     }
+=======
+  imports: [CommonModule, FormsModule],
+})
+export class PaymentHistoryComponent implements OnInit {
+  payments = signal<PaymentHistory[]>([]);
+  isLoading = signal(true);
+  error = signal<string | null>(null);
+
+  searchText = signal('');
+  filterStatus = signal<PaymentStatus | ''>('');
+  filterMethod = signal<PaymentMethod | ''>('');
+
+  PaymentStatus = PaymentStatus;
+  PaymentMethod = PaymentMethod;
+
+  statusOptions = Object.values(PaymentStatus);
+  methodOptions = Object.values(PaymentMethod);
+
+  selectedPayment = signal<PaymentHistory | null>(null);
+  showDetail = signal(false);
+
+  constructor(private service: PaymentHistoryService) {}
+
+  ngOnInit() {
+    this.loadPayments();
+  }
+
+  loadPayments() {
+    this.isLoading.set(true);
+    this.error.set(null);
+    this.service.getAll().subscribe({
+      next: (data) => {
+        this.payments.set(data);
+        this.isLoading.set(false);
+      },
+      error: () => {
+        this.error.set('Không thể tải dữ liệu thanh toán');
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  filteredPayments = computed(() => {
+    const search = this.searchText().toLowerCase();
+    const status = this.filterStatus();
+    const method = this.filterMethod();
+
+    return this.payments().filter((p) => {
+      const matchSearch =
+        !search ||
+        p.id.toString().includes(search) ||
+        p.order_id.toString().includes(search) ||
+        (p.transaction_code?.toLowerCase().includes(search) ?? false);
+
+      const matchStatus = !status || p.status === status;
+      const matchMethod = !method || p.payment_method === method;
+
+      return matchSearch && matchStatus && matchMethod;
+    });
+  });
+
+  openDetail(payment: PaymentHistory) {
+    this.selectedPayment.set(payment);
+    this.showDetail.set(true);
+  }
+
+  closeDetail() {
+    this.showDetail.set(false);
+    this.selectedPayment.set(null);
+  }
+
+  resetFilter() {
+    this.searchText.set('');
+    this.filterStatus.set('');
+    this.filterMethod.set('');
+>>>>>>> Stashed changes
   }
 
   getStatusClass(status?: PaymentStatus): string {
@@ -136,6 +221,22 @@ export class PaymentHistoryComponent {
     }
   }
 
+<<<<<<< Updated upstream
+=======
+  getMethodIcon(method: PaymentMethod): string {
+    switch (method) {
+      case PaymentMethod.MOMO:
+        return '💜';
+      case PaymentMethod.CASH:
+        return '💵';
+      case PaymentMethod.SEPAY:
+        return '💳';
+      default:
+        return '💰';
+    }
+  }
+
+>>>>>>> Stashed changes
   getStatusLabel(status?: PaymentStatus): string {
     switch (status) {
       case PaymentStatus.SUCCESS:
@@ -150,6 +251,7 @@ export class PaymentHistoryComponent {
         return 'Không rõ';
     }
   }
+<<<<<<< Updated upstream
 
   getMethodIcon(method: PaymentMethod): string {
     switch (method) {
@@ -163,4 +265,6 @@ export class PaymentHistoryComponent {
         return '💰';
     }
   }
+=======
+>>>>>>> Stashed changes
 }
