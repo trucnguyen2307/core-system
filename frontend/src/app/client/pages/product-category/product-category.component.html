@@ -79,7 +79,7 @@
         <div class="col-md-10">
           <div class="sidebar-layout">
             <div class="item-fltr">
-              <div class="short-by">Showing 1–10 of 20 results</div>
+              <div class="short-by" onClick="short()">Showing 1–10 of 20 results</div>
               <div class="lst-grd">
                 <a href="#" id="list"><i class="flaticon-interface"></i></a>
                 <a href="#" id="grid"><i class="icon-grid"></i></a>
@@ -92,19 +92,19 @@
             </div>
 
             <div id="products" class="arrival-block">
-  <div class="row">
-    @for (item of productList(); track item.id) {
-      <div class="col-md-4 col-sm-6 mb-4">
-        <app-product-card [product]="item" style="display: block; width: 100%">
-        </app-product-card>
-      </div>
-    } @empty {
-      <div class="col-12 text-center">
-        <p>Không có sản phẩm nào!</p>
-      </div>
-    }
-  </div>
-</div>
+              <div class="row">
+                @for (item of productList(); track item.id) {
+                  <div class="col-md-4 col-sm-6 mb-4">
+                    <app-product-card [product]="item" style="display: block; width: 100%">
+                    </app-product-card>
+                  </div>
+                } @empty {
+                  <div class="col-12 text-center">
+                    <p>Không có sản phẩm nào!</p>
+                  </div>
+                }
+              </div>
+            </div>
 
             <ul class="pagination">
               <li class="active"><a href="#">1</a></li>

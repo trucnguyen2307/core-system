@@ -53,4 +53,6 @@ export class ProductCategoryComponent implements OnInit {
       },
     });
   }
+
+  sort() {}
 }
