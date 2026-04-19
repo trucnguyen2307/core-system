@@ -1,22 +1,18 @@
 import {
   IsArray,
-  IsEnum,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
-  ValidateNested,
-  ArrayMinSize,
-  IsInt,
+  IsUUID,
   Min,
-  Length,
+  ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { DeliveryType } from 'src/common/enums/delivery-type.enum';
 
 class CreateOrderItemDto {
-  @IsString()
-  @Length(7, 7)
-  product_code: string;
+  @IsInt()
+  product_id: number;
 
   @IsInt()
   @Min(1)
@@ -24,9 +20,15 @@ class CreateOrderItemDto {
 }
 
 export class CreateOrderDto {
-  @IsOptional()
+  @IsInt()
+  delivery_method_id: number;
+
+  @IsInt()
+  payment_method_id: number;
+
   @IsString()
-  user_id?: string;
+  @IsNotEmpty()
+  shipping_address: string;
 
   @IsOptional()
   @IsString()
@@ -36,15 +38,7 @@ export class CreateOrderDto {
   @IsString()
   receiver_phone?: string;
 
-  @IsString()
-  @IsNotEmpty()
-  shipping_address: string;
-
-  @IsEnum(DeliveryType)
-  delivery_type: DeliveryType;
-
   @IsArray()
-  @ArrayMinSize(1)
   @ValidateNested({ each: true })
   @Type(() => CreateOrderItemDto)
   items: CreateOrderItemDto[];

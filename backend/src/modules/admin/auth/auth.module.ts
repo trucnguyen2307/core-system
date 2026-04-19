@@ -5,8 +5,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { RefreshToken } from '../refresh-token/refresh-token.entity';
 import { StaffsModule } from '../staffs/staffs.module';
 import { AuthService } from './auth.service';
-import { JwtStrategy } from './strategies/jwt.strategy';
+
 import { AuthController } from './auth.controller';
+import { JwtAdminStrategy } from './strategies/jwt.strategy';
 
 @Module({
   imports: [
@@ -16,7 +17,7 @@ import { AuthController } from './auth.controller';
     StaffsModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, JwtAdminStrategy],
   exports: [AuthService],
 })
 export class AuthModule {}

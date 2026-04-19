@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { JwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
 import { AuthModule } from './auth/auth.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { RolesModule } from './roles/roles.module';
@@ -34,16 +33,12 @@ import { PaymentMethodModule } from './payment-methods/payment-methods.module';
     DeliveryMethodModule,
     PaymentMethodModule,
   ],
-  providers: [
-    {
-      provide: APP_GUARD,
-      useClass: JwtAuthGuard,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: PermissionGuard,
-    },
-  ],
+  // providers: [
+  //   {
+  //     provide: APP_GUARD,
+  //     useClass: PermissionGuard,
+  //   },
+  // ],
   exports: [
     AuthModule,
     RolesModule,

@@ -1,98 +1,201 @@
-// src/modules/admin/orders/orders.service.ts
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, FindManyOptions } from 'typeorm';
-import { BaseService } from 'src/common/base/base.service';
+import { DataSource, In, Repository } from 'typeorm';
+
 import { Order } from 'src/modules/admin/orders/orders.entity';
 import { Product } from 'src/modules/admin/products/entities/product.entity';
-import { CreateOrderDto } from 'src/modules/admin/orders/dto/create-order.dto';
-import { DeliveryType } from 'src/common/enums/delivery-type.enum';
-import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { OrderItem } from 'src/modules/admin/order-item/order-items.entity';
-import { UpdateOrderDto } from 'src/modules/admin/orders/dto/update-order.dto';
+import { DeliveryMethod } from 'src/modules/admin/delivery-methods/delivery-method.entity';
+import { OrderStatus } from 'src/common/enums/order-status.enum';
+import { PaymentMethod } from 'src/modules/admin/payment-methods/payment-methods.entity';
+import { CreateOrderDto } from './dto/CreateOrderDto';
 
 @Injectable()
-export class OrdersService extends BaseService<Order, string> {
+export class OrdersService {
   constructor(
+    private readonly dataSource: DataSource,
+
     @InjectRepository(Order)
-    protected readonly ordersRepository: Repository<Order>,
+    private readonly orderRepository: Repository<Order>,
+
     @InjectRepository(Product)
-    protected readonly productRepository: Repository<Product>,
-    private dataSource: DataSource,
-  ) {
-    super(ordersRepository);
+    private readonly productRepository: Repository<Product>,
+
+    @InjectRepository(OrderItem)
+    private readonly orderItemRepository: Repository<OrderItem>,
+
+    @InjectRepository(DeliveryMethod)
+    private readonly deliveryMethodRepository: Repository<DeliveryMethod>,
+
+    @InjectRepository(PaymentMethod)
+    private readonly paymentMethodRepository: Repository<PaymentMethod>,
+  ) {}
+
+  private generateOrderCode(
+    deliveryMethodId: number,
+    productCode: string,
+  ): string {
+    const deliveryPart = deliveryMethodId.toString().padStart(1, '0');
+    const productPart = productCode.padStart(7, '0');
+
+    const now = new Date();
+
+    const datePart =
+      now.getFullYear().toString().slice(2) +
+      (now.getMonth() + 1).toString().padStart(2, '0') +
+      now.getDate().toString().padStart(2, '0');
+
+    const randomPart = Math.floor(100 + Math.random() * 900).toString();
+
+    const lastPart = (datePart + randomPart).padEnd(8, '0').slice(0, 8);
+
+    return `${deliveryPart}${productPart}${lastPart}`;
   }
+
   /**
-   * Create a new order with transaction handling.
-   * - Validates input items
-   * - Calculates total amount based on product prices in DB
-   * - Generates a unique order code
-   * - Saves order and related order items atomically
+   * Load products with pessimistic lock to prevent overselling
    */
-  async createOrder(dto: CreateOrderDto): Promise<Order> {
-    if (!dto.items || dto.items.length === 0) {
-      throw new BadRequestException('Order must contain at least one product');
+  private async loadAndLockProducts(
+    productIds: number[],
+    queryRunner,
+  ): Promise<Product[]> {
+    return queryRunner.manager.find(Product, {
+      where: { id: In(productIds) },
+      lock: { mode: 'pessimistic_write' },
+    });
+  }
+
+  /**
+   * Validate product stock availability
+   */
+  private validateStock(products: Product[], items: CreateOrderDto['items']) {
+    const map = new Map(products.map((p) => [p.id, p]));
+
+    for (const item of items) {
+      const product = map.get(item.product_id);
+
+      if (!product) {
+        throw new BadRequestException(`Product ${item.product_id} not found`);
+      }
+
+      if (product.stock < item.quantity) {
+        throw new BadRequestException(
+          `Product ${product.name} is out of stock`,
+        );
+      }
+    }
+  }
+
+  /**
+   * Calculate total amount based on DB price
+   */
+  private calculateTotal(
+    products: Product[],
+    items: CreateOrderDto['items'],
+    deliveryPrice: number,
+  ): number {
+    const map = new Map(products.map((p) => [p.id, p]));
+
+    let total = deliveryPrice;
+
+    for (const item of items) {
+      const product = map.get(item.product_id);
+      total += Number(product.price) * item.quantity;
     }
 
+    return total;
+  }
+
+  /**
+   * Decrease product stock
+   */
+  private decreaseStock(products: Product[], items: CreateOrderDto['items']) {
+    const map = new Map(products.map((p) => [p.id, p]));
+
+    for (const item of items) {
+      const product = map.get(item.product_id);
+      product.stock -= item.quantity;
+    }
+  }
+
+  /**
+   * Build order items from product data
+   */
+  private buildOrderItems(
+    products: Product[],
+    items: CreateOrderDto['items'],
+  ): OrderItem[] {
+    const map = new Map(products.map((p) => [p.id, p]));
+
+    return items.map((item) => {
+      const product = map.get(item.product_id);
+
+      return this.orderItemRepository.create({
+        product_id: product.id,
+        quantity: item.quantity,
+        price: product.price,
+      });
+    });
+  }
+
+  async create(userId: string, dto: CreateOrderDto) {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
     try {
-      let calculatedTotalAmount = 0;
-      const orderItemsToSave = [];
-
-      for (const item of dto.items) {
-        const product = await queryRunner.manager.findOne(Product, {
-          where: { product_code: item.product_id },
-        });
-
-        if (!product) {
-          throw new NotFoundException(
-            `Product not found with code: ${item.product_id}`,
-          );
-        }
-
-        const priceAtPurchase = product.price;
-        calculatedTotalAmount += priceAtPurchase * item.quantity;
-
-        orderItemsToSave.push({
-          product_id: product.id,
-          quantity: item.quantity,
-          price: priceAtPurchase,
-        });
+      const deliveryMethod = await this.deliveryMethodRepository.findOne({
+        where: { id: dto.delivery_method_id },
+      });
+      if (!deliveryMethod) {
+        throw new BadRequestException('Delivery method not found');
       }
 
-      const firstProductCode = dto.items[0].product_id;
-      const randomOrderNum = Math.floor(
-        10000000 + Math.random() * 90000000,
-      ).toString();
-      const deliveryKey =
-        dto.delivery_type === DeliveryType.STANDARD ? '1' : '2';
-      const generatedOrderCode = `${deliveryKey}${firstProductCode}${randomOrderNum}`;
+      const paymentMethod = await this.paymentMethodRepository.findOne({
+        where: { id: dto.payment_method_id },
+      });
+      if (!paymentMethod) {
+        throw new BadRequestException('Payment method not found');
+      }
 
-      const newOrder = queryRunner.manager.create(Order, {
-        user_id: dto.user_id,
+      const productIds = dto.items.map((i) => i.product_id);
+
+      const products = await this.loadAndLockProducts(productIds, queryRunner);
+
+      this.validateStock(products, dto.items);
+
+      const totalAmount = this.calculateTotal(
+        products,
+        dto.items,
+        Number(deliveryMethod.price),
+      );
+
+      this.decreaseStock(products, dto.items);
+
+      await queryRunner.manager.save(products);
+
+      const orderItems = this.buildOrderItems(products, dto.items);
+
+      const orderCode = this.generateOrderCode(
+        deliveryMethod.id,
+        products[0].product_code,
+      );
+
+      const order = this.orderRepository.create({
+        order_code: orderCode,
+        user_id: userId,
+        delivery_method_id: deliveryMethod.id,
+        delivery_price: Number(deliveryMethod.price),
+        payment_method_id: paymentMethod.id,
         shipping_address: dto.shipping_address,
-        delivery_type: dto.delivery_type,
+        receiver_name: dto.receiver_name,
+        receiver_phone: dto.receiver_phone,
         status: OrderStatus.PENDING,
-        order_code: generatedOrderCode,
-        total_amount: calculatedTotalAmount,
+        total_amount: totalAmount,
+        order_items: orderItems,
       });
 
-      const savedOrder = await queryRunner.manager.save(newOrder);
-
-      for (const itemData of orderItemsToSave) {
-        const newItem = queryRunner.manager.create(OrderItem, {
-          ...itemData,
-          order_id: savedOrder.id,
-        });
-        await queryRunner.manager.save(newItem);
-      }
+      const savedOrder = await queryRunner.manager.save(order);
 
       await queryRunner.commitTransaction();
       return savedOrder;
@@ -103,5 +206,4 @@ export class OrdersService extends BaseService<Order, string> {
       await queryRunner.release();
     }
   }
-
 }

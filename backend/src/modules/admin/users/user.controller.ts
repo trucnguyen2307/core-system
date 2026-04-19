@@ -7,6 +7,7 @@ import {
   Put,
   Req,
   SetMetadata,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
@@ -16,8 +17,10 @@ import { UpdateUserDto } from './dto/UpdateUserDto';
 import { UsersService } from './user.service';
 import { User } from './user.entity';
 import { Permissions } from 'src/common/decorators/permission.decorator';
+import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 
 @ApiTags('Users')
+@UseGuards(JwtAdminAuthGuard)
 @SetMetadata('entity', 'USER')
 @Controller('/admin/users')
 export class UsersController extends BaseController<

@@ -11,7 +11,6 @@ import { Order, OrderStatus } from '../model/order.model';
 export class OrderService extends BaseService {
   private readonly endpoint = '/admin/orders';
 
-<<<<<<< Updated upstream
   private readonly endpoinRefund = '/admin/order-items'
 
   getAll(): Observable<Order[]> {
@@ -42,10 +41,6 @@ export class OrderService extends BaseService {
     };
 
     return this.getPaginated<Order>(this.endpoinRefund, finalParams);
-=======
-  getAll(params?: any): Observable<Order[]> {
-    return this.getMany<Order>(this.endpoint, params);
->>>>>>> Stashed changes
   }
 
   getById(id: string): Observable<Order> {

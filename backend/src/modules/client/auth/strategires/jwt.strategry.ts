@@ -18,8 +18,9 @@ const cookieExtractor = (req: Request): string | null => {
   return null;
 };
 
+
 @Injectable()
-export class JwtStrategy extends PassportStrategy(Strategy) {
+export class JwtUserStrategy extends PassportStrategy(Strategy, 'jwt-user') {
   constructor(configService: ConfigService) {
     const jwt = configService.get<JwtConfig>('jwt');
     if (!jwt) {

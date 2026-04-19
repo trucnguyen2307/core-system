@@ -11,6 +11,7 @@ import {
   Put,
   Query,
   SetMetadata,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBody,
@@ -26,12 +27,10 @@ import { UpdateOrderDto } from './dto/update-order.dto';
 import { OrdersService } from './orders.service';
 import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { FindManyOptions, FindOneOptions } from 'typeorm';
-import {
-  IStaffInfo,
-  StaffInfo,
-} from 'src/common/decorators/staff-info.decorator';
+import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 
 @ApiTags('Orders')
+@UseGuards(JwtAdminAuthGuard)
 @SetMetadata('entity', 'ORDER')
 @Controller('/admin/orders')
 export class OrdersController extends BaseController<

@@ -30,11 +30,6 @@ export class OrderList {
       label: 'Customer',
       options: [],
     },
-    {
-      key: 'staff_id',
-      label: 'Staff',
-      options: [],
-    },
   ]);
 
   @ViewChild(TableListComponent) private table?: TableListComponent<Order>;
@@ -43,60 +38,21 @@ export class OrderList {
     this.ordersService.paginate(params).pipe(
       tap((res) => {
         if (res.data) {
-          const staffMap = new Map<string, { label: string; value: any }>();
           const userMap = new Map<string, { label: string; value: any }>();
-          const deliveryTypeMap = new Map<string, { label: string; value: any }>();
 
           res.data.forEach((order) => {
-            if (order.staff) {
-              staffMap.set(order.staff.id, {
-                label: order.staff.name,
-                value: order.staff.id,
-              });
-            }
-
             if (order.user) {
               userMap.set(order.user.id, {
                 label: order.user.fullName,
                 value: order.user.id,
               });
             }
-
-            const delivery = this.getLatestDelivery(order);
-
-            if (delivery) {
-              const map: Record<string, string> = {
-                '1': 'Standard',
-                '2': 'Express',
-              };
-
-              const typeLabel = map[delivery.type?.toString()];
-              if (typeLabel) {
-                deliveryTypeMap.set(delivery.type.toString(), {
-                  label: typeLabel,
-                  value: delivery.type.toString(),
-                });
-              }
-            }
           });
 
-          const staffOptions = Array.from(staffMap.values());
           const userOptions = Array.from(userMap.values());
 
           this.orderFilters.update((filters) =>
             filters.map((f) => {
-              if (f.key === 'staff_id') {
-                return {
-                  ...f,
-                  options: [
-                    ...f.options,
-                    ...staffOptions.filter(
-                      (newOpt) => !f.options.some((e) => e.value === newOpt.value),
-                    ),
-                  ],
-                };
-              }
-
               if (f.key === 'user_id') {
                 return {
                   ...f,
@@ -115,14 +71,6 @@ export class OrderList {
         }
       }),
     );
-
-  private getLatestDelivery(order: Order) {
-    if (!order.deliveries || order.deliveries.length === 0) return null;
-
-    return order.deliveries.reduce((latest, current) => {
-      return new Date(current.createdAt) > new Date(latest.createdAt) ? current : latest;
-    });
-  }
 
   tableColumns: TableColumn<Order>[] = [
     {
@@ -144,16 +92,6 @@ export class OrderList {
       type: 'text',
       align: 'left',
       value: (row: Order) => row.user?.fullName || '',
-    },
-    {
-      key: 'staff',
-      label: 'Shipper',
-      type: 'text',
-      align: 'center',
-      value: (row: Order) => {
-        if (row.staff) return row.staff.name;
-        return row.staff_code ? `Ex-Staff (${row.staff_code})` : 'Unassigned';
-      },
     },
     {
       key: 'total_amount',

@@ -25,12 +25,13 @@ import { UpdateStaffDto } from './dto/UpdateStaffDto';
 import { Staff } from './staffs.entity';
 import { StaffsService } from './staffs.service';
 import { Permissions } from 'src/common/decorators/permission.decorator';
-import { JwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
 import type { FindManyOptions, FindOneOptions } from 'typeorm';
 import { AccountStatus } from 'src/common/enums/account-status.enum';
+import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 
 @ApiTags('Staffs')
 @ApiBearerAuth()
+@UseGuards(JwtAdminAuthGuard)
 @SetMetadata('entity', 'STAFF')
 @Controller('/admin/staffs')
 export class StaffsController extends BaseController<

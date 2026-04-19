@@ -1,4 +1,4 @@
-import { Body, Controller, Post, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Post, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
 import { CreateRoleDto } from './dto/CreateRoleDto';
@@ -6,8 +6,10 @@ import { UpdateRoleDto } from './dto/UpdateRoleDto';
 import { Role } from './roles.entity';
 import { RolesService } from './roles.service';
 import type { FindManyOptions, FindOneOptions } from 'typeorm';
+import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 
 @ApiTags('Roles')
+@UseGuards(JwtAdminAuthGuard)
 @SetMetadata('entity', 'ROLE')
 @Controller('admin/roles')
 export class RolesController extends BaseController<

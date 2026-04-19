@@ -4,6 +4,7 @@ import {
   Get,
   Query,
   SetMetadata,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
@@ -15,8 +16,10 @@ import { DeliveryService } from './deliveries.service';
 import { OrdersService } from '../orders/orders.service';
 import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { Order } from '../orders/orders.entity';
+import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 
 @ApiTags('Deliveries')
+@UseGuards(JwtAdminAuthGuard)
 @SetMetadata('entity', 'DELIVERIES')
 @Controller('/admin/deliverires')
 export class DeliveryController extends BaseController<
