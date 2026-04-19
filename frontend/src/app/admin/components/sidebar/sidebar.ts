@@ -63,6 +63,18 @@ export class SidebarComponent {
       route: '/admin/payment-history',
       module: 'payment-history',
     },
+<<<<<<< Updated upstream
+=======
+    { icon: 'heroUser', label: 'Người dùng', route: '/admin/users', module: 'users' },
+    { icon: 'heroCube', label: 'Sản phẩm', route: '/admin/products', module: 'products' },
+    { icon: 'heroShoppingCart', label: 'Đơn hàng', route: '/admin/orders', module: 'orders' },
+    {
+      icon: 'heroCreditCard',
+      label: 'Lịch sử thanh toán',
+      route: '/admin/payment-history',
+      module: 'payment-history',
+    },
+>>>>>>> Stashed changes
   ];
 
   constructor() {
@@ -78,6 +90,7 @@ export class SidebarComponent {
 
   menuItems = computed(() => {
     const userModules = this.authService.userModules();
+<<<<<<< Updated upstream
     const filterItem = (item: MenuItem): boolean => {
       if (item.children) {
         const filteredChildren = item.children.filter((child) => filterItem(child));
@@ -87,6 +100,20 @@ export class SidebarComponent {
       return publicModules.includes(item.module) || userModules.includes(item.module);
     };
     return this.allMenuItems.filter((item) => filterItem(item));
+=======
+
+    return this.allMenuItems.filter((item) => {
+      if (
+        item.module === 'dashboard' ||
+        item.module === 'products' ||
+        item.module === 'categories' ||
+        item.module === 'payment-history'
+      )
+        return true;
+
+      return userModules.includes(item.module);
+    });
+>>>>>>> Stashed changes
   });
 
   isChildActive(item: MenuItem): boolean {

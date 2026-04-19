@@ -9,8 +9,8 @@ import { PaymentStatus } from 'src/common/enums/payment-status.enum';
 
 @Entity('payments')
 export class Payment {
-  @PrimaryGeneratedColumn({ type: 'bigint' })
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column({ type: 'bigint' })
   order_id: number;
@@ -24,21 +24,20 @@ export class Payment {
   @Column({
     type: 'enum',
     enum: PaymentStatus,
-    nullable: true,
+    nullable: false,
   })
-  status?: PaymentStatus;
+  status: PaymentStatus;
 
   @Column({
     type: 'decimal',
-    precision: 12,
-    scale: 2,
+    scale: 3,
   })
   amount: number;
 
   @Column({
     type: 'varchar',
     length: 255,
-    nullable: true,
+    nullable: false,
   })
   transaction_code: string;
 
