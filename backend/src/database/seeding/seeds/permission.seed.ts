@@ -10,6 +10,7 @@ import { CategoriesController } from 'src/modules/admin/categories/categories.co
 import { ProductsController } from 'src/modules/admin/products/products.controller';
 import { OrdersController } from 'src/modules/admin/orders/orders.controller';
 import { UsersController } from 'src/modules/admin/users/user.controller';
+import { PaymentsController } from 'src/modules/admin/payment/payments.controller';
 
 const PERMISSIONS_METADATA_KEY = 'permissions';
 const ENTITY_METADATA_KEY = 'entity';
@@ -34,6 +35,7 @@ export class PermissionSeed {
       CategoriesController,
       ProductsController,
       OrdersController,
+      PaymentsController,
       UsersController,
     ];
 

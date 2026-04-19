@@ -46,6 +46,7 @@ import { OrderRefundModule } from './order-refunds/order-refund.module';
     OrdersModule,
     CategoriesModule,
     UsersModule,
+    PaymentsModule,
   ],
 })
 export class AdminModule {}
