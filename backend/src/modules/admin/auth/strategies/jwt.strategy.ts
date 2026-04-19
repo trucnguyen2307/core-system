@@ -10,6 +10,7 @@ export interface JwtAdmin {
   name: string;
   email: string;
   type: string;
+  staffCode?: string;
   role: {
     id: number;
     name: string;

@@ -195,6 +195,35 @@
                         </div>
                       </div>
                     }
+                    @case ('timeline') {
+                      @let row = item;
+                      @let config = col.timelineConfig || [];
+
+                      <div class="flex flex-col gap-2 text-xs">
+                        @for (t of config; track t.key) {
+                          @let value = row[t.key];
+
+                          <div class="flex items-center gap-2">
+                            <span
+                              class="w-2 h-2 rounded-full"
+                              [ngClass]="t.color || 'bg-gray-400'"
+                            ></span>
+
+                            <span [class.text-gray-400]="!value">
+                              {{ t.label }}:
+                              {{ value ? (value | date: 'yyyy-MM-dd') : '-' }}
+                            </span>
+                          </div>
+                        }
+
+                        <div class="w-full h-1.5 bg-gray-100 rounded-full mt-1 overflow-hidden">
+                          <div
+                            class="h-full bg-emerald-600/90 transition-all duration-500 ease-out"
+                            [style.width.%]="(config.filter(c => row[c.key]).length / config.length) * 100"
+                          ></div>
+                        </div>
+                      </div>
+                    }
                     @case ('badge') {
                       <div
                         [ngClass]="{
@@ -216,34 +245,13 @@
                       </div>
                     }
                     @case ('status') {
+                      @let value = $any(getCellValue(col, item));
+                      @let configs = col.statusConfig || [];
+                      @let config = configs.find(c => c.value === value);
+
                       <div class="flex flex-col items-center justify-center">
-                        <span
-                          [ngClass]="{
-                            'text-green-500': ['active', 'SHIPPED', 'DELIVERED'].includes(
-                              $any(getCellValue(col, item))
-                            ),
-                            'text-red-500': ['blocked', 'CANCELLED'].includes(
-                              $any(getCellValue(col, item))
-                            ),
-                            'text-yellow-500': ['pending', 'PENDING'].includes(
-                              $any(getCellValue(col, item))
-                            ),
-                          }"
-                          class="text-xs font-bold"
-                        >
-                          {{
-                            $any(getCellValue(col, item)) === 'active'
-                              ? 'Active'
-                              : $any(getCellValue(col, item)) === 'blocked'
-                                ? 'Blocked'
-                                : $any(getCellValue(col, item)) === 'SHIPPED'
-                                  ? 'Shipped'
-                                  : $any(getCellValue(col, item)) === 'DELIVERED'
-                                    ? 'Delivered'
-                                    : $any(getCellValue(col, item)) === 'CANCELLED'
-                                      ? 'Cancelled'
-                                      : 'Pending'
-                          }}
+                        <span [ngClass]="config?.class" class="text-xs font-bold">
+                          {{ config?.label || value }}
                         </span>
                         <div class="w-6 h-px bg-gray-100 mt-1"></div>
                       </div>
@@ -310,22 +318,38 @@
                         }
 
                         @if (actions.includes('accept')) {
+                          @let cfg = col.actionConfig?.accept;
+                          @let isDisabled = checkDisabled(cfg?.disabled, item);
+
                           <button
-                            (click)="handleAction('accept', item)"
+                            (click)="!isDisabled && handleAction('accept', item)"
                             title="Accept"
-                            class="text-green-600 hover:bg-green-600 hover:text-white w-9 h-9 flex items-center justify-center rounded-xl transition-all cursor-pointer"
+                            [class]="
+                              isDisabled
+                                ? 'text-green-600 bg-green-100 cursor-not-allowed'
+                                : 'text-green-600 hover:bg-green-600 hover:text-white cursor-pointer'
+                            "
+                            class="w-9 h-9 flex items-center justify-center rounded-xl transition-all"
                           >
-                            <ng-icon name="heroCheck"></ng-icon>
+                            <ng-icon [name]="isDisabled ? 'heroNoSymbol' : 'heroCheck'"></ng-icon>
                           </button>
                         }
 
                         @if (actions.includes('cancel')) {
+                          @let cfg = col.actionConfig?.cancel;
+                          @let isDisabled = checkDisabled(cfg?.disabled, item);
+
                           <button
-                            (click)="handleAction('cancel', item)"
+                            (click)="!isDisabled && handleAction('cancel', item)"
                             title="Cancel"
-                            class="text-orange-500 hover:bg-orange-500 hover:text-white w-9 h-9 flex items-center justify-center rounded-xl transition-all cursor-pointer"
+                            [class]="
+                              isDisabled
+                                ? 'text-gray-400 bg-gray-100 cursor-not-allowed'
+                                : 'text-orange-500 hover:bg-orange-500 hover:text-white cursor-pointer'
+                            "
+                            class="w-9 h-9 flex items-center justify-center rounded-xl transition-all"
                           >
-                            <ng-icon name="heroXMark"></ng-icon>
+                            <ng-icon [name]="isDisabled ? 'heroNoSymbol' : 'heroXMark'"></ng-icon>
                           </button>
                         }
                       </div>

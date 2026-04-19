@@ -11,12 +11,10 @@ import { Order } from '../orders/orders.entity';
 import { Staff } from '../staffs/staffs.entity';
 import { DeliveryStatus } from 'src/common/enums/delivery-status';
 import { DeliveryMethod } from '../delivery-methods/delivery-method.entity';
+import { BaseEntity } from 'src/common/base/base.entity';
 
 @Entity('deliveries')
-export class Delivery {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class Delivery extends BaseEntity {
   @Column({ name: 'order_id', type: 'uuid' })
   order_id: string;
 
@@ -78,6 +76,9 @@ export class Delivery {
   @Column({ name: 'failed_at', type: 'timestamp', nullable: true })
   failedAt: Date;
 
+  @Column({ name: 'cancelled_at', type: 'timestamp', nullable: true })
+  cancelledAt: Date;
+
   @Column({ name: 'fail_reason', type: 'varchar', length: 255, nullable: true })
   fail_reason: string;
 
@@ -86,10 +87,4 @@ export class Delivery {
 
   @Column({ type: 'text', nullable: true })
   note: string;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
 }

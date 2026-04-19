@@ -3,11 +3,23 @@ import { PaginationMeta } from '@models/pagination-model';
 export interface TableColumn<T = any> {
   key: keyof T | string;
   label: string;
-  type: 'text' | 'badge' | 'action' | 'image' | 'custom' | 'info' | 'status' | 'sort';
+  type: 'text' | 'badge' | 'action' | 'image' | 'custom' | 'info' | 'status' | 'sort' | 'timeline';
   align?: 'left' | 'center' | 'right';
 
   actionGuard?: (item: T) => boolean;
   value?: (row: T) => unknown;
+
+  statusConfig?: TableStatusConfig[];
+  timelineConfig?: TableTimelineConfig[];
+
+  actionConfig?: {
+    accept?: {
+      disabled?: boolean | ((row: T) => boolean);
+    };
+    cancel?: {
+      disabled?: boolean | ((row: T) => boolean);
+    };
+  };
 
   sortKey?: string;
   minSort?: number;
@@ -35,4 +47,16 @@ export interface TableFilterOption {
   key: string;
   label: string;
   options: { label: string; value: any }[];
+}
+
+export interface TableStatusConfig {
+  value: string | number;
+  label: string;
+  class?: string;
+}
+
+export interface TableTimelineConfig {
+  key: string;
+  label: string;
+  color?: string;
 }

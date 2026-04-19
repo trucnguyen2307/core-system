@@ -1,4 +1,5 @@
 import { Staff } from '@admin/pages/staff/model/staff.model';
+import { Order } from '@admin/pages/orders/model/order.model';
 
 export enum DeliveryStatus {
   PENDING = 'PENDING',
@@ -7,6 +8,8 @@ export enum DeliveryStatus {
   SHIPPING = 'SHIPPING',
   DELIVERED = 'DELIVERED',
   FAILED = 'FAILED',
+  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
 }
 
 export enum DeliveryType {
@@ -16,22 +19,33 @@ export enum DeliveryType {
 }
 
 export interface Delivery {
-  id: number;
+  id: string | number;
+
   order_id: string;
-  type: DeliveryType;
+  order?: Order | null;
+
+  // delivery_method_id: number;
+  // delivery_method?: DeliveryMethod | null;
+
   staff_id: string | null;
   staff_code: string | null;
-  status: DeliveryStatus;
-  shipping_address: string;
-  note: string | null;
-
   staff?: Staff | null;
+
+  status: DeliveryStatus;
+
+  shipping_address: string;
 
   assignedAt: string | Date | null;
   pickedAt: string | Date | null;
   shippedAt: string | Date | null;
   deliveredAt: string | Date | null;
   failedAt: string | Date | null;
+  cancelledAt: string | Date | null;
+
+  fail_reason: string | null;
+  retry_count: number;
+
+  note: string | null;
 
   createdAt: string | Date;
   updatedAt: string | Date;

@@ -31,67 +31,79 @@ export class OrdersService extends BaseService<Order, string> {
     return await super.update(id, dto as any);
   }
 
-  async updateStatus(id: string, status: OrderStatus) {
+  async confirmOrder(id: string) {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
     try {
-      const order = await queryRunner.manager.findOne(Order, {
-        where: { id },
-      });
-
+      const order = await queryRunner.manager.findOne(Order, { where: { id } });
       if (!order) {
         throw new NotFoundException(`Order not found with ID: ${id}`);
       }
+
+      if (order.status !== OrderStatus.PENDING) {
+        throw new BadRequestException('Only pending orders can be confirmed');
+      }
+
+      order.status = OrderStatus.PROCESSING;
+      await queryRunner.manager.save(order);
+
+      const existingDelivery = await queryRunner.manager.findOne(Delivery, {
+        where: { order_id: order.id },
+      });
+
+      if (!existingDelivery) {
+        const newDelivery = queryRunner.manager.create(Delivery, {
+          order_id: order.id,
+          delivery_method_id: order.delivery_method_id,
+          shipping_address: order.shipping_address,
+          status: DeliveryStatus.PENDING,
+        });
+        await queryRunner.manager.save(newDelivery);
+      }
+
+      await queryRunner.commitTransaction();
+      return { message: 'Order confirmed and delivery initiated successfully' };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async cancelOrder(id: string) {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const order = await queryRunner.manager.findOne(Order, { where: { id } });
+      if (!order) {
+        throw new NotFoundException(`Order not found with ID: ${id}`);
+      }
+
+      const finalizedStatuses = [OrderStatus.DELIVERED, OrderStatus.CANCELLED];
+      if (finalizedStatuses.includes(order.status)) {
+        throw new BadRequestException('Cannot cancel a finalized order');
+      }
+
+      order.status = OrderStatus.CANCELLED;
+      await queryRunner.manager.save(order);
 
       const delivery = await queryRunner.manager.findOne(Delivery, {
         where: { order_id: order.id },
       });
 
-      if (status === OrderStatus.PROCESSING) {
-        if (order.status !== OrderStatus.PENDING) {
-          throw new BadRequestException('Invalid status transition');
-        }
-
-        if (!delivery) {
-          const newDelivery = queryRunner.manager.create(Delivery, {
-            order_id: order.id,
-            delivery_method_id: order.delivery_method_id,
-            shipping_address: order.shipping_address,
-            status: DeliveryStatus.PENDING,
-          });
-
-          await queryRunner.manager.save(newDelivery);
-        }
-
-        order.status = OrderStatus.PROCESSING;
+      if (delivery) {
+        delivery.status = DeliveryStatus.CANCELLED;
+        delivery.cancelledAt = new Date();
+        await queryRunner.manager.save(delivery);
       }
-
-      else if (status === OrderStatus.CANCELLED) {
-        if (order.status === OrderStatus.DELIVERED) {
-          throw new BadRequestException('Cannot cancel delivered order');
-        }
-
-        if (delivery) {
-          delivery.status = DeliveryStatus.CANCELLED;
-          await queryRunner.manager.save(delivery);
-        }
-
-        order.status = OrderStatus.CANCELLED;
-      }
-
-      else {
-        order.status = status;
-      }
-
-      await queryRunner.manager.save(order);
 
       await queryRunner.commitTransaction();
-
-      return {
-        message: 'Order status updated successfully',
-      };
+      return { message: 'Order and delivery cancelled successfully' };
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;

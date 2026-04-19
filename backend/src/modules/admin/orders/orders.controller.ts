@@ -1,17 +1,14 @@
 import {
-  Body,
   Controller,
   Get,
   NotFoundException,
   Param,
   Patch,
-  Post,
   SetMetadata,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBody, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
-import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 import { FindManyOptions, FindOneOptions } from 'typeorm';
 import { UpdateOrderDto } from './dto/update-order.dto';
@@ -66,32 +63,23 @@ export class OrdersController extends BaseController<
     return { data: order };
   }
 
-  /**
-   * Update the status of an order.
-   */
-  @Patch('/update-status/:id')
+  @Patch('/confirm/:id')
   @ApiParam({ name: 'id', type: String })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        status: {
-          type: 'string',
-          enum: Object.values(OrderStatus),
-          example: OrderStatus.PROCESSING,
-        },
-      },
-      required: ['status'],
-    },
-  })
   @ApiResponse({
     status: 200,
-    description: 'Order status updated successfully',
+    description: 'Order confirmed and delivery created successfully',
   })
-  async updateStatus(
-    @Param('id') id: string,
-    @Body('status') status: OrderStatus,
-  ) {
-    return await this.ordersService.updateStatus(id, status);
+  async confirmOrder(@Param('id') id: string) {
+    return await this.ordersService.confirmOrder(id);
+  }
+
+  @Patch('/cancel/:id')
+  @ApiParam({ name: 'id', type: String })
+  @ApiResponse({
+    status: 200,
+    description: 'Order and associated delivery cancelled successfully',
+  })
+  async cancelOrder(@Param('id') id: string) {
+    return await this.ordersService.cancelOrder(id);
   }
 }

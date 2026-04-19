@@ -8,5 +8,6 @@
   [columns]="tableColumns"
   [fetch]="fetchData"
   [statusOptions]="statusOptions"
+  [enabledActions]="['edit', 'delete', 'cancel', 'accept']"
   (actionClick)="handleTableAction($event)"
 ></app-table-list>

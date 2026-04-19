@@ -84,6 +84,7 @@ export class AuthService {
 
       return {
         id: staff.id,
+        staff_code: staff.staffCode,
         type: staff.type,
         email: staff.email,
         name: staff.name,
