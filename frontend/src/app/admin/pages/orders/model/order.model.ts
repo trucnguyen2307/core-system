@@ -9,9 +9,26 @@ export enum OrderStatus {
   CANCELLED = 'CANCELLED',
 }
 
-export enum DeliveryType {
-  STANDARD = '1',
-  EXPRESS = '2',
+export enum DeliveryStatus {
+  PENDING = 'PENDING',
+  ASSIGNED = 'ASSIGNED',
+  PICKED = 'PICKED',
+  SHIPPING = 'SHIPPING',
+  DELIVERED = 'DELIVERED',
+  FAILED = 'FAILED',
+}
+
+export interface OrderDeliveries {
+  id: number;
+  order_id: string;
+  staff_id?: string | null;
+  staff_code?: string | null;
+  shipping_address?: string;
+  type: number | string;
+  status: DeliveryStatus;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+  staff?: OrderStaff;
 }
 
 export interface OrderUser {
@@ -20,6 +37,7 @@ export interface OrderUser {
   phone?: string;
   avatar?: string;
 }
+
 export interface OrderStaff {
   id: string;
   name: string;
@@ -49,11 +67,11 @@ export interface Order {
   user_id: string;
   shipping_address: string;
   status: OrderStatus;
-  delivery_type: DeliveryType;
   total_amount: number;
   createdAt: string | Date;
   updatedAt: string | Date;
   user?: OrderUser;
   staff?: OrderStaff;
+  deliveries: OrderDeliveries[];
   order_items?: OrderItem[];
 }

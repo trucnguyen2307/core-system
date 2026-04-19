@@ -34,12 +34,12 @@ export class StaffSeed {
 
     const rawStaffs: Array<Partial<Staff>> = [
       {
-        staffCode: 'ADM001', // Mã Admin
+        staffCode: 'ADM001',
         name: 'Administrators',
         email: 'admin@gmail.com',
         password: 'admin#123',
         role: adminRole,
-        type: AccountType.ADMIN, // Chỉ duy nhất tài khoản này là ADMIN
+        type: AccountType.ADMIN,
         status: AccountStatus.ACTIVE,
       },
       {

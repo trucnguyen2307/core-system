@@ -9,7 +9,7 @@ import Swal from 'sweetalert2';
 import { StaffService } from '@admin/pages/staff/service/staff.service';
 import { User } from '@admin/pages/users/model/user.model';
 import { UserService } from '@admin/pages/users/service/user.service';
-import { DeliveryType, Order, OrderStatus } from '../model/order.model';
+import { Order, OrderStatus } from '../model/order.model';
 import { OrderService } from '../service/order.service';
 import { NgIconsModule } from '@ng-icons/core';
 
@@ -32,15 +32,21 @@ export class OrderDetail {
   users = signal<User[]>([]);
   orderId = signal<string | null>(null);
   currentOrder = signal<Order | null>(null);
+  private actualStaffId = signal<string | null>(null);
+
+  currentUser = computed(() => {
+    const data = localStorage.getItem('user_data');
+    return data ? JSON.parse(data) : null;
+  });
 
   private readonly formModelDefaults = {
     order_code: '',
     total_amount: 0,
     shipping_address: '',
-    delivery_type: DeliveryType.STANDARD as DeliveryType,
     status: OrderStatus.PENDING as OrderStatus,
-    staff_id: null as string | null,
-    user_id: '' as string,
+    staff_id: '',
+    delivery_staff: '',
+    user_id: '',
   };
 
   readonly fields = computed<GenericFormField<typeof this.formModelDefaults>[]>(() => [
@@ -51,20 +57,16 @@ export class OrderDetail {
       readonly: true,
     },
     {
-      key: 'shipping_address',
-      label: 'Shipping Address',
-      type: 'textarea',
-      required: true,
+      key: 'total_amount',
+      label: 'Total Amount',
+      type: 'number',
+      readonly: true,
     },
     {
-      key: 'delivery_type',
-      label: 'Delivery Type',
-      type: 'select',
+      key: 'shipping_address',
+      label: 'Shipping Address',
+      type: 'text',
       required: true,
-      options: [
-        { label: 'Standard', value: DeliveryType.STANDARD },
-        { label: 'Express', value: DeliveryType.EXPRESS },
-      ],
     },
     {
       key: 'status',
@@ -82,22 +84,21 @@ export class OrderDetail {
     },
     {
       key: 'staff_id',
-      label: 'Assigned Staff',
-      type: 'select',
-      options: [
-        { label: '-- Unassigned --', value: null },
-        ...this.staffs().map((s) => ({ label: s.name ?? 'Unknown Staff', value: s.id })),
-      ],
+      label: 'Order Handler',
+      type: 'text',
+      readonly: true,
+    },
+    {
+      key: 'delivery_staff',
+      label: 'Shipper',
+      type: 'text',
+      readonly: true,
     },
     {
       key: 'user_id',
-      label: 'Customer (Buyer)',
-      type: 'select',
+      label: 'Customer',
+      type: 'text',
       readonly: true,
-      options: this.users().map((u) => ({
-        label: u.fullName,
-        value: u.id,
-      })),
     },
   ]);
 
@@ -105,10 +106,10 @@ export class OrderDetail {
     order_code: [{ value: '', disabled: true }],
     total_amount: [{ value: 0, disabled: true }],
     shipping_address: ['', [Validators.required]],
-    delivery_type: [DeliveryType.STANDARD, [Validators.required]],
     status: [OrderStatus.PENDING, [Validators.required]],
-    staff_id: [null as string | null],
-    user_id: ['', [Validators.required]],
+    staff_id: [{ value: '', disabled: true }],
+    delivery_staff: [{ value: '', disabled: true }],
+    user_id: [{ value: '', disabled: true }],
     items: this.fb.array([]),
   });
 
@@ -129,33 +130,60 @@ export class OrderDetail {
     if (id) {
       this.orderId.set(id);
       this.loadOrderData(id);
-    } else {
-      this.router.navigate(['/admin/orders']);
     }
+
+    this.form.get('status')?.valueChanges.subscribe(() => {
+      const user = this.currentUser();
+      if (user) {
+        this.actualStaffId.set(user.id);
+        this.form.patchValue({
+          staff_id: user.name || user.fullName || 'Current User',
+        });
+      }
+    });
+  }
+
+  getLatestDelivery(order: Order) {
+    if (!order?.deliveries || !Array.isArray(order.deliveries) || !order.deliveries.length)
+      return null;
+    return [...order.deliveries].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    )[0];
+  }
+
+  getItemDisplay(index: number) {
+    return this.itemsArray.at(index).get('product')?.value;
   }
 
   private loadOrderData(id: string) {
     this.loading.set(true);
     this.orderService.getById(id).subscribe({
       next: (res: any) => {
-        const orderData = (res.data || res) as Order;
-        console.log(orderData);
+        const orderData = (res.data?.data || res.data || res) as Order;
         this.currentOrder.set(orderData);
+
+        const latestDelivery = this.getLatestDelivery(orderData);
+        const shipperName = latestDelivery?.staff?.name || 'Not Assigned';
+
+        const customer = this.users().find((u) => u.id === orderData.user_id);
+        const customerName = customer
+          ? customer.fullName
+          : orderData.user?.fullName || 'Unknown Customer';
+
+        this.actualStaffId.set(orderData.staff_id);
 
         this.form.patchValue({
           order_code: orderData.order_code,
           total_amount: orderData.total_amount,
           shipping_address: orderData.shipping_address,
-          delivery_type: orderData.delivery_type,
           status: orderData.status,
-          staff_id: orderData.staff?.id ?? orderData.staff_id,
-          user_id: orderData.user?.id ?? orderData.user_id,
+          staff_id: orderData.staff?.name || 'Unassigned',
+          delivery_staff: shipperName,
+          user_id: customerName,
         });
 
         this.itemsArray.clear();
-        const itemsList = orderData.order_items || [];
-
-        itemsList.forEach((item) => {
+        (orderData.order_items || []).forEach((item) => {
           this.itemsArray.push(
             this.fb.group({
               product_id: [item.product_id],
@@ -165,17 +193,11 @@ export class OrderDetail {
             }),
           );
         });
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.error(err);
-        this.loading.set(false);
-      },
-    });
-  }
 
-  getItemDisplay(index: number) {
-    return this.itemsArray.at(index).get('product')?.value;
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
   }
 
   onSubmit() {
@@ -186,16 +208,15 @@ export class OrderDetail {
 
     const payload: Partial<Order> = {
       shipping_address: rawData.shipping_address ?? '',
-      delivery_type: rawData.delivery_type as DeliveryType,
       status: rawData.status as OrderStatus,
-      staff_id: rawData.staff_id,
-      user_id: rawData.user_id as string,
+      staff_id: this.actualStaffId(),
+      user_id: this.currentOrder()?.user_id ?? '',
     };
 
     this.orderService.edit(this.orderId()!, payload).subscribe({
       next: () => {
         this.loading.set(false);
-        Swal.fire('Success', 'Order has been updated successfully', 'success');
+        Swal.fire('Success', 'Order updated successfully', 'success');
         this.router.navigate(['/admin/orders']);
       },
       error: () => {

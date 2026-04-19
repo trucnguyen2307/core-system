@@ -1,4 +1,4 @@
-import { Controller, SetMetadata } from '@nestjs/common';
+import { Controller, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
 import { OrderItem } from './order-items.entity';
@@ -7,10 +7,11 @@ import { CreateOrderItemDto } from './dto/create-order-items.dto';
 import { UpdateOrderItemDto } from './dto/update-order-items.dto';
 import { FindManyOptions, FindOneOptions } from 'typeorm';
 import { Order } from '../orders/orders.entity';
+import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 
 @ApiTags('Order Items')
-@ApiBearerAuth()
-@SetMetadata('OrderItem', 'ORDER_ITEM')
+@UseGuards(JwtAdminAuthGuard)
+@SetMetadata('entity', 'ORDER_ITEM')
 @Controller('/admin/order-items')
 export class OrderItemsController extends BaseController<
   OrderItem,

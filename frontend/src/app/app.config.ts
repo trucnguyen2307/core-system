@@ -43,7 +43,9 @@ import {
   heroUser,
   heroArchiveBox,
   heroListBullet,
-  heroArrowPath
+  heroArrowPath,
+  heroCheck,
+  heroXMark,
 } from '@ng-icons/heroicons/outline';
 
 export const appConfig: ApplicationConfig = {
@@ -85,7 +87,9 @@ export const appConfig: ApplicationConfig = {
       heroUser,
       heroArchiveBox,
       heroListBullet,
-      heroArrowPath
+      heroArrowPath,
+      heroCheck,
+      heroXMark,
     }),
 
     provideCharts(withDefaultRegisterables()),

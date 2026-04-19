@@ -308,6 +308,26 @@
                             ></ng-icon>
                           </button>
                         }
+
+                        @if (actions.includes('accept')) {
+                          <button
+                            (click)="handleAction('accept', item)"
+                            title="Accept"
+                            class="text-green-600 hover:bg-green-600 hover:text-white w-9 h-9 flex items-center justify-center rounded-xl transition-all cursor-pointer"
+                          >
+                            <ng-icon name="heroCheck"></ng-icon>
+                          </button>
+                        }
+
+                        @if (actions.includes('cancel')) {
+                          <button
+                            (click)="handleAction('cancel', item)"
+                            title="Cancel"
+                            class="text-orange-500 hover:bg-orange-500 hover:text-white w-9 h-9 flex items-center justify-center rounded-xl transition-all cursor-pointer"
+                          >
+                            <ng-icon name="heroXMark"></ng-icon>
+                          </button>
+                        }
                       </div>
                     }
                     @default {

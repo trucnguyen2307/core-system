@@ -1,7 +1,7 @@
 import { Component, inject, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { DeliveryType, Order, OrderStatus } from '../model/order.model';
+import { Order, OrderStatus } from '../model/order.model';
 import { TableListComponent } from '@admin/components/table-list/table-list';
 import {
   TableActionEvent,
@@ -30,19 +30,6 @@ export class OrderList {
       label: 'Customer',
       options: [],
     },
-    {
-      key: 'staff_id',
-      label: 'Staff',
-      options: [],
-    },
-    {
-      key: 'delivery_type',
-      label: 'Delivery',
-      options: [
-        { label: 'Standard', value: '1' },
-        { label: 'Express', value: '2' },
-      ],
-    },
   ]);
 
   @ViewChild(TableListComponent) private table?: TableListComponent<Order>;
@@ -51,17 +38,9 @@ export class OrderList {
     this.ordersService.paginate(params).pipe(
       tap((res) => {
         if (res.data) {
-          const staffMap = new Map<string, { label: string; value: any }>();
           const userMap = new Map<string, { label: string; value: any }>();
 
           res.data.forEach((order) => {
-            if (order.staff) {
-              staffMap.set(order.staff.id, {
-                label: order.staff.name,
-                value: order.staff.id,
-              });
-            }
-
             if (order.user) {
               userMap.set(order.user.id, {
                 label: order.user.fullName,
@@ -70,34 +49,22 @@ export class OrderList {
             }
           });
 
-          const staffOptions = Array.from(staffMap.values());
           const userOptions = Array.from(userMap.values());
 
           this.orderFilters.update((filters) =>
             filters.map((f) => {
-              if (f.key === 'staff_id') {
-                return {
-                  ...f,
-                  options: [
-                    ...f.options,
-                    ...staffOptions.filter(
-                      (newOpt) => !f.options.some((existing) => existing.value === newOpt.value),
-                    ),
-                  ],
-                };
-              }
-
               if (f.key === 'user_id') {
                 return {
                   ...f,
                   options: [
                     ...f.options,
                     ...userOptions.filter(
-                      (newOpt) => !f.options.some((existing) => existing.value === newOpt.value),
+                      (newOpt) => !f.options.some((e) => e.value === newOpt.value),
                     ),
                   ],
                 };
               }
+
               return f;
             }),
           );
@@ -127,16 +94,6 @@ export class OrderList {
       value: (row: Order) => row.user?.fullName || '',
     },
     {
-      key: 'staff',
-      label: 'Assigned Staff',
-      type: 'text',
-      align: 'center',
-      value: (row: Order) => {
-        if (row.staff) return row.staff.name;
-        return row.staff_code ? `Ex-Staff (${row.staff_code})` : 'Unassigned';
-      },
-    },
-    {
       key: 'total_amount',
       label: 'Total Amount',
       type: 'text',
@@ -148,37 +105,10 @@ export class OrderList {
         }).format(row.total_amount),
     },
     {
-      key: 'delivery_type',
-      label: 'Shipping Method',
-      type: 'badge',
-      align: 'center',
-      value: (row: Order) => {
-        const DeliveryLabels: Record<string, string> = {
-          '1': 'Standard',
-          '2': 'Express',
-        };
-        return DeliveryLabels[row.delivery_type.toString()] || 'N/A';
-      },
-    },
-    {
       key: 'status',
-      label: 'Status',
+      label: 'Order Status',
       type: 'status',
       align: 'center',
-    },
-    {
-      key: 'createdAt',
-      label: 'Date of Purchase',
-      type: 'text',
-      align: 'center',
-      value: (row: Order) =>
-        new Date(row.createdAt).toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'short',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
     },
     {
       key: 'actions',

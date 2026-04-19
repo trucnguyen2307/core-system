@@ -45,11 +45,15 @@ export const ADMIN_ROUTES: Routes = [
             (m) => m.PAYMENT_HISTORY_ROUTES,
           ),
       },
-<<<<<<< Updated upstream
       {
         path: 'orders-refund',
         loadChildren: () =>
           import('./pages/order-refunds/order-refund.routes').then((m) => m.ORDER_REFUND_ROUTES),
+      },
+      {
+        path: 'deliveries',
+        loadChildren: () =>
+          import('./pages/deliverires/delivery.routes').then((m) => m.DELIVERY_ROUTES),
       },
       {
         path: 'users',
@@ -59,8 +63,6 @@ export const ADMIN_ROUTES: Routes = [
         path: 'profile',
         loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfileComponent),
       },
-=======
->>>>>>> Stashed changes
     ],
   },
 ];

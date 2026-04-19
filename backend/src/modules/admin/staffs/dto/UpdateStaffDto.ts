@@ -8,6 +8,7 @@ import {
   IsString,
 } from 'class-validator';
 import { AccountStatus } from 'src/common/enums/account-status.enum';
+import { AccountType } from 'src/common/enums/account-type.enum';
 
 export class UpdateStaffDto {
   @ApiProperty({ example: 'John Doe' })
@@ -19,6 +20,14 @@ export class UpdateStaffDto {
   @IsEmail()
   @IsOptional()
   email?: string;
+
+  @ApiProperty({
+    enum: AccountType,
+    default: AccountType.STAFF,
+  })
+  @IsEnum(AccountType)
+  @IsOptional()
+  type: AccountType = AccountType.STAFF;
 
   @ApiProperty({ example: 'currentPassword123' })
   @IsString()

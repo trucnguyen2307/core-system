@@ -34,7 +34,7 @@ export class SidebarComponent {
     {
       icon: 'heroCube',
       label: 'Catalog',
-      module: 'products',
+      module: 'catalog',
       children: [
         { icon: 'heroTag', label: 'Categories', route: '/admin/categories', module: 'categories' },
         { icon: 'heroArchiveBox', label: 'Products', route: '/admin/products', module: 'products' },
@@ -43,17 +43,18 @@ export class SidebarComponent {
     { icon: 'heroUsers', label: 'Staff', route: '/admin/staffs', module: 'staffs' },
     { icon: 'heroShieldCheck', label: 'Permissions', route: '/admin/roles', module: 'roles' },
     { icon: 'heroUser', label: 'Users', route: '/admin/users', module: 'users' },
+    { icon: 'heroUser', label: 'Deliverires', route: '/admin/deliveries', module: 'delivery' },
     {
       icon: 'heroShoppingCart',
       label: 'Orders',
-      module: 'orders',
+      module: 'orders-parent',
       children: [
         { icon: 'heroListBullet', label: 'Order List', route: '/admin/orders', module: 'orders' },
         {
           icon: 'heroArrowPath',
           label: 'Order Refund',
           route: '/admin/orders-refund',
-          module: 'orders',
+          module: 'orders-refund',
         },
       ],
     },
@@ -63,18 +64,6 @@ export class SidebarComponent {
       route: '/admin/payment-history',
       module: 'payment-history',
     },
-<<<<<<< Updated upstream
-=======
-    { icon: 'heroUser', label: 'Người dùng', route: '/admin/users', module: 'users' },
-    { icon: 'heroCube', label: 'Sản phẩm', route: '/admin/products', module: 'products' },
-    { icon: 'heroShoppingCart', label: 'Đơn hàng', route: '/admin/orders', module: 'orders' },
-    {
-      icon: 'heroCreditCard',
-      label: 'Lịch sử thanh toán',
-      route: '/admin/payment-history',
-      module: 'payment-history',
-    },
->>>>>>> Stashed changes
   ];
 
   constructor() {
@@ -88,39 +77,50 @@ export class SidebarComponent {
     });
   }
 
+  /**
+   * Filter menu items based on user permissions, including recursive checks for child modules
+   */
   menuItems = computed(() => {
-    const userModules = this.authService.userModules();
-<<<<<<< Updated upstream
-    const filterItem = (item: MenuItem): boolean => {
-      if (item.children) {
-        const filteredChildren = item.children.filter((child) => filterItem(child));
-        return filteredChildren.length > 0;
+    const userModules = this.authService.userModules() || [];
+    const publicModules = ['dashboard'];
+
+    const hasPermission = (moduleName: string) =>
+      publicModules.includes(moduleName) || userModules.includes(moduleName);
+
+    const filterRecursive = (item: MenuItem): MenuItem | null => {
+      if (item.children && item.children.length > 0) {
+        const filteredChildren = item.children
+          .map((child) => filterRecursive(child))
+          .filter((child): child is MenuItem => child !== null);
+
+        if (hasPermission(item.module) || filteredChildren.length > 0) {
+          return {
+            ...item,
+            children: filteredChildren.length > 0 ? filteredChildren : undefined,
+          };
+        }
+        return null;
       }
-      const publicModules = ['dashboard', 'products', 'categories'];
-      return publicModules.includes(item.module) || userModules.includes(item.module);
+
+      return hasPermission(item.module) ? item : null;
     };
-    return this.allMenuItems.filter((item) => filterItem(item));
-=======
 
-    return this.allMenuItems.filter((item) => {
-      if (
-        item.module === 'dashboard' ||
-        item.module === 'products' ||
-        item.module === 'categories' ||
-        item.module === 'payment-history'
-      )
-        return true;
-
-      return userModules.includes(item.module);
-    });
->>>>>>> Stashed changes
+    return this.allMenuItems
+      .map((item) => filterRecursive(item))
+      .filter((item): item is MenuItem => item !== null);
   });
 
+  /**
+   * Identify if any sub-item of the given menu is currently active in the router
+   */
   isChildActive(item: MenuItem): boolean {
     if (!item.children) return false;
     return item.children.some((child) => this.router.url.includes(child.route || ''));
   }
 
+  /**
+   * Handle the collapse/expand state of the main sidebar
+   */
   toggleSidebar() {
     this.isCollapsed.update((v) => !v);
     if (this.isCollapsed()) {
@@ -129,6 +129,9 @@ export class SidebarComponent {
     }
   }
 
+  /**
+   * Manage submenu expansion specifically for items with children
+   */
   toggleSubmenu(label: string, event: Event) {
     event.preventDefault();
     event.stopPropagation();
@@ -136,22 +139,34 @@ export class SidebarComponent {
     this.expandedMenu.update((current) => (current === label ? null : label));
   }
 
+  /**
+   * Trigger visibility of the user information dropdown
+   */
   toggleUserMenu() {
     if (!this.isCollapsed()) this.showUserMenu = !this.showUserMenu;
   }
 
+  /**
+   * Close user menu when clicking outside of the profile section
+   */
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
     const target = event.target as HTMLElement;
     if (!target.closest('.user-profile-section')) this.showUserMenu = false;
   }
 
+  /**
+   * Execute logout flow and redirect based on the user's role
+   */
   logout() {
     const userRole = this.authService.currentUser()?.role?.name;
     const redirectUrl = userRole === 'Admin' ? '/admin/login' : '/staff/login';
     this.authService.logout('/admin/auth/logout', redirectUrl).subscribe();
   }
 
+  /**
+   * Navigate to the profile settings page
+   */
   profile() {
     this.router.navigateByUrl('/admin/profile');
     this.showUserMenu = false;

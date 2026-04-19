@@ -1,5 +1,6 @@
 // src/modules/admin/orders/orders.controller.ts
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -8,9 +9,17 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   SetMetadata,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiBody, ApiResponse, ApiTags, ApiParam } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiResponse,
+  ApiTags,
+  ApiParam,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
 import { Order } from './orders.entity';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -18,8 +27,10 @@ import { UpdateOrderDto } from './dto/update-order.dto';
 import { OrdersService } from './orders.service';
 import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { FindManyOptions, FindOneOptions } from 'typeorm';
+import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 
 @ApiTags('Orders')
+@UseGuards(JwtAdminAuthGuard)
 @SetMetadata('entity', 'ORDER')
 @Controller('/admin/orders')
 export class OrdersController extends BaseController<
@@ -43,7 +54,13 @@ export class OrdersController extends BaseController<
    * Configure relations for fetching multiple orders.
    */
   protected override getFindAllOptions(): FindManyOptions<Order> {
-    return { relations: { order_items: true, staff: true, user: true } };
+    return {
+      relations: {
+        order_items: true,
+        user: true,
+        deliveries: true,
+      },
+    };
   }
 
   /**
@@ -52,7 +69,7 @@ export class OrdersController extends BaseController<
   protected override getFindOneOptions(id: string): FindOneOptions<Order> {
     return {
       where: { id: id as any },
-      relations: ['staff', 'user', 'order_items', 'order_items.product'],
+      relations: ['user', 'order_items', 'order_items.product', 'deliveries'],
     };
   }
 

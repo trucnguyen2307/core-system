@@ -1,5 +1,4 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
 import {
   IsEmail,
   IsEnum,
@@ -10,8 +9,14 @@ import {
   MinLength,
 } from 'class-validator';
 import { AccountStatus } from 'src/common/enums/account-status.enum';
+import { AccountType } from 'src/common/enums/account-type.enum';
 
 export class CreateStaffDto {
+  @ApiProperty({ example: 'ST101' })
+  @IsString()
+  @IsNotEmpty()
+  staffCode: string;
+
   @ApiProperty({ example: 'John Doe' })
   @IsString()
   @IsNotEmpty()
@@ -21,6 +26,14 @@ export class CreateStaffDto {
   @IsEmail()
   @IsNotEmpty()
   email: string;
+
+  @ApiProperty({
+    enum: AccountType,
+    default: AccountType.STAFF,
+  })
+  @IsEnum(AccountType)
+  @IsOptional()
+  type: AccountType = AccountType.STAFF;
 
   @ApiProperty({ example: '12345678' })
   @IsString()
@@ -34,13 +47,15 @@ export class CreateStaffDto {
   confirmPassword: string;
 
   @ApiProperty({ example: 1 })
-  @Type(() => Number)
   @IsNumber()
   @IsNotEmpty()
   role_id: number;
 
-  @ApiProperty({ example: AccountStatus.ACTIVE })
+  @ApiProperty({
+    enum: AccountStatus,
+    default: AccountStatus.ACTIVE,
+  })
   @IsEnum(AccountStatus)
   @IsOptional()
-  status?: AccountStatus = AccountStatus.ACTIVE;
+  status: AccountStatus = AccountStatus.ACTIVE;
 }

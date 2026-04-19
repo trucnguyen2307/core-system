@@ -20,14 +20,15 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { JwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
 import { BaseController } from 'src/common/base/base.controller';
 import { CreateProductDto } from './dto/CreateProductDto';
 import { UpdateProductDto } from './dto/UpdateProductDto';
 import { Product } from './entities/product.entity';
 import { ProductsService } from './products.service';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 @ApiTags('Admin - Products')
+@UseGuards(JwtAdminAuthGuard)
 @SetMetadata('entity', 'PRODUCT')
 @Controller('admin/products')
 export class ProductsController extends BaseController<

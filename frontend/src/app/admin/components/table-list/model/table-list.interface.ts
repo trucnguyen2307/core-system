@@ -14,7 +14,7 @@ export interface TableColumn<T = any> {
 }
 
 export interface TableActionEvent<T = any> {
-  action: 'edit' | 'delete' | 'add' | 'block' | 'sort';
+  action: 'edit' | 'delete' | 'add' | 'block' | 'sort' | 'accept' | 'cancel';
   item?: T;
   value?: number;
 }

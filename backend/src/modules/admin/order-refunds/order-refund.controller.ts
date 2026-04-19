@@ -1,4 +1,11 @@
-import { Body, Controller, Param, Patch, SetMetadata } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Param,
+  Patch,
+  SetMetadata,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiParam, ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
 import { OrderRefund } from './order-refund.entity';
@@ -6,9 +13,10 @@ import { CreateOrderReufundDto } from './dto/create-order-items.dto';
 import { UpdateOrderRefundDto } from './dto/update-order-items.dto';
 import { OrderRefundService } from './order-refund.service';
 import { OrderRefundStatus } from 'src/common/enums/order-refund-status.enum';
+import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 
 @ApiTags('Order Refund')
-@ApiBearerAuth()
+@UseGuards(JwtAdminAuthGuard)
 @SetMetadata('OrderRefund', 'ORDER_REFUND')
 @Controller('/admin/order-refunds')
 export class OrderRefundController extends BaseController<

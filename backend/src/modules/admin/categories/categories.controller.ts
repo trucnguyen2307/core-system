@@ -16,15 +16,15 @@ import { Category } from './entities/category.entity';
 
 import { CreateCategoryDto } from './dto/CreateCategoryDto';
 import { UpdateCategoryDto } from './dto/UpdateCategoryDto';
-import { JwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CategoriesService } from './categories.service';
+import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 
 @ApiTags('Admin - Categories')
+@UseGuards(JwtAdminAuthGuard)
 @Controller('admin/categories')
 @ApiBearerAuth()
 @SetMetadata('entity', 'CATEGORY')
-@UseGuards(JwtAuthGuard)
 export class CategoriesController extends BaseController<
   Category,
   CreateCategoryDto,

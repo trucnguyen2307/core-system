@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { JwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
 import { AuthModule } from './auth/auth.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { RolesModule } from './roles/roles.module';
@@ -13,6 +12,9 @@ import { ProductsModule } from './products/products.module';
 import { PaymentsModule } from './payment/payments.module';
 import { UsersModule } from './users/user.module';
 import { OrderRefundModule } from './order-refunds/order-refund.module';
+import { DeliveryModule } from './deliveries/deliveries.module';
+import { DeliveryMethodModule } from './delivery-methods/delivery-method.module';
+import { PaymentMethodModule } from './payment-methods/payment-methods.module';
 
 @Module({
   imports: [
@@ -27,17 +29,16 @@ import { OrderRefundModule } from './order-refunds/order-refund.module';
     ProductsModule,
     PaymentsModule,
     UsersModule,
+    DeliveryModule,
+    DeliveryMethodModule,
+    PaymentMethodModule,
   ],
-  providers: [
-    {
-      provide: APP_GUARD,
-      useClass: JwtAuthGuard,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: PermissionGuard,
-    },
-  ],
+  // providers: [
+  //   {
+  //     provide: APP_GUARD,
+  //     useClass: PermissionGuard,
+  //   },
+  // ],
   exports: [
     AuthModule,
     RolesModule,

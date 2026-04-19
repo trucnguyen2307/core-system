@@ -15,6 +15,7 @@ export interface Role {
 export interface Staff {
   id: string;
   email: string;
+  staffCode: string;
   name: string | null;
   sort: number;
   type: string | null;

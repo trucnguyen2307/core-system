@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { Repository, DataSource, FindManyOptions } from 'typeorm';
 import { BaseService } from 'src/common/base/base.service';
 import { Order } from './orders.entity';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -14,6 +14,7 @@ import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { Product } from '../products/entities/product.entity';
 import { DeliveryType } from 'src/common/enums/delivery-type.enum';
 import { OrderItem } from '../order-item/order-items.entity';
+import { Staff } from '../staffs/staffs.entity';
 
 @Injectable()
 export class OrdersService extends BaseService<Order, string> {
@@ -26,7 +27,6 @@ export class OrdersService extends BaseService<Order, string> {
   ) {
     super(ordersRepository);
   }
-
   /**
    * Create a new order with transaction handling.
    * - Validates input items
@@ -127,7 +127,7 @@ export class OrdersService extends BaseService<Order, string> {
     }
 
     order.status = status;
-    const updatedOrder = await this.ordersRepository.save(order);
+    await this.ordersRepository.save(order);
 
     return {
       message: 'Order status updated successfully',
