@@ -7,9 +7,28 @@ export const CLIENT_ROUTES: Routes = [
       import('./layout/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
     children: [
       {
-        path: '', // Để rỗng tức là mặc định vào localhost:4200 sẽ nạp trang này
+        path: '',
+        pathMatch: 'full',
         loadComponent: () =>
           import('./pages/home-page/homepage.component').then((m) => m.HomepageComponent),
+      },
+      {
+        path: 'product-category',
+        loadComponent: () =>
+          import('./pages/product-category/product-category.component').then(
+            (m) => m.ProductCategoryComponent,
+          ),
+      },
+      {
+        path: 'product-detail/:id',
+        loadComponent: () =>
+          import('./pages/product-detail/product-detail.component').then(
+            (m) => m.ProductDetailComponent,
+          ),
+      },
+      {
+        path: 'login',
+        loadComponent: () => import('./pages/login/login.component').then((m) => m.LoginComponent),
       },
     ],
   },

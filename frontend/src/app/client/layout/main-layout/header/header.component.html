@@ -70,28 +70,18 @@
 
           <!-- Two Link Option -->
           <li class="dropdown">
-            <a href="#." class="dropdown-toggle" data-toggle="dropdown">Product Category</a>
+            <a routerLink="/product-category"> Product Category </a>
             <div class="dropdown-menu two-option">
               <div class="row">
                 <ul class="col-sm-6">
                   <li><a href="index-2.html"> Summer Store</a></li>
                   <li><a href="index-2.html"> Sarees</a></li>
                   <li><a href="index-2.html"> Kurtas</a></li>
-                  <li><a href="index-2.html"> Shorts & tshirts</a></li>
-                  <li><a href="index-2.html"> Winter wear</a></li>
-                  <li><a href="index-2.html"> Jeans</a></li>
-                  <li><a href="index-2.html"> Bra</a></li>
-                  <li><a href="index-2.html"> Babydools</a></li>
                 </ul>
                 <ul class="col-sm-6">
                   <li><a href="index-2.html"> Deodornts</a></li>
                   <li><a href="index-2.html"> Skin care</a></li>
                   <li><a href="index-2.html"> Make up</a></li>
-                  <li><a href="index-2.html"> Watch</a></li>
-                  <li><a href="index-2.html"> Siting bags</a></li>
-                  <li><a href="index-2.html"> Totes</a></li>
-                  <li><a href="index-2.html"> Gold rings</a></li>
-                  <li><a href="index-2.html"> Jewellery</a></li>
                 </ul>
               </div>
             </div>
@@ -105,11 +95,11 @@
         <ul class="navbar-right">
           <!-- USER INFO -->
           <li>
-            <a href="login.html"><i class="lnr lnr-user"></i> </a>
+            <a [routerLink]="['/login']"><i class="lnr lnr-user"></i> </a>
           </li>
           <!-- USER BASKET -->
           <li>
-            <a id="cd-menu-trigger" href="#0"
+            <a id="cd-menu-trigger" href="#"
               ><i class="lnr lnr-cart"></i><span class="c-no">2</span>
             </a>
           </li>

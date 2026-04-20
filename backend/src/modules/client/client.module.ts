@@ -1,9 +1,16 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
+import { ClientProductsModule } from './products/product.module';
+import { ClientCategoriesModule } from './categories/categories.module';
 import { OrdersModule } from './orders/order.module';
 
 @Module({
-  imports: [AuthModule, OrdersModule],
+  imports: [
+    AuthModule,
+    ClientProductsModule,
+    ClientCategoriesModule,
+    OrdersModule,
+  ],
   exports: [AuthModule],
 })
 export class ClientModule {}
