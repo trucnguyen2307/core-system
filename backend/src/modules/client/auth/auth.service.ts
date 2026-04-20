@@ -72,21 +72,7 @@ export class AuthService {
 
     return { accessToken, refreshToken };
   }
-
-  async login(email: string, password: string, req: Request, res: Response) {
-    const user = await this.userRepository.findOne({
-      where: { email },
-    });
-
-    if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
+  private async handleAuthSuccess(user: User, req: Request, res: Response) {
     const payload = {
       id: user.id,
       email: user.email,
@@ -94,10 +80,8 @@ export class AuthService {
     };
 
     const { accessToken, refreshToken } = await this.generateTokens(payload);
-
     const parser = new UAParser(req.headers['user-agent']);
     const ua = parser.getResult();
-
     const tokenHash = crypto
       .createHash('sha256')
       .update(refreshToken)
@@ -137,6 +121,62 @@ export class AuthService {
     return {
       accessToken,
       refreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        avatar: user.avatar,
+      },
     };
   }
+
+  // ================= PUBLIC METHODS =================
+
+ 
+  async login(email: string, password: string, req: Request, res: Response) {
+    const user = await this.userRepository.findOne({ where: { email } });
+
+    if (!user) {
+      throw new UnauthorizedException('Tài khoản không tồn tại');
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      throw new UnauthorizedException('Mật khẩu không chính xác');
+    }
+
+    await this.userRepository.update(user.id, { lastLoginAt: new Date() });
+
+    return this.handleAuthSuccess(user, req, res);
+  }
+
+
+async register(userData: any, req: Request, res: Response) {
+  const { email, password, fullName, phone, address } = userData;
+
+  const existingUser = await this.userRepository.findOne({ where: { email } });
+  if (existingUser) {
+    throw new BadRequestException('Email này đã được sử dụng');
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  const hashedPassword = await bcrypt.hash(password, salt);
+
+  const newUser = this.userRepository.create({
+    email,
+    password: hashedPassword,
+    fullName: fullName || email.split('@')[0], 
+    phone: phone,
+    address: address,
+    status: 'ACTIVE' as any,
+  });
+
+  const savedUser = await this.userRepository.save(newUser);
+
+  return {
+    status: 'success',
+    message: 'Đăng ký thành công',
+    user: { email: savedUser.email }
+  };
+}
 }

@@ -1,3 +1,4 @@
+import { clientGuestGuard } from '@/auth/client-guest.guard';
 import { Routes } from '@angular/router';
 
 export const CLIENT_ROUTES: Routes = [
@@ -28,6 +29,7 @@ export const CLIENT_ROUTES: Routes = [
       },
       {
         path: 'login',
+        canActivate: [clientGuestGuard],
         loadComponent: () => import('./pages/login/login.component').then((m) => m.LoginComponent),
       },
       {

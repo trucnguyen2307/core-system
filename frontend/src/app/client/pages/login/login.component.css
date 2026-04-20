@@ -1,0 +1,204 @@
+/* Container bao phủ toàn màn hình */
+.auth-page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    padding: 20px;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+.auth-card-main {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100%;
+    max-width: 1400px !important;
+    height: auto !important;
+    min-height: 650px !important;
+    background: #ffffff !important;
+    border-radius: 24px !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15) !important;
+    overflow: hidden !important;
+    position: relative;
+}
+
+
+.auth-side-panel {
+    width: 40% !important;
+    background: #161d2f !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 40px !important;
+    color: #ffffff !important;
+    text-align: center !important;
+    z-index: 1;
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 0% 100%);
+}
+
+.auth-side-panel h3 {
+    font-size: 28px;
+    margin-bottom: 20px;
+    color: #f1f5f9 !important;
+    font-weight: 700;
+}
+
+.auth-side-panel button {
+    padding: 12px 30px;
+    background: transparent;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    border-radius: 50px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.auth-side-panel button:hover {
+    background: #ffffff;
+    color: #161d2f;
+}
+
+
+.auth-form-panel {
+    width: 60% !important;
+    background: #ffffff !important;
+    padding: 50px 60px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+}
+
+.auth-form-panel h2 {
+    font-size: 30px !important;
+    font-weight: 800 !important;
+    color: #1e293b !important;
+    margin-bottom: 25px !important;
+}
+
+
+.auth-input-group {
+    margin-bottom: 15px !important;
+    position: relative;
+}
+
+.auth-input-group input {
+    width: 100% !important;
+    padding: 14px 16px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    background: #f8fafc !important;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.auth-input-group input:focus {
+    border-color: #000000 !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.05);
+}
+
+
+.auth-btn-primary {
+    width: 100% !important;
+    padding: 16px !important;
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: transform 0.2s ease, background 0.3s ease;
+}
+
+.auth-btn-primary:hover {
+    background: #262626;
+}
+
+.auth-btn-primary:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+
+.error-msg {
+    color: #ef4444 !important;
+    font-size: 13px !important;
+    font-weight: 500;
+    margin-bottom: 15px;
+    display: block;
+}
+
+
+.social-auth-section {
+    margin-top: 30px;
+}
+
+.social-auth-section p {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 15px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+
+.social-auth-section p::before,
+.social-auth-section p::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e2e8f0;
+    margin: 0 10px;
+}
+
+.social-auth-section div {
+    display: flex;
+    gap: 15px;
+}
+
+.social-auth-section button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease;
+    color: #1e293b;
+}
+
+.social-auth-section button:hover {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .auth-card-main {
+        flex-direction: column !important;
+        height: auto !important;
+    }
+    .auth-side-panel {
+        width: 100% !important;
+        clip-path: none !important;
+        padding: 30px !important;
+    }
+    .auth-form-panel {
+        width: 100% !important;
+        padding: 40px 30px !important;
+    }
+}

@@ -12,9 +12,8 @@ export class ContactController {
   @Public()
   @Post()
   @ApiOperation({ summary: 'Gửi liên hệ' })
-  @ApiBody({ type: CreateContactDto }) // 🔥 QUAN TRỌNG
+  @ApiBody({ type: CreateContactDto }) 
   create(@Body() body: CreateContactDto) {
-    console.log('📥 BODY:', body);
     return this.contactService.create(body);
   }
 }

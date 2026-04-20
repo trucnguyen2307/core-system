@@ -20,4 +20,14 @@ export class AuthController {
   ) {
     return await this.authService.login(body.email, body.password, req, res);
   }
+
+  @Public()
+  @Post('register')
+  async register(
+    @Body() body: any, 
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return await this.authService.register(body, req, res);
+  }
 }
