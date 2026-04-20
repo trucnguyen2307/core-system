@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from 'src/environments/environment';
+import { SocketService } from '@core/socket/socket.service';
 
 export interface UserPayload {
   id: string;
@@ -23,6 +24,7 @@ export class AuthService {
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
   private baseUrl = environment.apiUrl;
+  private socketService = inject(SocketService);
 
   currentUser = signal<UserPayload | null>(this.getStoredUser());
   userPermissions = computed(() => this.currentUser()?.permissions?.map((p) => p.code) || []);
@@ -70,6 +72,7 @@ export class AuthService {
       .pipe(
         tap((res) => {
           this.saveUser(this.extractUserData(res));
+          this.socketService.connect();
           this.router.navigate([redirectUrl]);
         }),
       );
@@ -79,6 +82,7 @@ export class AuthService {
     return this.http.post(`${this.baseUrl}${endpoint}`, {}, { withCredentials: true }).pipe(
       tap(() => {
         this.clearUser();
+        this.socketService.disconnect();
         this.router.navigate([redirectUrl]);
       }),
     );
