@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
 import { ClientProductsModule } from './products/product.module';
 import { ClientCategoriesModule } from './categories/categories.module';
-import { OrdersModule } from './orders/order.module';s
+import { OrdersModule } from './orders/order.module';
 import { ContactModule } from './contact/contact.module';
 @Module({
   imports: [
@@ -10,7 +10,7 @@ import { ContactModule } from './contact/contact.module';
     ClientProductsModule,
     ClientCategoriesModule,
     OrdersModule,
-    ContactModule
+    ContactModule,
   ],
   exports: [AuthModule],
 })
