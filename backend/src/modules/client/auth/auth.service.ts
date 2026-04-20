@@ -1,35 +1,35 @@
 import {
-  BadRequestException,
   Injectable,
   InternalServerErrorException,
   UnauthorizedException,
+  BadRequestException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Request, Response } from 'express';
-import { JwtConfig } from 'src/config/jwt.config';
-import { UserRefreshToken } from 'src/modules/admin/refresh-token/user_refresh-token.entity';
-import { Staff } from 'src/modules/admin/staffs/staffs.entity';
-import { User } from 'src/modules/admin/users/user.entity';
 import { Repository } from 'typeorm';
 import { UAParser } from 'ua-parser-js';
 import * as bcrypt from 'bcrypt';
-import * as crypto from 'crypto';
+import { JwtConfig } from 'src/config/jwt.config';
+import { User } from 'src/modules/admin/users/user.entity';
+import { UserRefreshToken } from 'src/modules/admin/refresh-token/user_refresh-token.entity';
+import { UserLoginDto } from 'src/modules/admin/users/dto/UserLoginDto';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
-
-    @InjectRepository(Staff)
-    private readonly staffRepository: Repository<Staff>,
+    @InjectRepository(UserRefreshToken)
+    private readonly refreshTokenRepo: Repository<UserRefreshToken>,
   ) {}
 
+  /**
+   * Helper to convert string time format to milliseconds
+   */
   private parseExpiresIn(expiresIn: string): number {
     const match = expiresIn.match(/^(\d+)([smhd])$/);
     if (!match) return 7 * 24 * 60 * 60 * 1000;
@@ -47,16 +47,35 @@ export class AuthService {
     return value * map[unit];
   }
 
+  /**
+   * Default cookie configuration
+   */
   private getCookieOptions(maxAge: number) {
     return {
       httpOnly: true,
-      secure: false,
+      secure: false, // Set to true in production with HTTPS
       sameSite: 'lax' as const,
       maxAge,
     };
   }
 
-  // Generate tokens from payload
+  /**
+   * Construct standard JWT payload for User
+   */
+  private buildPayload(user: User) {
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.fullName,
+      avatar: user.avatar,
+      type: 'USER',
+      status: user.status,
+    };
+  }
+
+  /**
+   * Sign Access and Refresh tokens
+   */
   private async generateTokens(payload: any) {
     const jwt = this.configService.getOrThrow<JwtConfig>('jwt');
 
@@ -72,111 +91,199 @@ export class AuthService {
 
     return { accessToken, refreshToken };
   }
-  private async handleAuthSuccess(user: User, req: Request, res: Response) {
-    const payload = {
-      id: user.id,
-      email: user.email,
-      type: 'USER',
-    };
 
-    const { accessToken, refreshToken } = await this.generateTokens(payload);
-    const parser = new UAParser(req.headers['user-agent']);
-    const ua = parser.getResult();
-    const tokenHash = crypto
-      .createHash('sha256')
-      .update(refreshToken)
-      .digest('hex');
+  /**
+   * Register new customer account
+   */
+  // async register(dto: UserRegisterDto) {
+  //   const existingUser = await this.userRepository.findOne({
+  //     where: { email: dto.email },
+  //   });
+  //   if (existingUser) throw new BadRequestException('Email already exists');
 
-    const jwt = this.configService.getOrThrow<JwtConfig>('jwt');
-    const expiresInMs = this.parseExpiresIn(jwt.refreshTokenExpiresIn);
+  //   const hashedPassword = await bcrypt.hash(dto.password, 10);
+  //   const user = this.userRepository.create({
+  //     ...dto,
+  //     password: hashedPassword,
+  //   });
 
-    const refreshTokenEntity = this.userRepository.manager.create(
-      UserRefreshToken,
-      {
+  //   await this.userRepository.save(user);
+  //   return { message: 'Registration successful' };
+  // }
+
+  /**
+   * Authenticate user and set secure cookies
+   */
+  async login(dto: UserLoginDto, req: Request, res: Response) {
+    try {
+      const userAgent = req.headers['user-agent'] || '';
+      const ip = req.ip;
+      const parser = new UAParser(userAgent);
+      const ua = parser.getResult();
+
+      const user = await this.userRepository.findOne({
+        where: { email: dto.email },
+      });
+      if (!user) throw new UnauthorizedException('Invalid email or password');
+
+      const isMatch = await bcrypt.compare(dto.password, user.password);
+      if (!isMatch)
+        throw new UnauthorizedException('Invalid email or password');
+
+      const payload = this.buildPayload(user);
+      const { accessToken, refreshToken } = await this.generateTokens(payload);
+
+      const jwt = this.configService.getOrThrow<JwtConfig>('jwt');
+      const accessMaxAge = this.parseExpiresIn(jwt.accessTokenExpiresIn);
+      const refreshMaxAge = this.parseExpiresIn(jwt.refreshTokenExpiresIn);
+
+      await this.refreshTokenRepo.save({
         userId: user.id,
-        tokenHash,
-        expiresAt: new Date(Date.now() + expiresInMs),
-        ipAddress: req.ip,
-        userAgent: req.headers['user-agent'],
+        tokenHash: await bcrypt.hash(refreshToken, 10),
+        expiresAt: new Date(Date.now() + refreshMaxAge),
+        ipAddress: ip,
+        userAgent,
         device: ua.device.type || 'desktop',
         browser: ua.browser.name,
         os: ua.os.name,
-      },
-    );
+      });
 
-    await this.userRepository.manager.save(refreshTokenEntity);
+      res.cookie(
+        'user_access_token',
+        accessToken,
+        this.getCookieOptions(accessMaxAge),
+      );
+      res.cookie(
+        'user_refresh_token',
+        refreshToken,
+        this.getCookieOptions(refreshMaxAge),
+      );
 
-    res.cookie(
-      'user_access_token',
-      accessToken,
-      this.getCookieOptions(this.parseExpiresIn(jwt.accessTokenExpiresIn)),
-    );
-
-    res.cookie(
-      'user_refresh_token',
-      refreshToken,
-      this.getCookieOptions(expiresInMs),
-    );
-
-    return {
-      accessToken,
-      refreshToken,
-      user: {
-        id: user.id,
-        email: user.email,
-        fullName: user.fullName,
-        avatar: user.avatar,
-      },
-    };
+      return { user: payload };
+    } catch (error) {
+      throw error instanceof UnauthorizedException
+        ? error
+        : new InternalServerErrorException('Login failed');
+    }
   }
 
-  // ================= PUBLIC METHODS =================
+  /**
+   * Renew access token and rotate refresh token
+   */
+  async refreshToken(req: Request, res: Response) {
+    const oldRefreshToken = req.cookies?.user_refresh_token;
+    if (!oldRefreshToken) throw new UnauthorizedException('Session not found');
 
- 
-  async login(email: string, password: string, req: Request, res: Response) {
+    try {
+      const jwt = this.configService.getOrThrow<JwtConfig>('jwt');
+
+      const payload = await this.jwtService.verifyAsync(oldRefreshToken, {
+        secret: jwt.refreshTokenSecret,
+      });
+
+      const storedTokens = await this.refreshTokenRepo.find({
+        where: { userId: payload.id },
+      });
+
+      let currentToken = null;
+
+      for (const t of storedTokens) {
+        const isMatch = await bcrypt.compare(oldRefreshToken, t.tokenHash);
+        if (isMatch) {
+          currentToken = t;
+          break;
+        }
+      }
+
+      if (
+        !currentToken ||
+        currentToken.isRevoked ||
+        currentToken.expiresAt < new Date()
+      ) {
+        throw new UnauthorizedException('Invalid or expired session');
+      }
+
+      const user = await this.userRepository.findOne({
+        where: { id: payload.id },
+      });
+
+      if (!user || user.status !== 'active') {
+        throw new UnauthorizedException(
+          'User account is inactive or not found',
+        );
+      }
+
+      const newPayload = this.buildPayload(user);
+      const { accessToken, refreshToken: newRefreshToken } =
+        await this.generateTokens(newPayload);
+
+      currentToken.tokenHash = await bcrypt.hash(newRefreshToken, 10);
+      currentToken.expiresAt = new Date(
+        Date.now() + this.parseExpiresIn(jwt.refreshTokenExpiresIn),
+      );
+
+      currentToken.isRevoked = false;
+
+      await this.refreshTokenRepo.save(currentToken);
+
+      const accessMaxAge = this.parseExpiresIn(jwt.accessTokenExpiresIn);
+      const refreshMaxAge = this.parseExpiresIn(jwt.refreshTokenExpiresIn);
+
+      res.cookie(
+        'user_access_token',
+        accessToken,
+        this.getCookieOptions(accessMaxAge),
+      );
+      res.cookie(
+        'user_refresh_token',
+        newRefreshToken,
+        this.getCookieOptions(refreshMaxAge),
+      );
+
+      return { message: 'Refresh success' };
+    } catch (err) {
+      res.clearCookie('user_access_token');
+      res.clearCookie('user_refresh_token');
+
+      if (err instanceof UnauthorizedException) throw err;
+      throw new UnauthorizedException('Session expired');
+    }
+  }
+
+  /**
+   * Revoke session and clear cookies
+   * Using isRevoked to maintain login history
+   */
+  async logout(req: Request, res: Response) {
+    const refreshToken = req.cookies?.user_refresh_token;
+
+    if (refreshToken) {
+      const tokens = await this.refreshTokenRepo.find();
+
+      for (const t of tokens) {
+        const isMatch = await bcrypt.compare(refreshToken, t.tokenHash);
+        if (isMatch && !t.isRevoked) {
+          t.isRevoked = true;
+          await this.refreshTokenRepo.save(t);
+          break;
+        }
+      }
+    }
+
+    res.clearCookie('user_access_token');
+    res.clearCookie('user_refresh_token');
+
+    return { message: 'Logged out successfully' };
+  }
+
+  /**
+   * Placeholder for forgot password logic
+   */
+  async forgotPassword(email: string) {
     const user = await this.userRepository.findOne({ where: { email } });
+    if (!user) throw new BadRequestException('User not found');
 
-    if (!user) {
-      throw new UnauthorizedException('Tài khoản không tồn tại');
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      throw new UnauthorizedException('Mật khẩu không chính xác');
-    }
-
-    await this.userRepository.update(user.id, { lastLoginAt: new Date() });
-
-    return this.handleAuthSuccess(user, req, res);
+    return { message: 'Password reset instructions sent to email' };
   }
 
-
-async register(userData: any, req: Request, res: Response) {
-  const { email, password, fullName, phone, address } = userData;
-
-  const existingUser = await this.userRepository.findOne({ where: { email } });
-  if (existingUser) {
-    throw new BadRequestException('Email này đã được sử dụng');
-  }
-
-  const salt = await bcrypt.genSalt(10);
-  const hashedPassword = await bcrypt.hash(password, salt);
-
-  const newUser = this.userRepository.create({
-    email,
-    password: hashedPassword,
-    fullName: fullName || email.split('@')[0], 
-    phone: phone,
-    address: address,
-    status: 'ACTIVE' as any,
-  });
-
-  const savedUser = await this.userRepository.save(newUser);
-
-  return {
-    status: 'success',
-    message: 'Đăng ký thành công',
-    user: { email: savedUser.email }
-  };
-}
 }
