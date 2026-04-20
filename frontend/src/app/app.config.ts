@@ -56,6 +56,7 @@ import {
   heroUserPlus,
   heroPaperAirplane,
   heroCheckBadge,
+  heroClipboardDocumentCheck,
 } from '@ng-icons/heroicons/outline';
 
 export const appConfig: ApplicationConfig = {
@@ -110,6 +111,7 @@ export const appConfig: ApplicationConfig = {
       heroUserPlus,
       heroPaperAirplane,
       heroCheckBadge,
+      heroClipboardDocumentCheck,
     }),
 
     provideCharts(withDefaultRegisterables()),

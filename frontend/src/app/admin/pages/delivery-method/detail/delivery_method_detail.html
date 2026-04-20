@@ -1,0 +1,19 @@
+<app-generic-form
+  [title]="isEdit() ? 'Delivery Method Details' : 'Create New Method'"
+  [subtitle]="
+    isEdit()
+      ? 'Update shipping provider details, pricing, and estimated delivery time'
+      : 'Define a new delivery method and set its initial configuration'
+  "
+  [fields]="fields()"
+  [form]="form"
+  [loading]="loading()"
+  [breadcrumbs]="[
+    { label: 'Dashboard', link: '/admin/dashboard' },
+    { label: 'Delivery Methods', link: '/admin/delivery-methods' },
+    { label: isEdit() ? 'Edit Method' : 'Create' },
+  ]"
+  (submitted)="onSubmit($event)"
+  (canceled)="onCancel()"
+>
+</app-generic-form>

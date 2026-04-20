@@ -26,6 +26,9 @@ export interface OrderDeliveries {
   shipping_address?: string;
   status: DeliveryStatus;
 
+  delivery_method_id: number;
+  delivery_price: number | string;
+
   assignedAt?: string | Date | null;
   pickedAt?: string | Date | null;
   shippedAt?: string | Date | null;

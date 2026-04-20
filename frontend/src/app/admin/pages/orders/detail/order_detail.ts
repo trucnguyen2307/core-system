@@ -59,6 +59,8 @@ export class OrderDetail {
     order_code: '',
     total_amount: 0,
     shipping_address: '',
+    delivery_price: 0,
+    delivery_method: '',
     status: OrderStatus.PENDING as OrderStatus,
     customer_name: '',
   };
@@ -74,6 +76,18 @@ export class OrderDetail {
       key: 'customer_name',
       label: 'Customer Name',
       type: 'text',
+      readonly: true,
+    },
+    {
+      key: 'delivery_method',
+      label: 'Delivery Method',
+      type: 'text',
+      readonly: true,
+    },
+    {
+      key: 'delivery_price',
+      label: 'Shipping Fee',
+      type: 'number',
       readonly: true,
     },
     {
@@ -100,6 +114,8 @@ export class OrderDetail {
     order_code: [{ value: '', disabled: true }],
     customer_name: [{ value: '', disabled: true }],
     total_amount: [{ value: 0, disabled: true }],
+    delivery_method: [{ value: '', disabled: true }],
+    delivery_price: [{ value: 0, disabled: true }],
     status: [{ value: '', disabled: true }],
     shipping_address: ['', [Validators.required]],
     items: this.fb.array([]),
@@ -117,9 +133,6 @@ export class OrderDetail {
     }
   }
 
-  /**
-   * Helper to display product info in template
-   */
   getItemDisplay(index: number) {
     const control = this.itemsArray.at(index);
     return control ? control.get('product')?.value : null;
@@ -129,9 +142,6 @@ export class OrderDetail {
     return milestones.find((m) => m.label === label);
   }
 
-  /**
-   * Fetch order details and patch data to form & items array
-   */
   private loadOrderData(id: string) {
     this.loading.set(true);
     this.orderService.getById(id).subscribe({
@@ -139,10 +149,18 @@ export class OrderDetail {
         const orderData = (res.data?.data || res.data || res) as Order;
         this.currentOrder.set(orderData);
 
+        const deliveryMethodName =
+          (orderData as any).delivery_method?.name ||
+          (orderData.deliveries && orderData.deliveries.length > 0
+            ? `Method #${orderData.deliveries[0].delivery_method_id}`
+            : 'N/A');
+
         this.form.patchValue({
           order_code: orderData.order_code,
           customer_name: orderData.user?.fullName || 'N/A',
-          total_amount: orderData.total_amount,
+          delivery_method: deliveryMethodName,
+          delivery_price: orderData.delivery_price ? Number(orderData.delivery_price) : 0,
+          total_amount: orderData.total_amount ? Number(orderData.total_amount) : 0,
           status: orderData.status,
           shipping_address: orderData.shipping_address ?? '',
         });
@@ -165,9 +183,6 @@ export class OrderDetail {
     });
   }
 
-  /**
-   * Update only shipping address for the current order
-   */
   onSubmit() {
     if (this.form.invalid) return;
 
@@ -191,9 +206,6 @@ export class OrderDetail {
     });
   }
 
-  /**
-   * Navigate back to order list
-   */
   onCancel() {
     this.router.navigate(['/admin/orders']);
   }
