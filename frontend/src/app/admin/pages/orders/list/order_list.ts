@@ -94,6 +94,20 @@ export class OrderList {
       value: (row: Order) => row.user?.fullName || '',
     },
     {
+      key: 'delivery_price',
+      label: 'Delivery Price',
+      type: 'text',
+      align: 'center',
+      value: (row: Order) => {
+        const price = Number(row.delivery_price ?? 0);
+
+        return new Intl.NumberFormat('vi-VN', {
+          style: 'currency',
+          currency: 'VND',
+        }).format(price);
+      },
+    },
+    {
       key: 'total_amount',
       label: 'Total Amount',
       type: 'text',

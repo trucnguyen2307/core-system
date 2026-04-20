@@ -69,6 +69,17 @@ export class DeliveryList {
       value: (row: Delivery) => row.shipping_address || row.order?.shipping_address || '-',
     },
     {
+      key: 'delivery_price',
+      label: 'Shipping Fee',
+      type: 'text',
+      align: 'center',
+      value: (row: Delivery) =>
+        new Intl.NumberFormat('vi-VN', {
+          style: 'currency',
+          currency: 'VND',
+        }).format(Number(row.order?.delivery_price || 0)),
+    },
+    {
       key: 'total_amount',
       label: 'Amount',
       type: 'text',

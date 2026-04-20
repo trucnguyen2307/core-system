@@ -1,11 +1,9 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { Delivery } from '../deliveries/deliveries.entity';
+import { BaseEntity } from 'src/common/base/base.entity';
 
 @Entity('delivery_methods')
-export class DeliveryMethod {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class DeliveryMethod extends BaseEntity {
   @Column({ name: 'code', type: 'varchar', length: 20, unique: true })
   code: string;
 

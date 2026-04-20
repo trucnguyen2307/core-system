@@ -13,6 +13,7 @@ import { UsersController } from 'src/modules/admin/users/user.controller';
 import { PaymentsController } from 'src/modules/admin/payment/payments.controller';
 import { DeliveryController } from 'src/modules/admin/deliveries/deliveries.controller';
 import { OrderItemsController } from 'src/modules/admin/order-item/order-items.controller';
+import { DeliveryMethodController } from 'src/modules/admin/delivery-methods/delivery-method.controller';
 
 const PERMISSIONS_METADATA_KEY = 'permissions';
 const ENTITY_METADATA_KEY = 'entity';
@@ -41,6 +42,7 @@ export class PermissionSeed {
       UsersController,
       DeliveryController,
       OrderItemsController,
+      DeliveryMethodController
     ];
 
     const permissionsToInsert: Partial<Permission>[] = [];

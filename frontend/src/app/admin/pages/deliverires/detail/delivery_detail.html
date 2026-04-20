@@ -7,12 +7,12 @@
   (canceled)="onCancel()"
   (submitted)="onSubmit($event)"
 >
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
-    <div class="lg:col-span-2 space-y-6">
+  <div class="flex gap-4 mt-6">
+    <div class="w-full space-y-6">
       <div class="p-8 bg-white border border-gray-200 rounded-xl">
         <div class="flex items-center gap-3 mb-8">
           <div class="w-1 h-6 bg-gray-600 rounded-full"></div>
-          <h3 class="text-lg font-bold text-gray-800 uppercase">Package Content</h3>
+          <h3 class="text-lg font-bold text-gray-800 uppercase">Items in the order</h3>
         </div>
 
         <div class="space-y-4">
@@ -52,7 +52,7 @@
       </div>
     </div>
 
-    <div class="space-y-6">
+    <!-- <div class="space-y-6">
       <div class="p-8 border border-gray-200 rounded-xl">
         <div class="flex items-center gap-3 mb-10">
           <div class="w-1 h-6 bg-gray-600 rounded-full"></div>
@@ -92,6 +92,6 @@
           }
         </div>
       </div>
-    </div>
+    </div> -->
   </div>
 </app-generic-form>

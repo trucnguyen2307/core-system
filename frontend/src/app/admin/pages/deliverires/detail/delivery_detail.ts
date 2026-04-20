@@ -31,7 +31,7 @@ export class DeliveryDetail {
     customer_phone: '',
     shipping_address: '',
     delivery_status: '' as DeliveryStatus,
-    fail_reson: '',
+    fail_reason: '',
   };
 
   readonly fields = computed<GenericFormField<typeof this.formModelDefaults>[]>(() => {
@@ -77,7 +77,7 @@ export class DeliveryDetail {
         ],
       },
       {
-        key: 'fail_reson',
+        key: 'fail_reason',
         label: 'Failure Reason',
         type: 'textarea',
         placeholder: 'Enter why the delivery failed...',
@@ -92,7 +92,7 @@ export class DeliveryDetail {
     customer_phone: [''],
     shipping_address: [''],
     delivery_status: ['', [Validators.required]],
-    fail_reson: [''],
+    fail_reason: [''],
   });
 
   deliveryInfo = computed(() => {
@@ -114,7 +114,7 @@ export class DeliveryDetail {
     }
 
     this.form.get('delivery_status')?.valueChanges.subscribe((status) => {
-      const reasonCtrl = this.form.get('fail_reson');
+      const reasonCtrl = this.form.get('fail_reason');
       if (status === DeliveryStatus.FAILED) {
         reasonCtrl?.setValidators([Validators.required]);
       } else {
@@ -138,7 +138,7 @@ export class DeliveryDetail {
           customer_phone: data.order?.user?.phone || 'N/A',
           shipping_address: data.shipping_address || 'N/A',
           delivery_status: data.status,
-          fail_reson: data.fail_reson || '',
+          fail_reason: data.fail_reason || '',
         });
 
         this.loading.set(false);
@@ -151,13 +151,14 @@ export class DeliveryDetail {
     const id = this.deliveryId();
     if (!id) return;
 
-    if (payload.delivery_status === DeliveryStatus.FAILED && !payload.fail_reson) {
+    if (payload.delivery_status === DeliveryStatus.FAILED && !payload.fail_reason) {
       Swal.fire('Error', 'Please provide a reason for the failure', 'error');
       return;
     }
 
     this.loading.set(true);
-    this.deliveryService.updateStatus(id, payload.delivery_status, payload.fail_reson).subscribe({
+    console.log(payload);
+    this.deliveryService.updateStatus(id, payload.delivery_status, payload.fail_reason).subscribe({
       next: () => {
         this.loading.set(false);
         Swal.fire('Success', 'Delivery updated successfully', 'success');
@@ -169,19 +170,6 @@ export class DeliveryDetail {
         Swal.fire('Error', err.error?.message || 'Update failed', 'error');
       },
     });
-  }
-
-  getMilestoneTime(key: string): Date | null {
-    const d = this.currentDelivery();
-    if (!d) return null;
-    const map: any = {
-      Assigned: d.assignedAt,
-      Picked: d.pickedAt,
-      Shipped: d.shippedAt,
-      Delivered: d.deliveredAt,
-      Cancelled: d.cancelledAt,
-    };
-    return map[key];
   }
 
   onCancel() {

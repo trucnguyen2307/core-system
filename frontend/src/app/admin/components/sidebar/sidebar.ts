@@ -43,7 +43,25 @@ export class SidebarComponent {
     { icon: 'heroUsers', label: 'Staff', route: '/admin/staffs', module: 'staffs' },
     { icon: 'heroShieldCheck', label: 'Permissions', route: '/admin/roles', module: 'roles' },
     { icon: 'heroUser', label: 'Users', route: '/admin/users', module: 'users' },
-    { icon: 'heroUser', label: 'Deliverires', route: '/admin/deliveries', module: 'delivery' },
+    {
+      icon: 'heroTruck',
+      label: 'Logistics',
+      module: 'logistics-parent',
+      children: [
+        {
+          icon: 'heroClipboardDocumentCheck',
+          label: 'Deliveries',
+          route: '/admin/deliveries',
+          module: 'delivery',
+        },
+        {
+          icon: 'heroCog6Tooth',
+          label: 'Delivery Methods',
+          route: '/admin/delivery-methods',
+          module: 'deliverymethod',
+        },
+      ],
+    },
     {
       icon: 'heroShoppingCart',
       label: 'Orders',

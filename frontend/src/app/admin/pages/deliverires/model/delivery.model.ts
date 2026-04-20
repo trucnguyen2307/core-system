@@ -1,5 +1,6 @@
 import { Staff } from '@admin/pages/staff/model/staff.model';
 import { Order } from '@admin/pages/orders/model/order.model';
+import { DeliveryMethod } from '@admin/pages/delivery-method/model/delivery-method.model';
 
 export enum DeliveryStatus {
   PENDING = 'PENDING',
@@ -24,8 +25,8 @@ export interface Delivery {
   order_id: string;
   order?: Order | null;
 
-  // delivery_method_id: number;
-  // delivery_method?: DeliveryMethod | null;
+  delivery_method_id: number;
+  delivery_method?: DeliveryMethod | null;
 
   staff_id: string | null;
   staff_code: string | null;

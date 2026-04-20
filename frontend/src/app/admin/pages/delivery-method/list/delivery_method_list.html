@@ -1,0 +1,13 @@
+<app-table-list
+  [breadcrumbs]="[{ label: 'Dashboard', link: '/admin' }, { label: 'Delivery Methods' }]"
+  title="Delivery Methods"
+  subtitle="Manage shipping providers, pricing, and estimated delivery times."
+  searchPlaceholder="Search by name or code..."
+  [showAdd]="true"
+  [columns]="tableColumns"
+  [fetch]="fetchData"
+  [enabledActions]="['edit', 'delete']"
+  [addLabel]="'Add new'"
+  (actionClick)="handleTableAction($event)"
+  (addClick)="onCancel()"
+></app-table-list>

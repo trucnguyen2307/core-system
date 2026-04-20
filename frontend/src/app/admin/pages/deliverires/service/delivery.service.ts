@@ -34,10 +34,10 @@ export class DeliveryService extends BaseService {
     return this.update<Delivery>(this.endpoint, id, payload);
   }
 
-  updateStatus(id: number, status: DeliveryStatus, fail_reson?: string): Observable<Delivery> {
+  updateStatus(id: number, status: DeliveryStatus, fail_reason?: string): Observable<Delivery> {
     const payload = {
       status,
-      fail_reson: fail_reson || null,
+      fail_reason: fail_reason || null,
     };
 
     return this.patch<Delivery>(`${this.endpoint}/status`, id, payload);
