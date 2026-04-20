@@ -10,7 +10,7 @@ import { ServerConfig } from './config/server.config';
 import cookieParser from 'cookie-parser';
 import { join } from 'path';
 import { NestExpressApplication } from '@nestjs/platform-express';
-
+import express from 'express';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
@@ -19,7 +19,8 @@ async function bootstrap() {
   if (!serverConfig) {
     throw new Error('Server configuration not found');
   }
-
+app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());
 
   const allowedOrigins = serverConfig.frontendUrl

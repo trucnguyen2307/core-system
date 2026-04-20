@@ -12,6 +12,12 @@ import { transformInterceptor } from './core/interceptors/transform.interceptor'
 
 import { authInterceptor } from '@core/interceptors/auth.interceptor';
 import {
+  heroTrophy,
+  heroInbox,
+  heroGlobeAlt,
+  heroDevicePhoneMobile,
+  heroCursorArrowRays,
+  heroFire,
   heroAdjustmentsHorizontal,
   heroArrowLeftOnRectangle,
   heroArrowTrendingUp,
@@ -60,6 +66,12 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
 
     provideIcons({
+      heroTrophy,
+    heroInbox,
+      heroGlobeAlt,
+      heroDevicePhoneMobile,
+      heroCursorArrowRays,
+      heroFire,
       heroChartBar,
       heroUsers,
       heroLockClosed,

@@ -125,13 +125,41 @@ export class Detail {
     this.router.navigate(['/admin/categories']);
   }
 
-  onSubmit(payload: any) {
+onSubmit(payload: any) {
     this.loading.set(true);
-    const finalData = { ...this.form.getRawValue(), ...payload };
+
+    const finalPayload: any = { ...payload };
+
+    Object.keys(finalPayload).forEach((key) => {
+      const value = finalPayload[key];
+      if (value === null || value === undefined || value === '') {
+        delete finalPayload[key];
+      }
+    });
+
+    const hasFile = Object.values(finalPayload).some((v) => v instanceof File);
+
+    let body: any = finalPayload;
+
+    if (hasFile) {
+      const formData = new FormData();
+
+      Object.keys(finalPayload).forEach((key) => {
+        const value = finalPayload[key];
+
+        if (value instanceof File) {
+          formData.append(key, value);
+        } else {
+          formData.append(key, String(value));
+        }
+      });
+
+      body = formData;
+    }
 
     const request$ = this.isEdit()
-      ? this.categoryService.edit(this.categoryId()!, finalData)
-      : this.categoryService.add(finalData);
+      ? this.categoryService.edit(this.categoryId()!, body)
+      : this.categoryService.add(body);
 
     request$.subscribe({
       next: () => {
@@ -139,9 +167,9 @@ export class Detail {
         Swal.fire('Success', 'Category saved successfully', 'success');
         this.router.navigate(['/admin/categories']);
       },
-      error: (err: any) => {
+      error: (err) => {
         this.loading.set(false);
-        Swal.fire('Error', err.error?.message || 'Operation failed', 'error');
+        Swal.fire('Error', err.error?.message || 'Something went wrong', 'error');
       },
     });
   }

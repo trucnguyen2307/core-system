@@ -13,7 +13,7 @@ export const CATEGORY_ROUTES: Routes = [
     title: 'Thêm mới danh mục | Aura'
   },
   {
-    path: 'edit/:code', // Sử dụng category_code để xác định danh mục cần sửa
+    path: 'edit/:id', // Sử dụng category_code để xác định danh mục cần sửa
     component: Detail,
     title: 'Cập nhật danh mục | Aura'
   }

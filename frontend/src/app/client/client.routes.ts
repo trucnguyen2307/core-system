@@ -30,6 +30,16 @@ export const CLIENT_ROUTES: Routes = [
         path: 'login',
         loadComponent: () => import('./pages/login/login.component').then((m) => m.LoginComponent),
       },
+    {
+        path: 'about',
+        loadComponent: () =>
+          import('./pages/about/about-page.component').then((m) => m.AboutPageComponent),
+      },
+      {
+        path: 'contact',
+        loadComponent: () =>
+          import('./pages/contact/contact-page.component').then((m) => m.ContactPageComponent),
+      },
     ],
   },
 ];

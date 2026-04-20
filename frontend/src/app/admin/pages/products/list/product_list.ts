@@ -33,6 +33,12 @@ export class ProductList {
       align: 'center',
       sortKey: 'sort',
     },
+     {
+      key: 'product_code',
+      label: 'Code',
+      type: 'badge',
+      align: 'center',
+    },
     {
       key: 'name',
       label: 'Product Name',

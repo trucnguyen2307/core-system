@@ -82,4 +82,9 @@ export class OrdersController extends BaseController<
   async cancelOrder(@Param('id') id: string) {
     return await this.ordersService.cancelOrder(id);
   }
+
+  @Get('analytics/revenue')
+async getRevenueAnalytics() {
+  return await this.ordersService.getRevenueStats();
+}
 }

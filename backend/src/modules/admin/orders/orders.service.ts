@@ -111,4 +111,40 @@ export class OrdersService extends BaseService<Order, string> {
       await queryRunner.release();
     }
   }
+
+
+
+  /**
+   * Update the status of an order.
+   * - Validates order existence
+   * - Updates status and returns minimal response data
+   */
+  async getRevenueStats() {
+    const currentYear = new Date().getFullYear();
+
+    const rawStats = await this.ordersRepository
+      .createQueryBuilder('order')
+      .select('MONTH(order.createdAt)', 'month')
+      .addSelect('SUM(order.total_amount)', 'revenue')
+      .where('YEAR(order.createdAt) = :year', { year: currentYear })
+      .andWhere('order.status = :status', {
+        status: OrderStatus.DELIVERED,
+      })
+      .groupBy('MONTH(order.createdAt)')
+      .getRawMany();
+
+    const result = Array.from({ length: 12 }, (_, i) => {
+      const month = i + 1;
+      const found = rawStats.find((r) => Number(r.month) === month);
+
+      return {
+        month,
+        revenue: found ? Number(found.revenue) : 0,
+      };
+    });
+
+    return result;
+  }
+    
+
 }
