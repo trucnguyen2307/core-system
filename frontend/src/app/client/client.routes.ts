@@ -7,25 +7,28 @@ export const CLIENT_ROUTES: Routes = [
       import('./layout/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
     children: [
       {
-        path: '', // 👈 Gốc rỗng
+        path: '',
         pathMatch: 'full',
-        // Đảm bảo trỏ đúng về trang chủ
         loadComponent: () =>
           import('./pages/home-page/homepage.component').then((m) => m.HomepageComponent),
       },
       {
-        path: 'product-category', // 👈 URL danh mục
-        // Đảm bảo trỏ đúng về trang danh mục
+        path: 'product-category',
         loadComponent: () =>
           import('./pages/product-category/product-category.component').then(
             (m) => m.ProductCategoryComponent,
           ),
       },
       {
-        path: 'login',
+        path: 'product-detail/:id',
         loadComponent: () =>
-          // Neo nhớ trỏ lại đường dẫn thư mục login cho đúng với project của bạn nhé!
-          import('./pages/login/login.component').then((m) => m.LoginComponent),
+          import('./pages/product-detail/product-detail.component').then(
+            (m) => m.ProductDetailComponent,
+          ),
+      },
+      {
+        path: 'login',
+        loadComponent: () => import('./pages/login/login.component').then((m) => m.LoginComponent),
       },
     ],
   },

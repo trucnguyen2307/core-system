@@ -79,14 +79,16 @@
         <div class="col-md-10">
           <div class="sidebar-layout">
             <div class="item-fltr">
-              <div class="short-by" onClick="short()">Showing 1–10 of 20 results</div>
+              <div class="short-by">Showing products</div>
+
               <div class="lst-grd">
                 <a href="#" id="list"><i class="flaticon-interface"></i></a>
                 <a href="#" id="grid"><i class="icon-grid"></i></a>
-                <select>
-                  <option>Short By: New</option>
-                  <option>Short By: Price Low to High</option>
-                  <option>Short By: Price High to Low</option>
+
+                <select (change)="onSortChange($event)">
+                  <option value="new">Sort By: New</option>
+                  <option value="price_ASC">Sort By: Price Low to High</option>
+                  <option value="price_DESC">Sort By: Price High to Low</option>
                 </select>
               </div>
             </div>
@@ -106,13 +108,12 @@
               </div>
             </div>
 
-            <ul class="pagination">
-              <li class="active"><a href="#">1</a></li>
-              <li><a href="#">2</a></li>
-              <li><a href="#">3</a></li>
-              <li><a href="#">...</a></li>
-              <li><a href="#">></a></li>
-            </ul>
+            <app-pagination
+              [currentPage]="currentPage()"
+              [totalPages]="totalPages()"
+              (pageChange)="loadProducts($event)"
+            >
+            </app-pagination>
 
             <div id="qck-view-shop" class="zoom-anim-dialog qck-inside mfp-hide">
               <div class="row">

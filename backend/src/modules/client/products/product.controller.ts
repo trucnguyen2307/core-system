@@ -1,36 +1,20 @@
-import { Controller, Get, Query, Param } from '@nestjs/common';
-import { ProductsService } from '../../admin/products/products.service';
+import { Controller, Get, Query, Param, ParseIntPipe } from '@nestjs/common';
 import { Public } from 'src/common/decorators/public.decorator';
-import { BaseController } from 'src/common/base/base.controller';
-import { Product } from 'src/modules/admin/products/entities/product.entity';
-import { CreateProductDto } from 'src/modules/admin/products/dto/CreateProductDto';
-import { UpdateProductDto } from 'src/modules/admin/products/dto/UpdateProductDto';
+import { ClientProductsService } from './product.service';
 
 @Controller('client/products')
-// 1. Phải truyền đầy đủ Generics cho BaseController giống Admin
-export class ClientProductsController extends BaseController<
-  Product,
-  CreateProductDto,
-  UpdateProductDto,
-  number
-> {
-  constructor(private readonly productsService: ProductsService) {
-    // 2. Gọi super để kế thừa toàn bộ logic từ base
-    super(productsService, 'Product');
-  }
+export class ClientProductsController {
+  constructor(private readonly clientProductsService: ClientProductsService) {}
 
-  // 3. Ghi đè hàm findAll để mở Public
   @Public()
   @Get()
   async findAll(@Query() query: any) {
-    // Gọi lại logic của BaseController thông qua super
-    return super.findAll(query);
+    return this.clientProductsService.getClientProducts(query);
   }
 
-  // 4. Nếu cần thêm hàm lấy chi tiết sản phẩm (nếu BaseController có findOne)
   @Public()
   @Get(':id')
-  async findOne(@Param('id') id: number) {
-    return super.findOne(id);
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.clientProductsService.findOne(id);
   }
 }

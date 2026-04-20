@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 // Nhớ import lại đường dẫn model cho đúng với vị trí file mới nhé
 import { Product } from 'src/app/admin/pages/products/model/product.model';
 import { PaginatedResponse } from '@models/pagination-model';
-import { Category } from '@admin/pages/categories/model/category.model';
 
 @Injectable({ providedIn: 'root' })
 export class ClientProductService extends BaseService {
