@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, computed } from '@angular/core';
+import { Component, OnInit, signal, inject, computed, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgIconsModule } from '@ng-icons/core';
 import { BaseChartDirective } from 'ng2-charts';
@@ -6,6 +6,7 @@ import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { AuthService } from '@/auth/auth.service';
 import { Router } from '@angular/router';
 import { UserService } from '../users/service/user.service';
+import { OrderService } from '../orders/service/order.service';
 
 interface QuickAction {
   label: string;
@@ -15,6 +16,16 @@ interface QuickAction {
   action: () => void;
 }
 
+interface TrafficStat {
+  source: string;
+  device: string;
+  os: string;
+  ip: string;
+  userAgent: string;
+  count: number;
+  percentage: number;
+  icon: string;
+}
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -22,13 +33,16 @@ interface QuickAction {
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnInit {
+  @ViewChild(BaseChartDirective) chart?: BaseChartDirective;
   private authService = inject(AuthService);
   private userService = inject(UserService);
   private router = inject(Router);
-
+  private orderService = inject(OrderService);
   currentUser = this.authService.currentUser;
   latestUsers = signal<any[]>([]);
-
+  selectedPeriod = signal<'month' | 'year'>('year');
+  trafficSources = signal<any[]>([]);
+  
   quickActions: QuickAction[] = [
     {
       label: 'New Product',
@@ -64,7 +78,7 @@ export class Dashboard implements OnInit {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     datasets: [
       {
-        data: [65, 59, 80, 81, 56, 55, 40, 72, 91, 67, 88, 95],
+        data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         label: 'Revenue',
         borderColor: '#2563eb',
         backgroundColor: 'rgba(37, 99, 235, 0.1)',
@@ -76,7 +90,35 @@ export class Dashboard implements OnInit {
       },
     ],
   };
-
+  loadAnalytics() {
+    this.orderService.getRevenueStats().subscribe({
+      next: (res) => {
+        console.log('Dữ liệu từ API:', res);
+        
+        const monthlyData = new Array(12).fill(0);
+        
+        if (res && res.length > 0) {
+          res.forEach((item: any) => {
+            const monthIndex = parseInt(item.month) - 1;
+            if (monthIndex >= 0 && monthIndex < 12) {
+              monthlyData[monthIndex] = Number(item.revenue);
+            }
+          });
+        }
+      
+        if (this.lineChartData.datasets[0]) {
+          this.lineChartData.datasets[0].data = [...monthlyData];
+          
+          if (this.chart) {
+            this.chart.update();
+          } else {
+            setTimeout(() => this.chart?.update(), 200);
+          }
+        }
+      },
+      error: (err) => console.error('Lỗi API:', err)
+    });
+  }
   public lineChartOptions: ChartOptions<'line'> = {
     responsive: true,
     maintainAspectRatio: false,
@@ -110,10 +152,10 @@ export class Dashboard implements OnInit {
     { id: 'ORD-9901', customer: 'Michael Chen', total: 89.99, time: '1 hour ago' },
   ]);
 
-  ngOnInit() {
-    // this.fetchLatestUsers();
+ ngOnInit() {
+    this.loadAnalytics();
+    this.fetchTrafficData();
   }
-
   // fetchLatestUsers() {
   //   this.userService.paginate({ page: 1, limit: 5, sort: 'createdAt:desc' }).subscribe((res) => {
   //     this.latestUsers.set(res.data);
@@ -127,7 +169,47 @@ export class Dashboard implements OnInit {
     return 'Good Evening';
   }
 
-  filterData(period: 'month' | 'year') {
-    console.log('Filtering by:', period);
+filterData(period: 'month' | 'year') {
+    this.selectedPeriod.set(period);
+    
+    if (period === 'month') {
+
+      this.lineChartData.labels = Array.from({ length: 30 }, (_, i) => `${i + 1}`);
+    } else {
+      this.lineChartData.labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      this.loadAnalytics();
+    }
+    
+    this.chart?.update();
+  }
+
+fetchTrafficData() {
+    this.userService.getTrafficStats().subscribe({
+      next: (res: any[]) => {
+        if (!res) return;
+        const mappedData: TrafficStat[] = res.map(item => ({
+          source: item.source || 'Unknown',
+          device: item.device || 'Desktop',
+          os: item.os || 'Unknown',
+          ip: item.ip || '0.0.0.0',
+          userAgent: item.userAgent || '',
+          count: Number(item.count),
+          percentage: Number(item.percentage) || 0,
+          icon: this.getIcon(item.source || '')
+        }));
+
+        this.trafficSources.set(mappedData);
+      },
+      error: (err) => console.error('Lỗi khi gọi API Traffic:', err)
+    });
+  }
+
+  getIcon(source: string): string {
+    const s = source.toLowerCase();
+    if (s.includes('chrome')) return 'heroGlobeAlt';
+    if (s.includes('edge')) return 'heroGlobeAlt';
+    if (s.includes('safari')) return 'heroCursorArrowRays';
+    if (s.includes('firefox')) return 'heroFire';
+    return 'heroDevicePhoneMobile';
   }
 }

@@ -13,7 +13,7 @@ import * as bcrypt from 'bcrypt';
 import { Staff } from '../staffs/staffs.entity';
 import { UpdateUserDto } from './dto/UpdateUserDto';
 import { isAdmin } from 'src/common/helpers/isAdmin.helper';
-
+import {  UserRefreshToken} from "../refresh-token/user_refresh-token.entity";
 @Injectable()
 export class UsersService extends BaseService<User> {
   constructor(
@@ -22,6 +22,10 @@ export class UsersService extends BaseService<User> {
 
     @InjectRepository(Staff)
     private readonly staffRepository: Repository<Staff>,
+
+    @InjectRepository(UserRefreshToken)
+    private userRefreshTokenRepository: Repository<UserRefreshToken>,
+
   ) {
     super(userRepository);
   }
@@ -134,4 +138,34 @@ export class UsersService extends BaseService<User> {
 
     return await super.update(id, updateData);
   }
+
+async getTrafficStats() {
+  try {
+    const stats = await this.userRefreshTokenRepository
+      .createQueryBuilder('token')
+      .select('token.browser', 'source')
+      .addSelect('token.device', 'device')
+      .addSelect('token.os', 'os')
+      .addSelect('MAX(token.ip_address)', 'ip') 
+      .addSelect('MAX(token.user_agent)', 'userAgent') 
+      .addSelect('COUNT(*)', 'count')
+   
+      .addSelect(
+        'ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER(), 2)', 
+        'percentage'
+      )
+      .groupBy('token.browser')
+      .addGroupBy('token.device')
+      .addGroupBy('token.os')
+      
+      .orderBy('count', 'DESC')
+      .getRawMany();
+
+    console.log('Dữ liệu Traffic đã Group:', stats); 
+    return stats;
+  } catch (error) {
+    console.error('Lỗi truy vấn traffic chi tiết:', error);
+    return [];
+  }
+}
 }

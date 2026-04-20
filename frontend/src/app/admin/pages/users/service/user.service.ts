@@ -49,4 +49,7 @@ export class UserService extends BaseService {
   sort(id: string | number, sort: number) {
     return this.updateSort<User>(this.endpoint, id, sort);
   }
+  getTrafficStats(): Observable<any[]> {
+    return this.getMany<any>(`${this.endpoint}/analytics/traffic`);
+  }
 }

@@ -1,0 +1,31 @@
+#map-section {
+  /* Giúp khoảng cách giữa form và map đều nhau */
+  padding-top: 0;
+
+  .map-container {
+    border: 1px solid #eee; /* Đường viền nhẹ cho tinh tế */
+    line-height: 0;
+    overflow: hidden;
+    /* Loại bỏ shadow theo ý bạn */
+    box-shadow: none !important;
+
+    /* Hiệu ứng đen trắng sang trọng */
+    filter: grayscale(100%);
+    transition: all 0.5s ease;
+
+    &:hover {
+      filter: grayscale(0%);
+    }
+
+    iframe {
+      width: 100%;
+      display: block;
+    }
+  }
+}
+
+/* Đảm bảo container của map khớp hoàn toàn với container của Form phía trên */
+.container {
+  max-width: 1170px; /* Hoặc theo thông số container của template BoShop bạn đang dùng */
+  margin: 0 auto;
+}

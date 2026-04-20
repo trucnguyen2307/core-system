@@ -8,6 +8,7 @@ import {
   Req,
   SetMetadata,
   UseGuards,
+  Get
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
@@ -65,4 +66,8 @@ export class UsersController extends BaseController<
 
     return await this.usersService.updateUser(id, dto, actorId);
   }
+  @Get('analytics/traffic')
+    async getTraffic() {
+    return await this.usersService.getTrafficStats();
+    }
 }

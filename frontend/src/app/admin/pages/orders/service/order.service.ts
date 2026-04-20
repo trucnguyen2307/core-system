@@ -58,11 +58,18 @@ export class OrderService extends BaseService {
     return this.updateSort<Order>(this.endpoint, id, sort);
   }
 
+
   confirmOrder(id: string): Observable<any> {
     return this.patch<any>(`${this.endpoint}/confirm`, id, {});
   }
 
   cancelOrder(id: string): Observable<any> {
     return this.patch<any>(`${this.endpoint}/cancel`, id, {});
+  }
+
+
+  getRevenueStats(period: string = 'year'): Observable<any[]> {
+    return this.getMany<any>(`${this.endpoint}/analytics/revenue`, { params: { period } });
+
   }
 }

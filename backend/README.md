@@ -17,7 +17,8 @@ Trong quá trình làm, nếu bạn đã hoàn thành một phần và muốn nh
 **Bước 3: Cập nhật code và xử lý xung đột (Conflict)**
 Trước khi push code lên, phải đảm bảo code tương thích với bản mới nhất trên server:
 1. Chạy `git add .` sau đó `git stash` để cất tạm code hiện tại vào bộ nhớ đệm.
-2. Chạy `git pull origin develop` để lấy code mới nhất về.
+2. Chạy `
+` để lấy code mới nhất về.
 3. Chạy `git stash pop` để đưa code đang cất ra lại.
 4. Nếu báo Conflict: Mở VS Code để xử lý các đoạn bị trùng lặp, sau đó `git add .` để xác nhận.
 

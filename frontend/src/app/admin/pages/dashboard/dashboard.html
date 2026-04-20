@@ -61,17 +61,21 @@
           <h3 class="text-xs font-black uppercase tracking-widest text-black">Revenue Analytics</h3>
           <div class="flex bg-gray-50 p-1 rounded-xl">
             <button
-              (click)="filterData('month')"
-              class="px-4 py-1.5 text-xs font-bold uppercase rounded-lg hover:bg-white hover:shadow-sm transition-all"
-            >
-              Month
-            </button>
-            <button
-              (click)="filterData('year')"
-              class="px-4 py-1.5 text-xs font-bold uppercase rounded-lg bg-white shadow-sm"
-            >
-              Year
-            </button>
+                (click)="filterData('month')"
+                [class.bg-white]="selectedPeriod() === 'month'"
+                [class.shadow-sm]="selectedPeriod() === 'month'"
+                class="px-4 py-1.5 text-xs font-bold uppercase rounded-lg transition-all"
+              >
+                Month
+              </button>
+              <button
+                (click)="filterData('year')"
+                [class.bg-white]="selectedPeriod() === 'year'"
+                [class.shadow-sm]="selectedPeriod() === 'year'"
+                class="px-4 py-1.5 text-xs font-bold uppercase rounded-lg transition-all"
+              >
+                Year
+              </button>
           </div>
         </div>
         <div class="flex-1 min-h-0">
@@ -83,46 +87,102 @@
           ></canvas>
         </div>
       </div>
-
-      <div
-        class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm overflow-hidden flex flex-col h-72"
-      >
-        <h3 class="text-xs font-black uppercase tracking-widest text-black mb-4">
-          Urgent Processing
-        </h3>
-        <div class="overflow-y-auto flex-1 pr-2">
-          <table class="w-full text-left border-separate border-spacing-y-2">
-            <thead>
-              <tr class="text-xs font-black text-gray-400 uppercase tracking-widest">
-                <th class="pb-2 pl-4">ID</th>
-                <th class="pb-2">Customer</th>
-                <th class="pb-2">Amount</th>
-                <th class="pb-2 text-right pr-4">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                *ngFor="let order of urgentOrders()"
-                class="bg-gray-50/50 hover:bg-gray-50 transition-colors"
-              >
-                <td class="py-3 pl-4 rounded-l-xl text-xs font-mono font-bold">
-                  {{ order.id }}
-                </td>
-                <td class="py-3 text-xs font-bold text-black">{{ order.customer }}</td>
-                <td class="py-3 text-xs font-black">${{ order.total }}</td>
-                <td class="py-3 pr-4 rounded-r-xl text-right">
-                  <button
-                    class="text-xs font-black text-blue-600 uppercase tracking-tighter hover:underline"
-                  >
-                    Process
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+<div class="bg-white border border-gray-100 rounded-[32px] p-6 overflow-hidden flex flex-col h-80">
+  <div class="flex items-center justify-between mb-8">
+    <h3 class="text-[10px] font-black uppercase tracking-[0.3em] text-black flex items-center gap-2.5">
+      <span class="w-1.5 h-1.5 bg-black rounded-full"></span>
+      Traffic Analytics
+    </h3>
+    <div class="text-[9px] font-bold text-gray-300 uppercase tracking-widest bg-gray-50 px-3 py-1 rounded-full border border-gray-100/50">
+      Real-time Data
     </div>
+  </div>
+
+  <div class="overflow-y-auto flex-1 pr-1 custom-scrollbar">
+    <table class="w-full text-left border-separate border-spacing-y-2.5">
+      <thead>
+        <tr class="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">
+          <th class="pb-2 pl-5">Source & System</th>
+          <th class="pb-2">Details</th>
+          <th class="pb-2">Sessions</th>
+          <th class="pb-2 text-right pr-5">Ranking</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of trafficSources(); let i = index" class="group transition-all duration-300">
+          
+          <td class="py-3 pl-5 rounded-l-2xl bg-gray-50/40 transition-colors border-y border-l border-transparent group-hover:border-gray-100">
+            <div class="flex items-center gap-4">
+              <div class="w-10 h-10 rounded-xl bg-white border border-gray-100 flex items-center justify-center transition-all duration-500 group-hover:border-black/10">
+                <ng-icon [name]="item.icon" class="text-lg text-black"></ng-icon>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="text-[11px] font-black text-black tracking-tight leading-none">{{ item.source }}</span>
+                <span class="text-[8px] font-bold text-gray-400 uppercase tracking-wider leading-none">
+                  IP: {{ item.ip }}
+                </span>
+              </div>
+            </div>
+          </td>
+
+          <td class="py-3 bg-gray-50/40 transition-colors border-y border-transparent group-hover:border-gray-100">
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[9px] font-black uppercase text-gray-500 tracking-wide">{{ item.os }} • {{ item.device }}</span>
+              <span class="text-[8px] text-gray-300 truncate max-w-[110px] font-medium" [title]="item.userAgent">
+                {{ item.userAgent }}
+              </span>
+            </div>
+          </td>
+
+          <td class="py-3 bg-gray-50/40 transition-colors border-y border-transparent group-hover:border-gray-100">
+            <div class="flex flex-col">
+              <span class="text-[12px] font-black text-black tabular-nums">{{ item.count | number }}</span>
+              <span class="text-[7px] font-bold text-gray-400 uppercase">Visits</span>
+            </div>
+          </td>
+
+          <td class="py-3 pr-5 text-right">
+            <div class="inline-flex items-center justify-end min-w-[90px]">
+
+              <!-- TOP 1 -->
+              <span *ngIf="i === 0"
+                class="px-3 py-1 text-[10px] font-bold rounded-full 
+                bg-gradient-to-r from-yellow-400 to-yellow-600 
+                text-white tracking-wide shadow-sm">
+                TOP 1
+              </span>
+
+              <!-- TOP 2 -->
+              <span *ngIf="i === 1"
+                class="px-3 py-1 text-[10px] font-bold rounded-full 
+                bg-gradient-to-r from-gray-300 to-gray-500 
+                text-white tracking-wide">
+                TOP 2
+              </span>
+
+              <!-- TOP 3 -->
+              <span *ngIf="i === 2"
+                class="px-3 py-1 text-[10px] font-bold rounded-full 
+                bg-gradient-to-r from-orange-300 to-orange-500 
+                text-white tracking-wide">
+                TOP 3
+              </span>
+
+              <!-- Others -->
+              <span *ngIf="i > 2"
+                class="text-[10px] font-semibold text-gray-400">
+                #{{ i + 1 }}
+              </span>
+
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+       </div>
+
 
     <div class="lg:col-span-1 min-h-0">
       <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm h-full flex flex-col">
