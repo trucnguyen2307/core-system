@@ -1,0 +1,61 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+
+import { CartItem } from 'src/modules/admin/cart_item/cart-item.entity';
+import { Product } from 'src/modules/admin/products/entities/product.entity';
+import { Cart } from 'src/modules/admin/cart/cart.entity';
+
+@Injectable()
+export class CartItemSeed {
+  constructor(
+    @InjectRepository(CartItem)
+    private readonly cartItemRepo: Repository<CartItem>,
+
+    @InjectRepository(Cart)
+    private readonly cartRepo: Repository<Cart>,
+
+    @InjectRepository(Product)
+    private readonly productRepo: Repository<Product>,
+  ) {}
+
+  async run(): Promise<void> {
+    const count = await this.cartItemRepo.count();
+    if (count > 0) return;
+
+    const carts = await this.cartRepo.find();
+    const products = await this.productRepo.find();
+
+    if (carts.length === 0 || products.length === 0) {
+      console.log(
+        '⚠️ Hãy chạy CartSeed và ProductSeed trước khi chạy CartItemSeed!',
+      );
+      return;
+    }
+
+    const itemsToInsert: Partial<CartItem>[] = [];
+
+    for (const cart of carts) {
+      const numberOfItems = Math.floor(Math.random() * 3) + 1;
+      const shuffledProducts = [...products].sort(() => 0.5 - Math.random());
+
+      for (let i = 0; i < numberOfItems; i++) {
+        const product = shuffledProducts[i];
+
+        itemsToInsert.push({
+          cart_id: cart.id,
+          product_id: product.id,
+          cart: cart,
+          product: product,
+        });
+      }
+    }
+
+    const newItems = this.cartItemRepo.create(itemsToInsert);
+    await this.cartItemRepo.save(newItems);
+
+    console.log(
+      `✅ Seed ${newItems.length} CartItems (chi tiết giỏ hàng) thành công!`,
+    );
+  }
+}
