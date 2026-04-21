@@ -15,6 +15,7 @@ import { JwtConfig } from 'src/config/jwt.config';
 import { User } from 'src/modules/admin/users/user.entity';
 import { UserRefreshToken } from 'src/modules/admin/refresh-token/user_refresh-token.entity';
 import { UserLoginDto } from 'src/modules/admin/users/dto/UserLoginDto';
+import { UserRegisterDto } from 'src/modules/admin/users/dto/UserRegisterDto';
 
 @Injectable()
 export class AuthService {
@@ -95,21 +96,21 @@ export class AuthService {
   /**
    * Register new customer account
    */
-  // async register(dto: UserRegisterDto) {
-  //   const existingUser = await this.userRepository.findOne({
-  //     where: { email: dto.email },
-  //   });
-  //   if (existingUser) throw new BadRequestException('Email already exists');
+  async register(dto: UserRegisterDto, req: Request, res: Response) {
+    const existingUser = await this.userRepository.findOne({
+      where: { email: dto.email },
+    });
+    if (existingUser) throw new BadRequestException('Email already exists');
 
-  //   const hashedPassword = await bcrypt.hash(dto.password, 10);
-  //   const user = this.userRepository.create({
-  //     ...dto,
-  //     password: hashedPassword,
-  //   });
+    const hashedPassword = await bcrypt.hash(dto.password, 10);
+    const user = this.userRepository.create({
+      ...dto,
+      password: hashedPassword,
+    });
 
-  //   await this.userRepository.save(user);
-  //   return { message: 'Registration successful' };
-  // }
+    await this.userRepository.save(user);
+    return { message: 'Registration successful' };
+  }
 
   /**
    * Authenticate user and set secure cookies
@@ -285,5 +286,4 @@ export class AuthService {
 
     return { message: 'Password reset instructions sent to email' };
   }
-
 }

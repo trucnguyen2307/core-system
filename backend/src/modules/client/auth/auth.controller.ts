@@ -4,21 +4,12 @@ import { AuthService } from './auth.service';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { Public } from 'src/common/decorators/public.decorator';
 import { UserLoginDto } from 'src/modules/admin/users/dto/UserLoginDto';
+import { UserRegisterDto } from 'src/modules/admin/users/dto/UserRegisterDto';
 
 @ApiTags('Client Auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
-
-  /**
-   * Handle customer registration
-   */
-  // @Public()
-  // @Post('register')
-  // @ApiOperation({ summary: 'Register new account' })
-  // async register(@Body() dto: UserRegisterDto) {
-  //   return await this.authService.register(dto);
-  // }
 
   /**
    * Handle customer login and set cookies
@@ -69,7 +60,7 @@ export class AuthController {
   @Public()
   @Post('register')
   async register(
-    @Body() body: any, 
+    @Body() body: UserRegisterDto,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
