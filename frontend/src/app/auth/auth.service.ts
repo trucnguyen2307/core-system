@@ -14,6 +14,7 @@ export interface UserPayload {
   permissions?: { code: string }[];
   modules?: string[];
   fullName?: string;
+  avatar?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -96,5 +97,26 @@ export class AuthService {
     return this.http
       .get<any>(`${this.baseUrl}${endpoint}`, { withCredentials: true })
       .pipe(tap((res) => this.saveUser(this.extractUserData(res))));
+  }
+  register(endpoint: string, payload: any) {
+    return this.http
+      .post<any>(`${this.baseUrl}${endpoint}`, payload, { withCredentials: true })
+      .pipe(
+        tap((res) => {
+          const userData = this.extractUserData(res);
+          this.saveUser(userData);
+        })
+      );
+  }
+
+
+  getInitials(name: string | undefined): string {
+    if (!name) return 'U';
+    return name
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .substring(0, 2);
   }
 }
