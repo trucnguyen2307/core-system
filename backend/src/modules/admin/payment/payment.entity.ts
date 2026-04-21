@@ -15,34 +15,18 @@ export class Payment {
   @Column({ type: 'bigint' })
   order_id: number;
 
-  @Column({
-    type: 'enum',
-    enum: PaymentMethod,
-  })
+  @Column({ type: 'enum', enum: PaymentMethod })
   payment_method: PaymentMethod;
 
-  @Column({
-    type: 'enum',
-    enum: PaymentStatus,
-    nullable: false,
-  })
+  @Column({ type: 'enum', enum: PaymentStatus, nullable: false })
   status: PaymentStatus;
 
-  @Column({
-    type: 'decimal',
-    scale: 3,
-  })
+  @Column({ type: 'decimal', scale: 3 })
   amount: number;
 
-  @Column({
-    type: 'varchar',
-    length: 255,
-    nullable: false,
-  })
+  @Column({ type: 'varchar', length: 255, nullable: false })
   transaction_code: string;
 
-  @CreateDateColumn({
-    type: 'timestamp',
-  })
+  @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;
 }

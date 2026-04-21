@@ -1,4 +1,3 @@
-// src/modules/admin/carts/dto/create-cart.dto.ts
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsInt, IsString, IsUUID, Min } from 'class-validator';
 

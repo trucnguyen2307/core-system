@@ -1,9 +1,11 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 import { Cart } from '../cart/cart.entity';
 import { Product } from '../products/entities/product.entity';
@@ -16,9 +18,7 @@ export class CartItem {
   @Column({ name: 'cart_id', type: 'varchar', length: 36, nullable: false })
   cart_id: string;
 
-  @ManyToOne(() => Cart, (cart) => cart.cart_items, {
-    onDelete: 'CASCADE',
-  })
+  @ManyToOne(() => Cart, (cart) => cart.cart_items, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'cart_id' })
   cart: Cart;
 
@@ -31,4 +31,16 @@ export class CartItem {
   })
   @JoinColumn({ name: 'product_id' })
   product: Product;
+
+  @Column({ type: 'int', default: 1 })
+  quantity: number;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2 })
+  price: number;
+
+  @CreateDateColumn({ name: 'created_at' })
+  created_at: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updated_at: Date;
 }

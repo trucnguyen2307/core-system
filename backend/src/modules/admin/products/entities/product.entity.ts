@@ -10,6 +10,7 @@ import {
 import { Category } from 'src/modules/admin/categories/entities/category.entity';
 import { OrderItem } from '../../order-item/order-items.entity';
 import { BaseEntity } from 'src/common/base/base.entity';
+import { CartItem } from '../../cart_item/cart-item.entity';
 
 @Entity('products')
 export class Product extends BaseEntity {
@@ -66,6 +67,9 @@ export class Product extends BaseEntity {
 
   @OneToMany(() => OrderItem, (orderItem) => orderItem.product)
   order_items: OrderItem[];
+
+  @OneToMany(() => CartItem, (cartItem) => cartItem.product)
+  cart_items: CartItem[];
 
   @DeleteDateColumn({
     name: 'deleted_at',
