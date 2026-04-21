@@ -1,5 +1,9 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  importProvidersFrom,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
@@ -58,6 +62,8 @@ import {
   heroCheckBadge,
   heroClipboardDocumentCheck,
 } from '@ng-icons/heroicons/outline';
+import { SocketIoModule } from 'ngx-socket-io';
+import { socketConfig } from '@core/socket/socket.config';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -68,7 +74,7 @@ export const appConfig: ApplicationConfig = {
 
     provideIcons({
       heroTrophy,
-    heroInbox,
+      heroInbox,
       heroGlobeAlt,
       heroDevicePhoneMobile,
       heroCursorArrowRays,
@@ -120,5 +126,7 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       withInterceptors([authInterceptor, transformInterceptor, errorInterceptor]),
     ),
+
+    importProvidersFrom(SocketIoModule.forRoot(socketConfig)),
   ],
 };
