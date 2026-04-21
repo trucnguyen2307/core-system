@@ -68,10 +68,11 @@ export class SocketGateway
       const payload = await this.jwtService.verifyAsync(token, { secret });
 
       client.user = payload;
-
       const userId = String(payload.id);
 
       if (!userId) return client.disconnect();
+
+      this.socketService.joinUserToRooms(client, payload);
 
       const currentCount = this.activeUsers.get(userId) || 0;
       this.activeUsers.set(userId, currentCount + 1);

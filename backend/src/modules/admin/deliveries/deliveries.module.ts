@@ -7,9 +7,14 @@ import { Staff } from '../staffs/staffs.entity';
 import { Order } from '../orders/orders.entity';
 import { OrdersService } from '../orders/orders.service';
 import { Product } from '../products/entities/product.entity';
+import { SocketService } from 'src/modules/socket/socket.service';
+import { SocketModule } from 'src/modules/socket/socket.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Delivery, Staff, Order, Product])],
+  imports: [
+    TypeOrmModule.forFeature([Delivery, Staff, Order, Product]),
+    SocketModule,
+  ],
   controllers: [DeliveryController],
   providers: [DeliveryService, OrdersService],
   exports: [DeliveryService],
