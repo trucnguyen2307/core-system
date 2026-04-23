@@ -1,0 +1,54 @@
+<div *ngIf="isOpen" class="quick-view-overlay" (click)="close()">
+  <div class="qck-inside" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="close()">X</button>
+
+    <div *ngIf="!product" class="text-center">
+      <h3 class="text-danger">Sản phẩm không tồn tại.</h3>
+    </div>
+
+    <div *ngIf="product" class="row">
+      <div class="col-md-6">
+        <div class="images-slider">
+          <img
+            [src]="product.image_url"
+            [alt]="product.name"
+            class="img-fluid"
+            style="width: 100%; object-fit: cover"
+          />
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="contnt-info">
+          <h3 class="mb-3">{{ product.name }}</h3>
+          <h4 class="price mb-4">{{ product.price || 0 | currency: 'VND' }}</h4>
+          <p>{{ product.description }}</p>
+
+          <div class="add-info d-flex align-items-center mt-4">
+            <div class="quantity d-flex me-3">
+              <button class="btn btn-outline-secondary" (click)="decreaseQty()">-</button>
+              <input
+                type="number"
+                [value]="quantity()"
+                readonly
+                class="form-control qty text-center mx-1"
+                style="width: 70px"
+              />
+              <button class="btn btn-outline-secondary" (click)="increaseQty()">+</button>
+            </div>
+            <a
+              href="javascript:void(0);"
+              class="btn btn-inverse me-2"
+              (click)="onToggleWishlist($event)"
+              [ngClass]="{ 'active-heart': checkIsWished() }"
+              [title]="checkIsWished() ? 'Xóa khỏi yêu thích' : 'Thêm vào yêu thích'"
+            >
+              <i [class]="checkIsWished() ? 'fa fa-heart' : 'icon-heart'"></i>
+            </a>
+            <a href="javascript:void(0);" class="btn btn-primary">ADD TO CART </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

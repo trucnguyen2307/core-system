@@ -1,7 +1,28 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import {
+  Repository,
+  FindOneOptions,
+  FindManyOptions,
+  FindOptionsWhere,
+  ILike,
+  Between,
+  MoreThanOrEqual,
+  LessThanOrEqual,
+} from 'typeorm';
 import { Product } from 'src/modules/admin/products/entities/product.entity';
+
+export interface PaginateParams<T> {
+  options?: FindManyOptions<T>;
+  page?: number | string;
+  limit?: number | string;
+  search?: string;
+  searchFields?: (keyof T)[];
+  filters?: Record<string, any>;
+  orderBy?: Partial<Record<keyof T, 'ASC' | 'DESC' | 'asc' | 'desc'>>[];
+  minPrice?: number;
+  maxPrice?: number;
+}
 
 @Injectable()
 export class ClientProductsService {
@@ -10,51 +31,145 @@ export class ClientProductsService {
     private readonly productRepository: Repository<Product>,
   ) {}
 
-  async findOne(id: number): Promise<Product | null> {
-    return await this.productRepository.findOne({
-      where: {
-        id: id,
-        isActive: true,
-      },
-    });
+  private readonly defaultClientConditions: FindOptionsWhere<Product> = {
+    isActive: true,
+  };
+
+  async findOne(options: FindOneOptions<Product>): Promise<Product | null> {
+    const where = {
+      ...this.defaultClientConditions,
+      ...(options.where as any),
+    };
+    return await this.productRepository.findOne({ ...options, where });
   }
 
-  async getClientProducts(query: any) {
-    const {
+  async find(options: FindManyOptions<Product> = {}): Promise<Product[]> {
+    const where = {
+      ...this.defaultClientConditions,
+      ...(options.where as any),
+    };
+    return await this.productRepository.find({ ...options, where });
+  }
+
+  async paginate(params: PaginateParams<Product>): Promise<{
+    data: Product[];
+    meta: { total: number; page: number; limit: number; totalPages: number };
+  }> {
+    let {
+      options = {},
       page = 1,
       limit = 10,
-      sortBy = 'createdAt',
-      order = 'DESC',
-      categoryId,
-    } = query;
+      search,
+      searchFields = [],
+      filters = {},
+      orderBy,
+      minPrice,
+      maxPrice,
+    } = params;
 
-    const take = Number(limit);
-    const skip = (Number(page) - 1) * take;
-    const qb = this.productRepository.createQueryBuilder('product');
+    page = Number(page);
+    limit = Number(limit);
 
-    qb.where('product.isActive = :active', { active: 1 });
-    qb.andWhere('product.deletedAt IS NULL');
-
-    if (categoryId) {
-      qb.andWhere('product.category_id = :categoryId', { categoryId });
+    if (!Number.isInteger(page) || page < 1) {
+      throw new BadRequestException('Page must be a positive integer');
     }
-    const validSortFields = ['createdAt', 'price', 'name', 'sort'];
-    const finalSortBy = validSortFields.includes(sortBy) ? sortBy : 'createdAt';
-    const finalOrder = order?.toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
 
-    qb.orderBy(`product.${finalSortBy}`, finalOrder);
-    qb.skip(skip).take(take);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 1000) {
+      throw new BadRequestException('Limit must be between 1 and 1000');
+    }
 
-    const [data, total] = await qb.getManyAndCount();
+    if (!Number.isInteger(page) || page < 1) {
+      throw new BadRequestException('Page must be a positive integer');
+    }
+
+    if (!Number.isInteger(limit) || limit < 1 || limit > 1000) {
+      throw new BadRequestException('Limit must be between 1 and 1000');
+    }
+
+    let whereConditions: FindOptionsWhere<Product>[] = [];
+
+    const filterCondition = this.applyFilters(filters);
+    const searchConditions = this.applySearch(search, searchFields);
+    const baseConditions: any = {
+      ...this.defaultClientConditions,
+      ...filterCondition,
+      ...(options.where as any),
+    };
+
+    if (minPrice !== undefined && maxPrice !== undefined) {
+      baseConditions.price = Between(minPrice, maxPrice);
+    } else if (minPrice !== undefined) {
+      baseConditions.price = MoreThanOrEqual(minPrice);
+    } else if (maxPrice !== undefined) {
+      baseConditions.price = LessThanOrEqual(maxPrice);
+    }
+    if (searchConditions) {
+      whereConditions = searchConditions.map((s) => ({
+        ...s,
+        ...baseConditions,
+      }));
+    } else {
+      whereConditions = [baseConditions];
+    }
+
+    options.where = whereConditions;
+
+    let order: any = {};
+
+    if (orderBy && orderBy.length > 0) {
+      for (const item of orderBy) {
+        for (const key in item) {
+          order[key] = (item[key] as string).toUpperCase();
+        }
+      }
+    } else {
+      order['createdAt'] = 'DESC';
+    }
+
+    const [data, total] = await this.productRepository.findAndCount({
+      ...options,
+      order,
+      skip: (page - 1) * limit,
+      take: limit,
+    });
 
     return {
       data,
       meta: {
         total,
-        page: Number(page),
-        limit: take,
-        totalPages: Math.ceil(total / take),
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
       },
     };
+  }
+
+  protected applyFilters(
+    filters: Record<string, any>,
+  ): FindOptionsWhere<Product> {
+    const condition: any = {};
+
+    Object.keys(filters).forEach((key) => {
+      const value = filters[key];
+      if (value !== undefined && value !== null && value !== '') {
+        condition[key] = value;
+      }
+    });
+
+    return condition as FindOptionsWhere<Product>;
+  }
+
+  protected applySearch(
+    search?: string,
+    searchFields: (keyof Product)[] = [],
+  ): FindOptionsWhere<Product>[] | null {
+    if (!search || searchFields.length === 0) return null;
+
+    return searchFields.map(
+      (field) =>
+        ({
+          [field]: ILike(`%${search}%`),
+        }) as FindOptionsWhere<Product>,
+    );
   }
 }

@@ -4,6 +4,13 @@
     <router-outlet></router-outlet>
     <app-chat></app-chat>
     <app-footer></app-footer>
+
+    <app-quickview
+      *ngIf="quickViewService.isOpen()"
+      [isOpen]="quickViewService.isOpen()"
+      [product]="quickViewService.product()"
+      (closeView)="quickViewService.close()">
+    </app-quickview>
   </main>
 
 

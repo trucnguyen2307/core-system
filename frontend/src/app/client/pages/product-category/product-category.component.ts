@@ -1,6 +1,7 @@
 import { Category, Product } from '@admin/pages/products/model/product.model';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   BreadcrumbComponent,
@@ -8,6 +9,8 @@ import {
 } from '@client/components/breadcrumb/breadcrumb.component';
 import { PaginationComponent } from '@client/components/pagination/pagination.component';
 import { ProductCardComponent } from '@client/components/product-card/product-card.component';
+import { QuickViewComponent } from '@client/components/quickview/quickview.component';
+import { QuickViewService } from '@client/components/quickview/quickview.service';
 import { ClientCategoryService } from '@client/services/categoryproduct.service';
 import { ClientProductService } from '@client/services/product.service';
 import { PaginatedResponse } from '@models/pagination-model';
@@ -22,6 +25,7 @@ import { PaginatedResponse } from '@models/pagination-model';
     ProductCardComponent,
     BreadcrumbComponent,
     PaginationComponent,
+    FormsModule,
   ],
 })
 export class ProductCategoryComponent implements OnInit {
@@ -31,10 +35,19 @@ export class ProductCategoryComponent implements OnInit {
   totalPages = signal(1);
   currentSort = signal<string>('new');
   currentCategoryId = signal<number | null>(null);
+  isQuickViewOpen = signal(false);
+  selectedProduct = signal<Product | null>(null);
+  minPriceInput = signal<number | string>('');
+  maxPriceInput = signal<number | string>('');
+  appliedMinPrice = signal<number | null>(null);
+  appliedMaxPrice = signal<number | null>(null);
+  viewMode = signal<'grid' | 'list'>('grid');
+  currentSearch = signal<string | null>(null);
 
   private productService = inject(ClientProductService);
   private categoriesSevice = inject(ClientCategoryService);
   private route = inject(ActivatedRoute);
+  private quickViewService = inject(QuickViewService);
 
   breadcrumbData: BreadcrumbItem[] = [
     { label: 'Pages', link: '#' },
@@ -56,14 +69,38 @@ export class ProductCategoryComponent implements OnInit {
 
     this.route.queryParams.subscribe((params) => {
       const categoryId = params['categoryId'] ? Number(params['categoryId']) : null;
+      const keyword = params['search'] ? params['search'] : null;
       this.currentCategoryId.set(categoryId);
+      this.currentSearch.set(keyword);
       this.loadProducts(1);
     });
+  }
+
+  openQuickView(product: Product) {
+    this.quickViewService.open(product);
   }
 
   onSortChange(event: Event) {
     const selectElement = event.target as HTMLSelectElement;
     this.currentSort.set(selectElement.value);
+    this.loadProducts(1);
+  }
+
+  searchPrice() {
+    let min = Number(this.minPriceInput()) || 0;
+    let max = Number(this.maxPriceInput()) || 0;
+    if (min > 0 && max > 0 && min > max) {
+      const temp = min;
+      min = max;
+      max = temp;
+
+      this.minPriceInput.set(min);
+      this.maxPriceInput.set(max);
+    }
+    this.appliedMinPrice.set(min > 0 ? min : null);
+    this.appliedMaxPrice.set(max > 0 ? max : null);
+
+    // Bắt đầu tìm kiếm từ trang 1
     this.loadProducts(1);
   }
 
@@ -89,6 +126,17 @@ export class ProductCategoryComponent implements OnInit {
     const categoryId = this.currentCategoryId();
     if (categoryId) {
       params.categoryId = categoryId;
+    }
+    if (this.appliedMinPrice() !== null) {
+      params.minPrice = this.appliedMinPrice();
+    }
+    if (this.appliedMaxPrice() !== null) {
+      params.maxPrice = this.appliedMaxPrice();
+    }
+    const searchKeyword = this.currentSearch();
+    if (searchKeyword) {
+      params.search = searchKeyword;
+      params.searchFields = ['name'];
     }
     this.productService.paginate(params).subscribe({
       next: (res: PaginatedResponse<Product>) => {

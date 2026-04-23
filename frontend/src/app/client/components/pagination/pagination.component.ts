@@ -33,8 +33,6 @@ export class PaginationComponent {
       this.pageChange.emit(page);
     }
   }
-
-  // Helper để tạo danh sách số trang [1, 2, 3...]
   getPages(): number[] {
     return Array.from({ length: this.totalPages }, (_, i) => i + 1);
   }

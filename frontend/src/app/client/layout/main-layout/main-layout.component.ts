@@ -1,19 +1,29 @@
-import { Component, OnInit, OnDestroy, Renderer2, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Renderer2, Inject, inject } from '@angular/core';
 import { DOCUMENT, CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { HeaderComponent } from './header/header.component';
 import { FooterComponent } from './footer/footer.component';
 import { ChatComponent } from '@client/chat/chat.component';
+import { QuickViewService } from '@client/components/quickview/quickview.service';
+import { QuickViewComponent } from '@client/components/quickview/quickview.component';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, FooterComponent, ChatComponent, CommonModule],
+  imports: [
+    RouterOutlet,
+    HeaderComponent,
+    FooterComponent,
+    ChatComponent,
+    CommonModule,
+    QuickViewComponent,
+  ],
   templateUrl: './main-layout.component.html',
 })
 export class MainLayoutComponent implements OnInit, OnDestroy {
   // Paths map to the /public directory.
   // Files in /public are served at the root path, so we use leading slashes.
+  public quickViewService = inject(QuickViewService);
   private cssAssets: string[] = [
     '/rs-plugin/css/settings.css',
     '/css/bootstrap.min.css',

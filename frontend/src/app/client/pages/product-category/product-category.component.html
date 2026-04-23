@@ -22,50 +22,34 @@
 
             <h5 class="shop-tittle margin-top-60 margin-bottom-30">Filter By Price</h5>
 
-            <h5 class="shop-tittle margin-top-60 margin-bottom-30">Filter By Colors</h5>
-            <ul class="colors">
-              <li><a href="#." style="background: #958170"></a></li>
-              <li><a href="#." style="background: #c9a688"></a></li>
-              <li><a href="#." style="background: #c9c288"></a></li>
-              <li><a href="#." style="background: #a7c988"></a></li>
-              <li><a href="#." style="background: #9ed66b"></a></li>
-              <li><a href="#." style="background: #6bd6b1"></a></li>
-              <li><a href="#." style="background: #82c2dc"></a></li>
-              <li><a href="#." style="background: #8295dc"></a></li>
-              <li><a href="#." style="background: #9b82dc"></a></li>
-              <li><a href="#." style="background: #dc82d9"></a></li>
-              <li><a href="#." style="background: #dc82a2"></a></li>
-              <li><a href="#." style="background: #e04756"></a></li>
-              <li><a href="#." style="background: #f56868"></a></li>
-              <li><a href="#." style="background: #eda339"></a></li>
-              <li><a href="#." style="background: #edd639"></a></li>
-              <li><a href="#." style="background: #daed39"></a></li>
-              <li><a href="#." style="background: #a3ed39"></a></li>
-              <li><a href="#." style="background: #f56868"></a></li>
-            </ul>
+            <div class="price-filter-widget">
+              <div class="form-group margin-bottom-15">
+                <label><small>Min Price (VND)</small></label>
+                <input
+                  type="number"
+                  class="form-control"
+                  min="0"
+                  placeholder="0"
+                  [(ngModel)]="minPriceInput"
+                />
+              </div>
 
-            <h5 class="shop-tittle margin-top-60 margin-bottom-30">Popular Tags</h5>
-            <ul class="shop-tags">
-              <li><a href="#.">Towels</a></li>
-              <li><a href="#.">Chair</a></li>
-              <li><a href="#.">Bedsheets</a></li>
-              <li><a href="#.">Shoe</a></li>
-              <li><a href="#.">Curtains</a></li>
-              <li><a href="#.">Clocks</a></li>
-              <li><a href="#.">TV Cabinets</a></li>
-              <li><a href="#.">Best Seller</a></li>
-              <li><a href="#.">Top Selling</a></li>
-            </ul>
+              <div class="form-group margin-bottom-20">
+                <label><small>Max Price (VND)</small></label>
+                <input
+                  type="number"
+                  class="form-control"
+                  min="0"
+                  placeholder="1,000,000"
+                  [(ngModel)]="maxPriceInput"
+                  (keyup.enter)="searchPrice()"
+                />
+              </div>
 
-            <h5 class="shop-tittle margin-top-60 margin-bottom-30">Brands</h5>
-            <ul class="shop-cate">
-              <li><a href="#.">G-Furniture</a></li>
-              <li><a href="#.">BigYellow</a></li>
-              <li><a href="#.">WoodenBazaar</a></li>
-              <li><a href="#.">GreenWoods</a></li>
-              <li><a href="#.">Hot-n-Fire </a></li>
-            </ul>
-
+              <button class="btn btn-dark w-100" style="width: 100%" (click)="searchPrice()">
+                <i class="fa fa-filter margin-right-10"></i> Filter
+              </button>
+            </div>
             <div class="side-bnr margin-top-50">
               <img class="img-responsive" src="images/sidebar-bnr.jpg" alt="" />
               <div class="position-center-center">
@@ -82,8 +66,20 @@
               <div class="short-by">Showing products</div>
 
               <div class="lst-grd">
-                <a href="#" id="list"><i class="flaticon-interface"></i></a>
-                <a href="#" id="grid"><i class="icon-grid"></i></a>
+                <a
+                  href="javascript:void(0);"
+                  [class.active]="viewMode() === 'list'"
+                  (click)="viewMode.set('list')"
+                >
+                  <i class="flaticon-interface"></i>
+                </a>
+                <a
+                  href="javascript:void(0);"
+                  [class.active]="viewMode() === 'grid'"
+                  (click)="viewMode.set('grid')"
+                >
+                  <i class="icon-grid"></i>
+                </a>
 
                 <select (change)="onSortChange($event)">
                   <option value="new">Sort By: New</option>
@@ -96,8 +92,13 @@
             <div id="products" class="arrival-block">
               <div class="row">
                 @for (item of productList(); track item.id) {
-                  <div class="col-md-4 col-sm-6 mb-4">
-                    <app-product-card [product]="item" style="display: block; width: 100%">
+                  <div [class]="viewMode() === 'grid' ? 'col-md-4 col-sm-6 mb-4' : 'col-12 mb-4'">
+                    <app-product-card
+                      [product]="item"
+                      [viewMode]="viewMode()"
+                      (quickViewClick)="openQuickView(item)"
+                      style="display: block; width: 100%"
+                    >
                     </app-product-card>
                   </div>
                 } @empty {
@@ -114,43 +115,6 @@
               (pageChange)="loadProducts($event)"
             >
             </app-pagination>
-
-            <div id="qck-view-shop" class="zoom-anim-dialog qck-inside mfp-hide">
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="images-slider">
-                    <ul class="slides">
-                      <li data-thumb="images/item-img-1-1.jpg">
-                        <img src="images/item-img-1-1.jpg" alt="" />
-                      </li>
-                      <li data-thumb="images/item-img-1-1-1.jpg">
-                        <img src="images/item-img-1-1-1.jpg" alt="" />
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="contnt-info">
-                    <h3>Mid Rise Skinny Jeans</h3>
-                    <p>This is dummy copy. It is not meant to be read...</p>
-                    <div class="add-info">
-                      <div class="quantity">
-                        <input
-                          type="number"
-                          min="1"
-                          max="100"
-                          step="1"
-                          value="1"
-                          class="form-control qty"
-                        />
-                      </div>
-                      <a href="#." class="btn btn-inverse"><i class="icon-heart"></i></a>
-                      <a href="#." class="btn">ADD TO CART </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
