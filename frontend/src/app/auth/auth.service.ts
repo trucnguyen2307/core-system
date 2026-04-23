@@ -16,6 +16,7 @@ export interface UserPayload {
   modules?: string[];
   fullName?: string;
   avatar?: string;
+  phone?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -102,18 +103,29 @@ export class AuthService {
       .get<any>(`${this.baseUrl}${endpoint}`, { withCredentials: true })
       .pipe(tap((res) => this.saveUser(this.extractUserData(res))));
   }
+
   register(endpoint: string, payload: any) {
     return this.http
       .post<any>(`${this.baseUrl}${endpoint}`, payload, { withCredentials: true })
       .pipe(
-        tap((res) => {
-          const userData = this.extractUserData(res);
-          this.saveUser(userData);
+        tap(() => {
+
         })
       );
   }
+  verifyOtp(email: string, otp: string) {
+
+    return this.http.post<any>(`${this.baseUrl}/auth/verify-otp`, { email, otp });
+  }
+
+  resendOtp(email: string) {
+    return this.http.post<any>(`${this.baseUrl}/auth/resend-otp`, { email });
+  }
 
 
+  post(endpoint: string, body: any) {
+    return this.http.post<any>(`${this.baseUrl}/auth${endpoint}`, body);
+  }
   getInitials(name: string | undefined): string {
     if (!name) return 'U';
     return name
@@ -122,5 +134,8 @@ export class AuthService {
       .join('')
       .toUpperCase()
       .substring(0, 2);
+  }
+  resetPassword(payload: { email: string; password: string }) {
+    return this.http.post<any>(`${this.baseUrl}/auth/reset-password`, payload);
   }
 }

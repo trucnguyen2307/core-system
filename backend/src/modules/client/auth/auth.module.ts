@@ -9,15 +9,18 @@ import { AuthService } from './auth.service';
 import { User } from 'src/modules/admin/users/user.entity';
 import { Staff } from 'src/modules/admin/staffs/staffs.entity';
 import { JwtUserStrategy } from './strategires/jwt.strategry';
+import { MailModule } from 'src/modules/admin/mail/mail.module';
+import { JwtUserAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-client.guard';
 
 @Module({
   imports: [
     PassportModule,
     JwtModule.register({}),
     TypeOrmModule.forFeature([UserRefreshToken, User, Staff]),
+    MailModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtUserStrategy],
+  providers: [AuthService, JwtUserStrategy,JwtUserAuthGuard],
   exports: [AuthService],
 })
 export class AuthModule {}
