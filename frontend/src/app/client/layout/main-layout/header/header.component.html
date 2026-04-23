@@ -94,9 +94,53 @@
       <div class="nav-right">
         <ul class="navbar-right">
           <!-- USER INFO -->
-          <li>
-            <a [routerLink]="['/login']"><i class="lnr lnr-user"></i> </a>
-          </li>
+         <li class="user-profile-container">
+          <a *ngIf="!authService.currentUser()" [routerLink]="['/login']">
+            <i class="lnr lnr-user"></i>
+          </a>
+
+          <div *ngIf="authService.currentUser() as user" class="user-avatar-wrapper">
+            <div class="avatar-circle">
+              <img *ngIf="user.avatar" [src]="user.avatar" alt="User Avatar">
+              <span *ngIf="!user.avatar">{{ authService.getInitials(user.fullName || user.name) }}</span>
+            </div>
+
+            <div class="user-dropdown-card">
+              <div class="user-summary">
+                <strong>{{ user.fullName || user.name }}</strong>
+                <span>{{ user.email }}</span>
+              </div>
+              <hr>
+            <ul class="user-actions">
+              <li>
+                <a routerLink="/profile">
+                  <i class="lnr lnr-user"></i> Hồ sơ của tôi
+                </a>
+              </li>
+
+              <li>
+                <a routerLink="/my-orders">
+                  <i class="lnr lnr-layers"></i> Đơn hàng đã mua
+                </a>
+              </li>
+
+              <li>
+                <a routerLink="/wishlist">
+                  <i class="lnr lnr-heart"></i> Sản phẩm yêu thích
+                </a>
+              </li>
+
+              <hr class="menu-divider">
+
+              <li>
+                <a (click)="logout()" class="logout-link">
+                  <i class="lnr lnr-exit"></i> Đăng xuất
+                </a>
+              </li>
+            </ul>
+            </div>
+          </div>
+        </li>
           <!-- USER BASKET -->
           <li>
             <a id="cd-menu-trigger" href="#"

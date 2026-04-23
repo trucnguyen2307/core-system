@@ -1,5 +1,6 @@
 export const environment = {
   production: false,
+  apiSocket: 'http://localhost:3000',
   apiUrl: 'http://localhost:3000/api',
   apiVersion: 'v1',
   keys: {

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from 'src/environments/environment';
+import { SocketService } from '@core/socket/socket.service';
 
 export interface UserPayload {
   id: string;
@@ -14,6 +15,8 @@ export interface UserPayload {
   permissions?: { code: string }[];
   modules?: string[];
   fullName?: string;
+  avatar?: string;
+  phone?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -22,6 +25,7 @@ export class AuthService {
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
   private baseUrl = environment.apiUrl;
+  private socketService = inject(SocketService);
 
   currentUser = signal<UserPayload | null>(this.getStoredUser());
   userPermissions = computed(() => this.currentUser()?.permissions?.map((p) => p.code) || []);
@@ -69,6 +73,7 @@ export class AuthService {
       .pipe(
         tap((res) => {
           this.saveUser(this.extractUserData(res));
+          this.socketService.connect();
           this.router.navigate([redirectUrl]);
         }),
       );
@@ -78,6 +83,7 @@ export class AuthService {
     return this.http.post(`${this.baseUrl}${endpoint}`, {}, { withCredentials: true }).pipe(
       tap(() => {
         this.clearUser();
+        this.socketService.disconnect();
         this.router.navigate([redirectUrl]);
       }),
     );
@@ -96,5 +102,40 @@ export class AuthService {
     return this.http
       .get<any>(`${this.baseUrl}${endpoint}`, { withCredentials: true })
       .pipe(tap((res) => this.saveUser(this.extractUserData(res))));
+  }
+
+  register(endpoint: string, payload: any) {
+    return this.http
+      .post<any>(`${this.baseUrl}${endpoint}`, payload, { withCredentials: true })
+      .pipe(
+        tap(() => {
+
+        })
+      );
+  }
+  verifyOtp(email: string, otp: string) {
+
+    return this.http.post<any>(`${this.baseUrl}/auth/verify-otp`, { email, otp });
+  }
+
+  resendOtp(email: string) {
+    return this.http.post<any>(`${this.baseUrl}/auth/resend-otp`, { email });
+  }
+
+
+  post(endpoint: string, body: any) {
+    return this.http.post<any>(`${this.baseUrl}/auth${endpoint}`, body);
+  }
+  getInitials(name: string | undefined): string {
+    if (!name) return 'U';
+    return name
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .substring(0, 2);
+  }
+  resetPassword(payload: { email: string; password: string }) {
+    return this.http.post<any>(`${this.baseUrl}/auth/reset-password`, payload);
   }
 }

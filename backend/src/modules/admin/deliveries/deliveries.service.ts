@@ -1,3 +1,4 @@
+/* backend/src/modules/delivery/delivery.service.ts */
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
@@ -7,6 +8,8 @@ import { Staff } from '../staffs/staffs.entity';
 import { DeliveryStatus } from 'src/common/enums/delivery-status';
 import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { Order } from '../orders/orders.entity';
+import { SocketService } from 'src/modules/socket/socket.service';
+import { SocketEvents } from 'src/modules/socket/socket.type';
 
 @Injectable()
 export class DeliveryService extends BaseService<Delivery, number> {
@@ -18,13 +21,11 @@ export class DeliveryService extends BaseService<Delivery, number> {
     protected readonly staffRepository: Repository<Staff>,
 
     private readonly dataSource: DataSource,
+    private readonly socketService: SocketService,
   ) {
     super(repository);
   }
 
-  /**
-   * Updates delivery status with strict order-level validation
-   */
   async updateStatus(
     id: number,
     status: DeliveryStatus,
@@ -85,12 +86,44 @@ export class DeliveryService extends BaseService<Delivery, number> {
       const saved = await queryRunner.manager.save(Delivery, delivery);
 
       await queryRunner.commitTransaction();
+
+      // --- BROADCAST REAL-TIME EVENT ---
+      this.handleBroadcastUpdate(saved);
+
       return saved;
     } catch (err) {
       await queryRunner.rollbackTransaction();
       throw err;
     } finally {
       await queryRunner.release();
+    }
+  }
+
+  /**
+   * Centralized broadcast logic for delivery updates
+   */
+  private handleBroadcastUpdate(delivery: Delivery) {
+    const payload = {
+      id: delivery.id,
+      order_id: delivery.order_id,
+      status: delivery.status,
+      order_status: delivery.order.status,
+      staff_code: delivery.staff_code,
+      updatedAt: new Date(),
+    };
+
+    this.socketService.emitToModule(
+      'delivery',
+      SocketEvents.DELIVERY_UPDATED,
+      payload,
+    );
+
+    if (delivery.order.user_id) {
+      this.socketService.emitToUser(
+        delivery.order.user_id,
+        SocketEvents.ORDER_UPDATED,
+        payload,
+      );
     }
   }
 

@@ -161,7 +161,6 @@ async getTrafficStats() {
       .orderBy('count', 'DESC')
       .getRawMany();
 
-    console.log('Dữ liệu Traffic đã Group:', stats); 
     return stats;
   } catch (error) {
     console.error('Lỗi truy vấn traffic chi tiết:', error);
