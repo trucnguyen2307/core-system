@@ -1,0 +1,285 @@
+<!-- SUB BANNER -->
+<section class="sub-bnr" data-stellar-background-ratio="0.5">
+  <div class="position-center-center">
+    <div class="container">
+      <h4>Thanh toán</h4>
+      <ol class="breadcrumb">
+        <li><a routerLink="/">Trang chủ</a></li>
+        <li><a routerLink="/cart">Giỏ hàng</a></li>
+        <li class="active">Thanh toán</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<div id="content">
+
+  <!-- LOADING -->
+  @if (isLoading()) {
+    <section class="padding-top-100 padding-bottom-100">
+      <div class="container text-center">
+        <p>Đang tải...</p>
+      </div>
+    </section>
+  }
+
+  <!-- ĐẶT HÀNG THÀNH CÔNG -->
+  @else if (orderResult()) {
+    <section class="padding-top-100 padding-bottom-100">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-6 col-md-offset-3 text-center">
+
+            <i class="icon-check" style="font-size: 60px; color: #4caf50;"></i>
+            <h3 style="margin-top: 20px;">Đặt hàng thành công!</h3>
+            <p style="color: #777;">Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đang được xử lý.</p>
+
+            <div class="grand-total" style="margin-top: 30px;">
+              <div class="order-detail">
+                <p>Mã đơn hàng <span><strong>{{ orderResult()!.order_code }}</strong></span></p>
+                <p>Phương thức thanh toán <span>{{ orderResult()!.payment_method?.name }}</span></p>
+                <p>Phương thức vận chuyển <span>{{ orderResult()!.delivery_method?.name }}</span></p>
+                <p>Địa chỉ giao hàng <span>{{ orderResult()!.shipping_address }}</span></p>
+                @if (orderResult()!.receiver_name) {
+                  <p>Người nhận <span>{{ orderResult()!.receiver_name }}</span></p>
+                }
+                @if (orderResult()!.receiver_phone) {
+                  <p>Số điện thoại <span>{{ orderResult()!.receiver_phone }}</span></p>
+                }
+                <p class="all-total">TỔNG THANH TOÁN
+                  <span>₫{{ orderResult()!.total_amount | number: '1.0-0' }}</span>
+                </p>
+              </div>
+            </div>
+
+            @if (isPaypal()) {
+              <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 4px;">
+                <p style="margin: 0; color: #856404;">
+                  <strong>Lưu ý:</strong> Bạn đã chọn thanh toán qua PayPal.
+                  Vui lòng hoàn tất thanh toán để đơn hàng được xác nhận.
+                </p>
+              </div>
+            }
+
+            <a href="javascript:void(0);" class="btn margin-top-20" (click)="continueShopping()">
+              Tiếp tục mua sắm
+            </a>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- FORM THANH TOÁN -->
+  @else {
+    <section class="padding-top-100 padding-bottom-100 pages-in">
+      <div class="container">
+        <div class="row">
+
+          <!-- CỘT TRÁI: Thông tin giao hàng + tóm tắt đơn hàng -->
+          <div class="col-sm-7">
+
+            <!-- THÔNG TIN GIAO HÀNG -->
+            <div class="checkout-form" style="margin-bottom: 40px;">
+              <h5>Thông tin giao hàng</h5>
+              <form [formGroup]="form">
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                  <label>Địa chỉ giao hàng <span style="color: red;">*</span></label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Nhập địa chỉ giao hàng đầy đủ"
+                    formControlName="shipping_address"
+                    style="width: 100%; padding: 10px; border: 1px solid #ddd;"
+                  />
+                  @if (form.get('shipping_address')?.invalid && form.get('shipping_address')?.touched) {
+                    <small style="color: red;">Vui lòng nhập địa chỉ giao hàng.</small>
+                  }
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                  <label>Tên người nhận</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Để trống nếu giống tên tài khoản"
+                    formControlName="receiver_name"
+                    style="width: 100%; padding: 10px; border: 1px solid #ddd;"
+                  />
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                  <label>Số điện thoại người nhận</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Số điện thoại liên hệ khi giao hàng"
+                    formControlName="receiver_phone"
+                    style="width: 100%; padding: 10px; border: 1px solid #ddd;"
+                  />
+                </div>
+
+              </form>
+            </div>
+
+            <!-- TÓM TẮT ĐƠN HÀNG -->
+            <div>
+              <h5>Sản phẩm đặt mua</h5>
+              <div class="shopping-cart">
+                <table class="table" style="margin-top: 10px;">
+                  <thead class="thead-dark">
+                    <tr>
+                      <th class="text-left">Sản phẩm</th>
+                      <th class="text-right">Thành tiền</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of cart()!.cart_items; track item.id) {
+                      <tr>
+                        <td class="text-left">
+                          {{ item.product?.name || 'Sản phẩm #' + item.product_id }}
+                          <small style="color: #999;"> x{{ item.quantity }}</small>
+                        </td>
+                        <td class="text-right">
+                          ₫{{ (item.price * item.quantity) | number: '1.0-0' }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- CỘT PHẢI: Phương thức + Tổng tiền -->
+          <div class="col-sm-5">
+
+            <!-- PHƯƠNG THỨC THANH TOÁN -->
+            <div style="margin-bottom: 30px;">
+              <h5>Phương thức thanh toán</h5>
+              <div style="margin-top: 10px;">
+                @for (method of paymentMethods(); track method.id) {
+                  <div
+                    class="payment-option"
+                    [class.selected]="selectedPayment()?.id === method.id"
+                    (click)="selectPayment(method)"
+                    style="
+                      display: flex; align-items: center; gap: 12px;
+                      padding: 12px 15px; margin-bottom: 10px;
+                      border: 2px solid #ddd; border-radius: 6px;
+                      cursor: pointer; transition: border-color 0.2s;
+                    "
+                    [style.border-color]="selectedPayment()?.id === method.id ? '#333' : '#ddd'"
+                    [style.background]="selectedPayment()?.id === method.id ? '#f9f9f9' : '#fff'"
+                  >
+                    <input
+                      type="radio"
+                      [checked]="selectedPayment()?.id === method.id"
+                      style="margin: 0; cursor: pointer;"
+                      (click)="$event.stopPropagation()"
+                    />
+                    @if (method.code.toLowerCase() === 'cash') {
+                      <i class="icon-wallet" style="font-size: 20px;"></i>
+                    } @else if (method.code.toLowerCase() === 'paypal') {
+                      <i class="fa fa-paypal" style="font-size: 20px; color: #003087;"></i>
+                    }
+                    <span style="font-weight: 500;">{{ method.name }}</span>
+                  </div>
+                }
+              </div>
+              @if (isPaypal()) {
+                <small style="color: #856404; background: #fff3cd; padding: 8px 12px; border-radius: 4px; display: block;">
+                  Bạn sẽ được chuyển đến PayPal để hoàn tất thanh toán sau khi đặt hàng.
+                </small>
+              }
+            </div>
+
+            <!-- PHƯƠNG THỨC VẬN CHUYỂN -->
+            <div style="margin-bottom: 30px;">
+              <h5>Phương thức vận chuyển</h5>
+              <div style="margin-top: 10px;">
+                @for (method of deliveryMethods(); track method.id) {
+                  <div
+                    [class.selected]="selectedDelivery()?.id === method.id"
+                    (click)="selectDelivery(method)"
+                    style="
+                      display: flex; align-items: center; gap: 12px;
+                      padding: 12px 15px; margin-bottom: 10px;
+                      border: 2px solid #ddd; border-radius: 6px;
+                      cursor: pointer; transition: border-color 0.2s;
+                    "
+                    [style.border-color]="selectedDelivery()?.id === method.id ? '#333' : '#ddd'"
+                    [style.background]="selectedDelivery()?.id === method.id ? '#f9f9f9' : '#fff'"
+                  >
+                    <input
+                      type="radio"
+                      [checked]="selectedDelivery()?.id === method.id"
+                      style="margin: 0; cursor: pointer;"
+                      (click)="$event.stopPropagation()"
+                    />
+                    <div style="flex: 1;">
+                      <div style="font-weight: 500;">{{ method.name }}</div>
+                      <small style="color: #888;">{{ method.estimated_time }}</small>
+                    </div>
+                    <span style="font-weight: 600; color: #333;">
+                      @if (method.price > 0) {
+                        ₫{{ method.price | number: '1.0-0' }}
+                      } @else {
+                        Miễn phí
+                      }
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- TỔNG TIỀN -->
+            <div class="grand-total">
+              <h5>Tổng đơn hàng</h5>
+              <div class="order-detail" style="margin-top: 10px;">
+                <p>Tạm tính <span>₫{{ subtotal() | number: '1.0-0' }}</span></p>
+                <p>
+                  Phí vận chuyển
+                  <span>
+                    @if (deliveryPrice() > 0) {
+                      ₫{{ deliveryPrice() | number: '1.0-0' }}
+                    } @else {
+                      Miễn phí
+                    }
+                  </span>
+                </p>
+                <p class="all-total">
+                  TỔNG THANH TOÁN
+                  <span>₫{{ total() | number: '1.0-0' }}</span>
+                </p>
+              </div>
+
+              <button
+                class="btn margin-top-20"
+                style="width: 100%;"
+                [disabled]="isSubmitting() || form.invalid || !selectedPayment() || !selectedDelivery()"
+                (click)="placeOrder()"
+              >
+                {{ isSubmitting() ? 'Đang xử lý...' : 'ĐẶT HÀNG' }}
+              </button>
+
+              <a
+                href="javascript:void(0);"
+                class="btn margin-top-10"
+                style="width: 100%; background: #fff; color: #333; border: 1px solid #ddd;"
+                (click)="backToCart()"
+              >
+                Quay lại giỏ hàng
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+</div>

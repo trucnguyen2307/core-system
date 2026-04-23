@@ -9,6 +9,8 @@ import { OrderItemSeed } from './seeds/order-item.seed';
 import { UserSeed } from './seeds/user.seed';
 import { DeliveryMethodsSeed } from './seeds/delivery-methods';
 import { PaymentMethodsSeed } from './seeds/payment-method.seed';
+import { CartItemSeed } from './seeds/cart-item.seed';
+import { CartSeed } from './seeds/cart.seed';
 
 @Injectable()
 export class SeedingService {
@@ -23,6 +25,8 @@ export class SeedingService {
     private readonly userSeed: UserSeed,
     private readonly deliveryMethods: DeliveryMethodsSeed,
     private readonly paymentMethodSeed: PaymentMethodsSeed,
+    private readonly cartSeed: CartSeed,
+    private readonly cartItemSeed: CartItemSeed,
   ) {}
 
   async run(): Promise<void> {
@@ -35,6 +39,8 @@ export class SeedingService {
     await this.productSeed.run();
     await this.deliveryMethods.run();
     await this.paymentMethodSeed.run();
+    await this.cartSeed.run();
+    await this.cartItemSeed.run();
     await this.orderSeed.run();
     await this.orderItemSeed.run();
   }

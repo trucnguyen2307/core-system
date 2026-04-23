@@ -15,6 +15,8 @@ import { OrderRefundModule } from './order-refunds/order-refund.module';
 import { DeliveryModule } from './deliveries/deliveries.module';
 import { DeliveryMethodModule } from './delivery-methods/delivery-method.module';
 import { PaymentMethodModule } from './payment-methods/payment-methods.module';
+import { CartModule } from './cart/cart.module';
+import { CartItemModule } from './cart_item/cart-item.module';
 
 @Module({
   imports: [
@@ -32,6 +34,8 @@ import { PaymentMethodModule } from './payment-methods/payment-methods.module';
     DeliveryModule,
     DeliveryMethodModule,
     PaymentMethodModule,
+    CartModule,
+    CartItemModule,
   ],
   // providers: [
   //   {
@@ -48,6 +52,8 @@ import { PaymentMethodModule } from './payment-methods/payment-methods.module';
     CategoriesModule,
     UsersModule,
     PaymentsModule,
+    CartModule,
+    CartItemModule,
   ],
 })
 export class AdminModule {}

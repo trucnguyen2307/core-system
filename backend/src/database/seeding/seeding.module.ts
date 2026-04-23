@@ -28,6 +28,11 @@ import { DeliveryMethod } from 'src/modules/admin/delivery-methods/delivery-meth
 import { DeliveryMethodsSeed } from './seeds/delivery-methods';
 import { PaymentMethod } from 'src/modules/admin/payment-methods/payment-methods.entity';
 import { PaymentMethodsSeed } from './seeds/payment-method.seed';
+import { Cart } from 'src/modules/admin/cart/cart.entity';
+import { CartItem } from 'src/modules/admin/cart_item/cart-item.entity';
+import { CartItemSeed } from './seeds/cart-item.seed';
+import { CartSeed } from './seeds/cart.seed';
+import { Payment } from 'src/modules/admin/payment/payment.entity';
 
 @Module({
   imports: [
@@ -44,6 +49,9 @@ import { PaymentMethodsSeed } from './seeds/payment-method.seed';
       User,
       DeliveryMethod,
       PaymentMethod,
+      Cart,
+      CartItem,
+      Payment,
     ]),
     DiscoveryModule,
     RolesModule,
@@ -63,6 +71,8 @@ import { PaymentMethodsSeed } from './seeds/payment-method.seed';
     UserSeed,
     DeliveryMethodsSeed,
     PaymentMethodsSeed,
+    CartSeed,
+    CartItemSeed,
   ],
 })
 export class SeedingModule {}

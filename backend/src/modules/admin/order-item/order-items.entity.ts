@@ -37,7 +37,7 @@ export class OrderItem extends BaseEntity {
   @Column({
     type: 'enum',
     enum: OrderItemStatus,
-    default: OrderItemStatus.COMPLETE,
+    default: OrderItemStatus.PENDING,
   })
   status: OrderItemStatus;
 

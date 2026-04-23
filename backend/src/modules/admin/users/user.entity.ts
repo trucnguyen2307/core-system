@@ -12,6 +12,8 @@ import {
 } from 'typeorm';
 import { UserRefreshToken } from '../refresh-token/user_refresh-token.entity';
 import { Order } from '../orders/orders.entity';
+import { on } from 'events';
+import { Cart } from '../cart/cart.entity';
 
 @Entity('users')
 export class User {
@@ -60,6 +62,9 @@ export class User {
 
   @OneToMany(() => Order, (order) => order.user)
   orders: Order[];
+
+  @OneToMany(() => Cart, (cart) => cart.user)
+  carts: Cart[];
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

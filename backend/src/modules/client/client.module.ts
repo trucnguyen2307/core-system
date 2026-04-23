@@ -4,6 +4,9 @@ import { ClientProductsModule } from './products/product.module';
 import { ClientCategoriesModule } from './categories/categories.module';
 import { OrdersModule } from './orders/order.module';
 import { ContactModule } from '../admin/contact/contact.module';
+import { ClientCartModule } from './cart/client-cart.module';
+import { ClientCartItemModule } from './cart-item/client-cart-item.module';
+
 @Module({
   imports: [
     AuthModule,
@@ -11,6 +14,8 @@ import { ContactModule } from '../admin/contact/contact.module';
     ClientCategoriesModule,
     OrdersModule,
     ContactModule,
+    ClientCartModule,
+    ClientCartItemModule,
   ],
   exports: [AuthModule],
 })
