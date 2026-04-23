@@ -1,0 +1,116 @@
+/* ==========================================
+   CSS CHO CHẾ ĐỘ GRID VIEW
+   ========================================== */
+.grid-view .item-name.fr-grd {
+  padding-top: 15px;
+}
+
+.grid-view .item-name.fr-grd > a,
+.grid-view .item-name.fr-grd > span {
+  display: block;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.grid-view .thumb {
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+
+.grid-view .thumb .overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.grid-view .thumb:hover .overlay {
+  opacity: 1;
+  visibility: visible;
+}
+
+.grid-view .thumb .overlay .position-center-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.grid-view .thumb .overlay .add-crt {
+  position: absolute;
+  bottom: -40px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.grid-view .thumb:hover .overlay .add-crt {
+  bottom: 20px;
+}
+
+.grid-view .overlay a {
+  color: #fff;
+}
+
+
+/* ==========================================
+   CSS CHO CHẾ ĐỘ LIST VIEW
+   ========================================== */
+.list-view .img-ser {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 30px;
+  padding: 20px;
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+  background: #fff;
+  transition: all 0.3s ease;
+}
+
+.list-view .img-ser:hover {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.list-view .thumb {
+  flex: 0 0 250px;
+  max-width: 250px;
+  margin: 0;
+  position: relative;
+}
+
+.list-view .cap-text {
+  flex: 1;
+  text-align: left;
+  
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  position: static !important;
+  background: transparent !important;
+  padding-left: 15px;
+}
+
+.list-view .cap-text .i-tittle {
+  font-size: 22px;
+  margin-bottom: 10px;
+  display: block;
+  color: #333;
+}
+
+.list-view .cap-text .price {
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 15px;
+}

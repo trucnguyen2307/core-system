@@ -1,0 +1,75 @@
+/* --- KHUNG SLIDER --- */
+.brand-slider-container {
+  display: flex;
+  align-items: center;
+  gap: 30px; /* Khoảng cách giữa các logo */
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 20px;
+  
+  /* Ẩn thanh cuộn xấu xí */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.brand-slider-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* --- TỪNG LOGO --- */
+.brand-item {
+  /* PC: Hiển thị 5 logo 1 hàng */
+  flex: 0 0 calc(20% - 24px); 
+  scroll-snap-align: start;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0.5; /* Làm mờ logo đi 1 chút cho giống phong cách chuyên nghiệp */
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+/* Rê chuột vào logo sáng lên */
+.brand-item:hover {
+  opacity: 1;
+}
+
+.brand-item img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- RESPONSIVE CHIA CỘT LẠI KHI THU NHỎ --- */
+@media (max-width: 991px) {
+  .brand-item { flex: 0 0 calc(25% - 22.5px); } /* Tablet: 4 logo */
+}
+@media (max-width: 767px) {
+  .brand-item { flex: 0 0 calc(33.333% - 20px); } /* Phone xoay ngang: 3 logo */
+}
+@media (max-width: 480px) {
+  .brand-item { flex: 0 0 calc(50% - 15px); } /* Phone đứng: 2 logo */
+}
+
+/* --- BULLETS (DẤU CHẤM VÀNG) --- */
+.brand-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  background-color: #d6d6d6;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.dot.active {
+  width: 25px; 
+  background-color: #ffd600; /* Màu vàng chuẩn Testimonial */
+  border-radius: 10px;
+}

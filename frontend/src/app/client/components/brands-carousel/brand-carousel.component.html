@@ -1,15 +1,21 @@
 <section class="clients light-gray-bg padding-top-60 padding-bottom-80">
-  <div class="container-full">
-    <div class="clients-slide">
-      <div><img src="images/c-mg-1.png" alt="" /></div>
-      <div><img src="images/c-mg-2.png" alt="" /></div>
-      <div><img src="images/c-mg-3.png" alt="" /></div>
-      <div><img src="images/c-mg-1.png" alt="" /></div>
-      <div><img src="images/c-mg-2.png" alt="" /></div>
-      <div><img src="images/c-mg-3.png" alt="" /></div>
-      <div><img src="images/c-mg-1.png" alt="" /></div>
-      <div><img src="images/c-mg-2.png" alt="" /></div>
-      <div><img src="images/c-mg-3.png" alt="" /></div>
+  <div class="container-full text-center">
+    <div class="brand-slider-container" #brandSlider (scroll)="onScroll($event)">
+      @for (brand of brands(); track brand.id) {
+        <div class="brand-item">
+          <img [src]="brand.src" alt="Brand Logo" />
+        </div>
+      }
+    </div>
+
+    <div class="brand-pagination">
+      @for (page of totalPages(); track $index) {
+        <span 
+          class="dot" 
+          [class.active]="activePage() === page" 
+          (click)="scrollToPage(page)">
+        </span>
+      }
     </div>
   </div>
 </section>

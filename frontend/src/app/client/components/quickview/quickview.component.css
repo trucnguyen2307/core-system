@@ -1,0 +1,67 @@
+/* Ép Angular để thẻ host là block */
+:host {
+  display: block;
+}
+
+/* Lớp màn đen mờ phủ kín toàn màn hình */
+.quick-view-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background-color: rgba(0, 0, 0, 0.75) !important;
+  z-index: 999999 !important; /* Ép nổi lên trên mọi thứ */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 15px;
+}
+
+/* Hộp nội dung màu trắng ở giữa */
+.qck-inside {
+  background: #ffffff !important;
+  width: 100% !important;
+  max-width: 900px !important;
+  position: relative !important;
+  padding: 40px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+  max-height: 90vh !important;
+  overflow-y: auto !important;
+  border-radius: 4px;
+}
+
+/* Nút tắt X ở góc phải trên */
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  font-weight: bold;
+  color: #666;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.close-btn:hover {
+  color: #000;
+}
+
+/* Fix CSS cho nút tăng giảm số lượng */
+.add-info .quantity {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.add-info .quantity button {
+  border: none;
+  background: #f8f9fa;
+  padding: 10px 15px;
+}
+.add-info .quantity input {
+  border: none;
+  border-left: 1px solid #ccc;
+  border-right: 1px solid #ccc;
+}
