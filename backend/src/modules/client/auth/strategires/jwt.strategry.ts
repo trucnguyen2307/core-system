@@ -3,12 +3,16 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { Request } from 'express';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { AccountStatus } from 'src/common/enums/account-status.enum';
 import { JwtConfig } from 'src/config/jwt.config';
 
 export interface JwtUser {
   id: string;
   name: string;
   email: string;
+  avatar: string;
+  type: 'USER';
+  status: AccountStatus;
 }
 
 const cookieExtractor = (req: Request): string | null => {

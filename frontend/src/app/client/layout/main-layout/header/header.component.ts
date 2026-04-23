@@ -7,6 +7,7 @@ import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { ClientProductService } from '@client/services/product.service';
 import { Product } from '@admin/pages/products/model/product.model';
 import { WishlistService } from '@client/services/wishtlist.service';
+import { AuthService } from '@/auth/auth.service';
 
 @Component({
   selector: 'app-header',
@@ -21,6 +22,7 @@ export class HeaderComponent implements OnInit {
   suggestedProducts = signal<Product[]>([]);
   isSearching = signal(false);
   isWishlistSidebarOpen: boolean = false;
+  authService = inject(AuthService);
 
   private searchSubject = new Subject<string>();
   private productService = inject(ClientProductService);
@@ -97,5 +99,10 @@ export class HeaderComponent implements OnInit {
   }
   removeFromWishlist(product: Product) {
     this.wishlistService.toggleWishlist(product);
+  }
+
+  logout() {
+    this.authService.clearUser();
+    this.router.navigate(['/login']);
   }
 }

@@ -3,7 +3,7 @@ import { AuthModule } from './auth/auth.module';
 import { ClientProductsModule } from './products/product.module';
 import { ClientCategoriesModule } from './categories/categories.module';
 import { OrdersModule } from './orders/order.module';
-import { ContactModule } from './contact/contact.module';
+import { ContactModule } from '../admin/contact/contact.module';
 @Module({
   imports: [
     AuthModule,
