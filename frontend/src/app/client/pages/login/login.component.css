@@ -186,6 +186,41 @@
     border-color: #cbd5e1 !important;
     transform: translateY(-2px);
 }
+/* Container bọc input */
+.relative-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* Đẩy chữ trong input sang trái để không đè lên nút SHOW/HIDE */
+.relative-field input {
+  padding-right: 60px !important;
+  width: 100%;
+}
+
+/* Style cho chữ SHOW/HIDE */
+.password-toggle {
+  position: absolute;
+  right: 15px; /* Cách lề phải 15px */
+  top: 50%;
+  transform: translateY(-85%); /* Căn giữa theo chiều dọc */
+  font-size: 10px;
+  font-weight: 700;
+  color: #d4af37; /* Màu Gold Luxury */
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-transform: uppercase;
+  user-select: none;
+  z-index: 10;
+  transition: all 0.2s ease;
+}
+
+.password-toggle:hover {
+  color: #1a1a1a;
+  letter-spacing: 1.5px;
+}
 
 @media (max-width: 768px) {
     .auth-card-main {

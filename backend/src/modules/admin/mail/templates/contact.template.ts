@@ -1,105 +1,122 @@
-function item(label: string, value: string) {
-  return `
+export const contactTemplate = (data: any) => `
+<div style="
+  background-color: #fff0f3; 
+  padding: 50px 20px; 
+  font-family: 'Georgia', serif;
+">
+  <table width="100%" cellpadding="0" cellspacing="0">
     <tr>
-      <td style="padding:12px 0; border-bottom:1px solid #f1f1f1">
-        <div style="font-size:12px; color:#9aa0a6; margin-bottom:4px; letter-spacing:0.3px">
-          ${label.toUpperCase()}
-        </div>
-        <div style="font-size:14px; color:#2c2c2c; font-weight:500">
-          ${value}
-        </div>
+      <td align="center">
+        
+        <table width="1000" cellpadding="0" cellspacing="0" style="
+          background-color: #ffffff; 
+          border-radius: 30px; 
+          overflow: hidden; 
+          box-shadow: 0 15px 45px rgba(216, 138, 154, 0.2);
+          border: 1px solid #ffe4e8;
+        ">
+          
+          <tr>
+            <td align="center" style="background-color: #ffeef1; padding: 40px 20px;">
+              <div style="font-size: 45px; margin-bottom: 10px;">💌</div>
+              <h1 style="
+                margin: 0; 
+                color: #d88a9a; 
+                font-size: 24px; 
+                letter-spacing: 3px;
+                text-transform: uppercase;
+                font-weight: normal;
+              ">
+                BOSHOP - NEW MESSAGE
+              </h1>
+              <p style="margin: 5px 0 0; color: #ba949b; font-size: 12px; font-style: italic; letter-spacing: 1px;">
+                You have received a sweet note from a customer
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 40px;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="
+                background-color: #fffdf9; 
+                border: 1px solid #f9ebed; 
+                padding: 35px; 
+                border-radius: 15px;
+                background-image: radial-gradient(#f1e6d8 0.5px, transparent 0.5px);
+                background-size: 25px 25px;
+              ">
+                <tr>
+                  <td>
+                    <p style="
+                      font-family: 'Brush Script MT', cursive; 
+                      font-size: 28px; 
+                      color: #c06c7a; 
+                      margin: 0 0 25px 0;
+                    ">
+                      Dear Boshop Team,
+                    </p>
+
+                    <div style="
+                      font-size: 17px; 
+                      line-height: 1.9; 
+                      color: #5a5555; 
+                      font-style: italic;
+                      min-height: 180px;
+                    ">
+                      ${data.message.replace(/\n/g, '<br/>')}
+                    </div>
+
+                    <div style="text-align: right; margin-top: 40px;">
+                      <p style="margin: 0; color: #ba949b; font-size: 14px;">Sent with love by,</p>
+                      <p style="
+                        margin: 5px 0 0;
+                        font-family: 'Brush Script MT', cursive; 
+                        font-size: 40px; 
+                        color: #d88a9a;
+                        text-shadow: 1px 1px 3px rgba(216, 138, 154, 0.3);
+                      ">
+                        ${data.fullname}
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 0 40px 40px 40px;">
+              <div style="
+                background-color: #fff9fa; 
+                padding: 20px; 
+                border-radius: 12px; 
+                font-size: 13px; 
+                color: #8c7e7e;
+                border: 1px dashed #ffd1d9;
+                line-height: 1.6;
+              ">
+                <span style="display: block; margin-bottom: 8px; font-weight: bold; color: #d88a9a;">🌸 DON'T FORGET TO REPLY:</span>
+                📧 <b>Email:</b> ${data.email} <br>
+                📞 <b>Phone:</b> ${data.phone} <br>
+                ✨ <b>Subject:</b> ${data.subject || 'Inquiry from Boshop Website'}
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td align="center" style="padding-bottom: 30px;">
+              <div style="color: #d88a9a; font-size: 11px; text-transform: uppercase; letter-spacing: 2px;">
+                BOSHOP - STATIONERY
+              </div>
+              <div style="margin-top: 8px; color: #c5beb5; font-size: 10px;">
+                Automated message generated at: ${new Date().toLocaleString('en-US')}
+              </div>
+            </td>
+          </tr>
+        </table>
+
       </td>
     </tr>
-  `;
-}
-
-export const contactTemplate = (data: any) => `
-  <div style="background:#eef1f5; padding:40px 10px; font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial">
-
-    <table width="100%" cellpadding="0" cellspacing="0">
-      <tr>
-        <td align="center">
-
-          <!-- Container -->
-          <table width="560" cellpadding="0" cellspacing="0"
-            style="
-              background:#ffffff;
-              border-radius:14px;
-              overflow:hidden;
-              box-shadow:0 6px 18px rgba(0,0,0,0.06);
-            ">
-
-            <!-- Header -->
-            <tr>
-              <td style="padding:24px 28px; border-bottom:1px solid #f0f0f0">
-                <h2 style="
-                  margin:0;
-                  font-size:18px;
-                  font-weight:600;
-                  color:#1f2937;
-                  letter-spacing:0.3px;
-                ">
-                  New Contact
-                </h2>
-              </td>
-            </tr>
-
-            <!-- Body -->
-            <tr>
-              <td style="padding:20px 28px">
-
-                <table width="100%" cellpadding="0" cellspacing="0">
-                  ${item('Name', data.fullname)}
-                  ${item('Email', `<a href="mailto:${data.email}" style="color:#2563eb; text-decoration:none">${data.email}</a>`)}
-                  ${item('Phone', data.phone)}
-                  ${item('Subject', data.subject || 'Không có')}
-                </table>
-
-                <!-- Message -->
-                <div style="margin-top:24px">
-                  <div style="
-                    font-size:12px;
-                    color:#9aa0a6;
-                    margin-bottom:6px;
-                    letter-spacing:0.3px
-                  ">
-                    MESSAGE
-                  </div>
-
-                  <div style="
-                    padding:16px;
-                    background:#f8fafc;
-                    border-radius:10px;
-                    border:1px solid #eef0f2;
-                    color:#2c2c2c;
-                    line-height:1.6;
-                    font-size:14px;
-                  ">
-                    ${data.message.replace(/\n/g, '<br/>')}
-                  </div>
-                </div>
-
-              </td>
-            </tr>
-
-            <!-- Footer -->
-            <tr>
-              <td style="
-                padding:16px;
-                text-align:center;
-                font-size:11px;
-                color:#9aa0a6;
-                border-top:1px solid #f0f0f0;
-              ">
-                © ${new Date().getFullYear()} Ecommerce System
-              </td>
-            </tr>
-
-          </table>
-
-        </td>
-      </tr>
-    </table>
-
-  </div>
+  </table>
+</div>
 `;

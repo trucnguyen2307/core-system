@@ -39,7 +39,7 @@ export class User {
     name: 'status',
     type: 'enum',
     enum: AccountStatus,
-    default: AccountStatus.ACTIVE,
+    default: AccountStatus.INACTIVE,
   })
   status: AccountStatus;
 
@@ -69,4 +69,11 @@ export class User {
 
   @DeleteDateColumn({ name: 'deleted_at', nullable: true })
   deletedAt: Date;
+
+  @Column({ name: 'otp', nullable: true, length: 10 })
+  @Exclude() 
+  otp: string;
+
+  @Column({ name: 'otp_expires', type: 'timestamp', nullable: true })
+  otpExpires: Date;
 }

@@ -1,18 +1,53 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
-import { mailConfig } from './mail.config';
+import { ConfigService } from '@nestjs/config';
+import { MailConfig } from 'src/config/mail.config';
+import { getOtpTemplate } from './templates/otp.template';
 
 @Injectable()
-export class MailService {
-  private transporter;
+export class MailService implements OnModuleInit {
+  private transporter: nodemailer.Transporter;
 
-  constructor() {
-  this.transporter = nodemailer.createTransport(mailConfig);
+  constructor(private configService: ConfigService) {
+    const mail = this.configService.get<MailConfig>('mail');
 
-  this.transporter.verify()
-    .then(() => console.log('SMTP READY'))
-    .catch((err) => console.error(' SMTP ERROR', err));
-}
+    this.transporter = nodemailer.createTransport({
+      host: mail.host,
+      port: mail.port,
+      auth: {
+        user: mail.user,
+        pass: mail.pass,
+      },
+    });
+  }
+
+  onModuleInit() {
+    this.transporter.verify((error, success) => {
+      if (error) {
+        console.error('SMTP connection failed:', error);
+      } else {
+        console.log('SMTP is ready to send emails');
+      }
+    });
+  }
+
+  async sendOtpEmail(to: string, otp: string) {
+    const mail = this.configService.get<MailConfig>('mail');
+
+    if (!to) {
+      throw new Error('Recipient email is required');
+    }
+
+    const htmlContent = getOtpTemplate(otp);
+
+    return this.transporter.sendMail({
+      from: `"BoShop" <${mail.from}>`,
+      to,
+      subject: '[BoShop] Your Verification Code',
+      html: htmlContent,
+    });
+  }
+
   async sendMail(options: {
     to: string;
     subject: string;
@@ -20,8 +55,10 @@ export class MailService {
     text?: string;
     replyTo?: string;
   }) {
+    const mail = this.configService.get<MailConfig>('mail');
+
     return this.transporter.sendMail({
-      from: `"App" <${process.env.MAIL_FROM}>`,
+      from: `"BoShop" <${mail.from}>`,
       ...options,
     });
   }

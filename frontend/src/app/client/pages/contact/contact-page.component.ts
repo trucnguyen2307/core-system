@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ReactiveFormsModule,
@@ -7,6 +7,7 @@ import {
   Validators
 } from '@angular/forms';
 import { ContactService, ContactPayload } from './contact.service';
+import { AuthService } from '@/auth/auth.service';
 
 @Component({
   selector: 'app-contact-page',
@@ -15,7 +16,7 @@ import { ContactService, ContactPayload } from './contact.service';
   templateUrl: './contact-page.component.html',
   styleUrls: ['./contact-page.component.scss']
 })
-export class ContactPageComponent {
+export class ContactPageComponent implements OnInit {
   submitted = false;
   isSending = false;
 
@@ -33,38 +34,51 @@ export class ContactPageComponent {
     ])
   });
 
-  constructor(private contactService: ContactService) {}
+  constructor(
+    private contactService: ContactService,
+    private authService: AuthService
+  ) {}
+
+  ngOnInit() {
+    this.autoFillUser();
+  }
+
+  autoFillUser() {
+    const user = this.authService.currentUser();
+    if (user) {
+      this.contactForm.patchValue({
+        fullname: user.fullName || user.name || '',
+        email: user.email || '',
+        phone: user.phone || ''
+      });
+    }
+  }
 
   onSubmit() {
-
-     alert('SUBMIT OK'); 
     if (this.contactForm.invalid) {
       this.contactForm.markAllAsTouched();
-      console.log('❌ Form invalid');
       return;
     }
 
     this.isSending = true;
-
     const payload: ContactPayload = this.contactForm.getRawValue() as ContactPayload;
-    console.log('📦 Form data:', payload);
 
     this.contactService.sendContact(payload).subscribe({
-  next: (res) => {
-    console.log('✅ Success:', res);
-    this.submitted = true;
-    this.isSending = false;
-
-    const currentSubject = this.contactForm.get('subject')?.value;
-
-    this.contactForm.reset({
-      subject: currentSubject
+      next: (res) => {
+        console.log('✅ Success:', res);
+        this.submitted = true;
+        this.isSending = false;
+        this.contactForm.reset();
+        this.autoFillUser();
+        if (payload.subject) {
+          this.contactForm.get('subject')?.setValue(payload.subject);
+        }
+      },
+      error: (err) => {
+        console.error('❌ Error:', err);
+        this.isSending = false;
+       alert(err.error?.message || 'An error occurred while sending the contact request!');
+      }
     });
-  },
-  error: (err) => {
-    console.error('❌ Error:', err);
-    this.isSending = false;
-  }
-});
   }
 }
