@@ -1,0 +1,31 @@
+<section class="dark-bg padding-top-150 padding-bottom-150 position-relative">
+  <div class="container-full">
+    
+    <div class="heading text-center">
+      <h4>Popular Products</h4>
+      <span>Khám phá những sản phẩm bán chạy nhất được khách hàng yêu thích.</span>
+    </div>
+
+    <button class="custom-slider-btn prev-btn" (click)="scrollLeft()">&#10094;</button>
+    <button class="custom-slider-btn next-btn" (click)="scrollRight()">&#10095;</button>
+
+    <div class="custom-slider-container" #sliderContainer>
+      @for (item of popularProducts(); track item.id) {
+        
+        <div class="custom-slider-item">
+          <app-product-card
+            [product]="item"
+            (quickViewClick)="openQuickView(item)"
+            style="display: block; width: 100%">
+          </app-product-card>
+        </div>
+
+      } @empty {
+        <div class="col-12 text-center w-100 py-5">
+          <p>Đang tải sản phẩm phổ biến...</p>
+        </div>
+      }
+    </div>
+
+  </div>
+</section>

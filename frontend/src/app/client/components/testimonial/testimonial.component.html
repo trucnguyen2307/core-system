@@ -1,41 +1,31 @@
-<section class="testimonial padding-top-60 padding-bottom-80">
-  <div class="container-full">
-    <i class="fa fa-quote-left"></i>
-
-    <!-- Slide -->
-    <div class="single-slide">
-      <!-- Slide -->
-      <div class="testi-in">
-        <p>
-          Phasellus lacinia fermentum bibendum. Interdum et malesuada fames ac ante ipsum primis in
-          faucibus. Sed ullamcorper sapien lacus, eu luctus non. Nulla lacinia, eros vel fermentum
-          consectetur,
-        </p>
-        <h5>John Smith</h5>
-        <span>Themeforest</span>
-      </div>
-
-      <!-- Slide -->
-      <div class="testi-in">
-        <p>
-          Phasellus lacinia fermentum bibendum. Interdum et malesuada fames ac ante ipsum primis in
-          faucibus. Sed lacus, eu posuere odio luctus non. Nulla lacinia, eros vel fermentum
-          consectetur,
-        </p>
-        <h5>John Smith</h5>
-        <span>Themeforest</span>
-      </div>
-
-      <!-- Slide -->
-      <div class="testi-in">
-        <p>
-          Phasellus lacinia fermentum bibendum. Interdum et malesuada fames ac ante ipsum. Sed
-          ullamcorper sapien lacus, eu posuere odio luctus non. Nulla lacinia, eros vel fermentum
-          consectetur,
-        </p>
-        <h5>John Smith</h5>
-        <span>Themeforest</span>
-      </div>
+<section class="testimonial padding-top-80 padding-bottom-80">
+  <div class="container-full text-center">
+    
+    <div class="quote-wrap">
+      <i class="fa fa-quote-left quote-icon"></i>
     </div>
+
+    <div class="testimonial-slider-container" #testimonialSlider (scroll)="onScroll($event)">
+      @for (item of testimonials(); track $index) {
+        
+        <div class="testi-in single-slide-item">
+          <p>{{ item.text }}</p>
+          <h5>{{ item.name }}</h5>
+          <span>{{ item.role }}</span>
+        </div>
+
+      }
+    </div>
+    
+    <div class="testi-pagination">
+      @for (item of testimonials(); track $index) {
+        <span 
+          class="dot" 
+          [class.active]="activeIndex() === $index" 
+          (click)="scrollToIndex($index)">
+        </span>
+      }
+    </div>
+
   </div>
 </section>

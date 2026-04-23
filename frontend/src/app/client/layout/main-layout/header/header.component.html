@@ -66,7 +66,7 @@
       <div class="navbar-collapse" id="navbarNav">
         <ul class="nav">
           <li><a href="index.html"> Home</a></li>
-         <li><a routerLink="/about" routerLinkActive="active">About </a></li>
+          <li><a routerLink="/about" routerLinkActive="active">About </a></li>
 
           <!-- Two Link Option -->
           <li class="dropdown">
@@ -97,6 +97,15 @@
           <li>
             <a [routerLink]="['/login']"><i class="lnr lnr-user"></i> </a>
           </li>
+          <!-- WishList -->
+          <li>
+            <a href="javascript:void(0);" title="Sản phẩm yêu thích" (click)="isWishlistSidebarOpen = true">
+              <i class="lnr lnr-heart"></i>
+              @if (wishlistCount() > 0) {
+                <span class="c-no">{{ wishlistCount() }}</span>
+              }
+            </a>
+          </li>
           <!-- USER BASKET -->
           <li>
             <a id="cd-menu-trigger" href="#"
@@ -104,19 +113,58 @@
             </a>
           </li>
           <!-- SEARCH BAR -->
-          <li>
-            <a href="javascript:void(0);" class="search-open"><i class="lnr lnr-magnifier"></i></a>
-            <div class="search-inside animated bounceInUp">
-              <i class="icon-close search-close"></i>
-              <div class="search-overlay"></div>
-              <div class="position-center-center">
-                <div class="search">
-                  <form>
-                    <input type="search" placeholder="Search Shop" />
-                    <button type="submit"><i class="icon-"></i></button>
-                  </form>
-                </div>
+          <li class="search-dropdown-wrapper">
+            <a
+              href="javascript:void(0);"
+              class="search-open"
+              (click)="isSearchOpen = !isSearchOpen"
+            >
+              <i class="lnr lnr-magnifier"></i>
+            </a>
+
+            <div class="search-modern-dropdown" [style.display]="isSearchOpen ? 'flex' : 'none'">
+              <div class="search-input-area">
+                <form (submit)="onSubmit($event)">
+                  <input
+                    type="search"
+                    name="searchQuery"
+                    [(ngModel)]="searchQuery"
+                    (ngModelChange)="onSearchInput($event)"
+                    placeholder="Tìm kiếm sản phẩm..."
+                    autocomplete="off"
+                  />
+                  <button type="submit"><i class="lnr lnr-magnifier"></i></button>
+                </form>
               </div>
+
+              @if (searchQuery.trim().length > 0) {
+                <div class="autocomplete-results">
+                  @if (isSearching()) {
+                    <div class="search-msg">Đang tìm kiếm...</div>
+
+                  } @else if (suggestedProducts().length > 0) {
+                    <ul class="suggestion-list">
+                      @for (item of suggestedProducts(); track item.id) {
+                        <li (click)="goToProduct(item.id)">
+                          <img
+                            [src]="item.image_url || 'images/item-img-1-1.jpg'"
+                            alt=""
+                            class="s-img"
+                          />
+                          <div class="s-info">
+                            <span class="s-name">{{ item.name }}</span>
+                            <span class="s-price">{{ item.price | currency: 'USD' }}</span>
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                    <div class="view-all-btn" (click)="onSubmit()">Xem tất cả kết quả</div>
+
+                  } @else {
+                    <div class="search-msg">Không tìm thấy sản phẩm phù hợp.</div>
+                  }
+                </div>
+              }
             </div>
           </li>
         </ul>
@@ -125,3 +173,41 @@
   </div>
   <div class="clearfix"></div>
 </header>
+
+
+<div class="wishlist-overlay" [class.show]="isWishlistSidebarOpen" (click)="isWishlistSidebarOpen = false"></div>
+
+<div class="wishlist-sidebar" [class.open]="isWishlistSidebarOpen">
+  
+  <div class="ws-header">
+    <h4>Yêu thích ({{ wishlistCount() }})</h4>
+    <i class="lnr lnr-cross" (click)="isWishlistSidebarOpen = false" title="Đóng"></i>
+  </div>
+
+  <div class="ws-body">
+    @if (wishlistCount() > 0) {
+      <ul class="ws-list">
+        @for (item of wishlistService.wishlistItems(); track item.id) {
+          <li>
+            <div class="ws-img">
+              <img [src]="item.image_url || 'images/item-img-1-1.jpg'" alt="{{ item.name }}" />
+            </div>
+            <div class="ws-info">
+              <h6>{{ item.name }}</h6>
+              <span class="ws-price">{{ item.price | currency:'USD' }}</span>
+            </div>
+            <a href="javascript:void(0);" class="ws-remove" (click)="removeFromWishlist(item)" title="Xóa">
+              <i class="lnr lnr-trash"></i>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="ws-empty">
+        <i class="lnr lnr-heart"></i>
+        <p>Danh sách yêu thích của bạn đang trống.</p>
+        <a href="javascript:void(0);" class="btn" (click)="isWishlistSidebarOpen = false">TIẾP TỤC MUA SẮM</a>
+      </div>
+    }
+  </div>
+</div>

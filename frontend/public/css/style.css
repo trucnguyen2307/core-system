@@ -4038,7 +4038,7 @@ input[type=number] {
       Half Layouts
 ========================================================*/
 .main-half-layout {
-	background: url(../images/custom-img.jpg) center center no-repeat;
+	background: url('/images/img-home-2.png') center center no-repeat;
 	width: 50%;
 	height: 100%;
 	position: absolute;
@@ -4084,7 +4084,7 @@ input[type=number] {
 	background-color: #fffbf5;
 }
 .about .studio-bg {
-	background: url(../images/history-img.jpg) center center no-repeat;
+	background: url('/images/img-home-1.png') center center no-repeat;
 	background-size: cover;
 }
 .main-half-layout.half_right_layout {
