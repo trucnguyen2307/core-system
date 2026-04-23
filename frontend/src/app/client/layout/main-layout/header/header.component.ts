@@ -2,10 +2,8 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-// 1. Import RxJS để làm Delay tìm kiếm (Chống spam API)
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
-// 2. Import Service và Model (Bạn nhớ check lại đường dẫn cho đúng project nhé)
 import { ClientProductService } from '@client/services/product.service';
 import { Product } from '@admin/pages/products/model/product.model';
 import { WishlistService } from '@client/services/wishtlist.service';
