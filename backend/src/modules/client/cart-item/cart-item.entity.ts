@@ -7,8 +7,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Cart } from '../cart/cart.entity';
-import { Product } from '../products/entities/product.entity';
+import { Cart } from 'src/modules/client/cart/cart.entity';
+import { Product } from 'src/modules/admin/products/entities/product.entity';
 
 @Entity('carts-items')
 export class CartItem {

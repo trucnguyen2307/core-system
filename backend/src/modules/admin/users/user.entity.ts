@@ -13,7 +13,7 @@ import {
 import { UserRefreshToken } from '../refresh-token/user_refresh-token.entity';
 import { Order } from '../orders/orders.entity';
 import { on } from 'events';
-import { Cart } from '../cart/cart.entity';
+import { Cart } from 'src/modules/client/cart/cart.entity';
 
 @Entity('users')
 export class User {

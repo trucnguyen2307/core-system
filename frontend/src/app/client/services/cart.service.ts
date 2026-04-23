@@ -1,73 +1,28 @@
 import { Injectable, signal } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, map, throwError } from 'rxjs';
+import { Router } from '@angular/router';
+import { inject } from '@angular/core';
 import { BaseService } from '@core/services/base.service';
 import { PaginatedResponse } from '@models/pagination-model';
+import { AuthService } from '@/auth/auth.service';
+import {
+  Cart,
+  CartItem,
+  CheckoutPayload,
+  DeliveryMethod,
+  OrderResult,
+  PaymentMethod,
+} from '@client/model/cart.model';
 
-export interface CartProduct {
-  id: number;
-  name: string;
-  image_url: string | null;
-  price: number;
-  stock: number;
-}
-
-export interface CartItem {
-  id: string;
-  cart_id: string;
-  product_id: number;
-  quantity: number;
-  price: number;
-  product?: CartProduct;
-}
-
-export interface Cart {
-  id: string;
-  user_id: string;
-  status: string;
-  cart_items: CartItem[];
-}
-
-export interface PaymentMethod {
-  id: number;
-  code: string;
-  name: string;
-  is_active: boolean;
-}
-
-export interface DeliveryMethod {
-  id: number;
-  code: string;
-  name: string;
-  price: number;
-  estimated_time: string;
-  is_active: boolean;
-}
-
-export interface CheckoutPayload {
-  shipping_address: string;
-  payment_method_id: number;
-  delivery_method_id: number;
-  receiver_name?: string;
-  receiver_phone?: string;
-}
-
-export interface OrderResult {
-  id: string;
-  order_code: string;
-  status: string;
-  total_amount: number;
-  delivery_price: number;
-  shipping_address: string;
-  receiver_name?: string;
-  receiver_phone?: string;
-  payment_method?: PaymentMethod;
-  delivery_method?: DeliveryMethod;
-}
+export type { Cart, CartItem, CartProduct, PaymentMethod, DeliveryMethod, CheckoutPayload, OrderResult } from '@client/model/cart.model';
 
 @Injectable({ providedIn: 'root' })
 export class CartService extends BaseService {
   private readonly cartBase = '/client/cart';
   private readonly itemBase = '/client/cart-item';
+
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
   cartCount = signal<number>(0);
 
@@ -76,10 +31,11 @@ export class CartService extends BaseService {
   }
 
   addToCart(product_id: number, quantity: number): Observable<Cart> {
-    return this.http.post<Cart>(`${this.baseUrl}${this.cartBase}/add`, {
-      product_id,
-      quantity,
-    });
+    if (!this.authService.currentUser()) {
+      this.router.navigate(['/login']);
+      return throwError(() => new Error('Vui lòng đăng nhập để thêm vào giỏ hàng.'));
+    }
+    return this.http.post<Cart>(`${this.baseUrl}${this.cartBase}/add`, { product_id, quantity });
   }
 
   updateCartItem(id: string, quantity: number): Observable<CartItem> {
@@ -93,7 +49,7 @@ export class CartService extends BaseService {
   }
 
   checkout(payload: CheckoutPayload): Observable<OrderResult> {
-    return this.http.post<OrderResult>(`${this.baseUrl}${this.cartBase}/checkout`, payload);
+    return this.http.post<OrderResult>(`${this.baseUrl}/client/checkout`, payload);
   }
 
   getPaymentMethods(): Observable<PaymentMethod[]> {

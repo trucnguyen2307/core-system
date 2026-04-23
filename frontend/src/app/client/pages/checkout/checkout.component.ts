@@ -2,13 +2,8 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import {
-  CartService,
-  Cart,
-  PaymentMethod,
-  DeliveryMethod,
-  OrderResult,
-} from '@client/services/cart.service';
+import { CartService } from '@client/services/cart.service';
+import { Cart, PaymentMethod, DeliveryMethod, OrderResult } from '@client/model/cart.model';
 
 @Component({
   selector: 'app-checkout',
@@ -22,6 +17,7 @@ export class CheckoutComponent implements OnInit {
   private fb = inject(FormBuilder);
 
   cart = signal<Cart | null>(null);
+  selectedItemIds = signal<string[]>([]);
   paymentMethods = signal<PaymentMethod[]>([]);
   deliveryMethods = signal<DeliveryMethod[]>([]);
   selectedPayment = signal<PaymentMethod | null>(null);
@@ -36,18 +32,23 @@ export class CheckoutComponent implements OnInit {
     receiver_phone: [''],
   });
 
-  subtotal = computed(() =>
-    (this.cart()?.cart_items ?? []).reduce(
-      (sum, item) => sum + Number(item.price) * item.quantity,
-      0,
-    ),
-  );
+  subtotal = computed(() => {
+    const ids = this.selectedItemIds();
+    const items = (this.cart()?.cart_items ?? []).filter(
+      (item) => ids.length === 0 || ids.includes(item.id),
+    );
+    return items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+  });
 
   deliveryPrice = computed(() => Number(this.selectedDelivery()?.price ?? 0));
 
   total = computed(() => this.subtotal() + this.deliveryPrice());
 
   ngOnInit(): void {
+    const nav = history.state;
+    if (nav?.selectedIds?.length) {
+      this.selectedItemIds.set(nav.selectedIds);
+    }
     this.loadData();
   }
 
@@ -111,6 +112,7 @@ export class CheckoutComponent implements OnInit {
         delivery_method_id: this.selectedDelivery()!.id,
         receiver_name: receiver_name || undefined,
         receiver_phone: receiver_phone || undefined,
+        selected_item_ids: this.selectedItemIds().length ? this.selectedItemIds() : undefined,
       })
       .subscribe({
         next: (order) => {

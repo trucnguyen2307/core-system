@@ -137,15 +137,17 @@
                   </thead>
                   <tbody>
                     @for (item of cart()!.cart_items; track item.id) {
-                      <tr>
-                        <td class="text-left">
-                          {{ item.product?.name || 'Sản phẩm #' + item.product_id }}
-                          <small style="color: #999;"> x{{ item.quantity }}</small>
-                        </td>
-                        <td class="text-right">
-                          ₫{{ (item.price * item.quantity) | number: '1.0-0' }}
-                        </td>
-                      </tr>
+                      @if (selectedItemIds().length === 0 || selectedItemIds().includes(item.id)) {
+                        <tr>
+                          <td class="text-left">
+                            {{ item.product?.name || 'Sản phẩm #' + item.product_id }}
+                            <small style="color: #999;"> x{{ item.quantity }}</small>
+                          </td>
+                          <td class="text-right">
+                            ₫{{ (item.price * item.quantity) | number: '1.0-0' }}
+                          </td>
+                        </tr>
+                      }
                     }
                   </tbody>
                 </table>

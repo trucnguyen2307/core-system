@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Cart } from 'src/modules/admin/cart/cart.entity';
+import { Cart } from 'src/modules/client/cart/cart.entity';
 import { User } from 'src/modules/admin/users/user.entity';
 import { CartStatus } from 'src/common/enums/cart-status.enum';
 
