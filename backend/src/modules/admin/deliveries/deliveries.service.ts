@@ -1,4 +1,3 @@
-/* backend/src/modules/delivery/delivery.service.ts */
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
@@ -10,26 +9,62 @@ import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { Order } from '../orders/orders.entity';
 import { SocketService } from 'src/modules/socket/socket.service';
 import { SocketEvents } from 'src/modules/socket/socket.type';
+import { NotificationService } from '../notifications/notification.service';
 
 @Injectable()
 export class DeliveryService extends BaseService<Delivery, number> {
   constructor(
     @InjectRepository(Delivery)
     protected readonly repository: Repository<Delivery>,
-
     @InjectRepository(Staff)
     protected readonly staffRepository: Repository<Staff>,
-
     private readonly dataSource: DataSource,
     private readonly socketService: SocketService,
+    private readonly notificationService: NotificationService,
   ) {
     super(repository);
   }
 
+  /**
+   * Creates notification records for both delivery and order modules
+   */
+  private async createNotification(
+    delivery: Delivery,
+    type: string,
+    message: string,
+  ) {
+    const metadata = {
+      delivery_id: delivery.id,
+      order_id: delivery.order_id,
+      order_code: delivery.order?.order_code,
+      retry_count: delivery.retry_count,
+      fail_reason: delivery.fail_reason,
+    };
+
+    await this.notificationService.create({
+      type,
+      module: 'delivery',
+      title: 'Delivery Update',
+      message,
+      metadata,
+    });
+
+    await this.notificationService.create({
+      type,
+      module: 'orders',
+      title: 'Order Status Update',
+      message: `Order #${delivery.order?.order_code} is now ${delivery.order.status} (Delivery: ${delivery.status})`,
+      metadata,
+    });
+  }
+
+  /**
+   * Main entry point for updating delivery status
+   */
   async updateStatus(
     id: number,
     status: DeliveryStatus,
-    staff?: { id: string; staff_code: string },
+    staff?: { id: string; staff_code: string; staffName?: string },
     fail_reason?: string,
   ) {
     const queryRunner = this.dataSource.createQueryRunner();
@@ -43,20 +78,9 @@ export class DeliveryService extends BaseService<Delivery, number> {
         lock: { mode: 'pessimistic_write' },
       });
 
-      if (!delivery) {
-        throw new BadRequestException('Delivery record not found');
-      }
+      if (!delivery) throw new BadRequestException('Delivery record not found');
 
-      /**
-       * VALIDATION: Check the master Order status
-       * If Admin already cancelled the order, prevent any further delivery actions
-       */
-      if (delivery.order.status === OrderStatus.CANCELLED) {
-        throw new BadRequestException(
-          'Action denied: The associated order has been cancelled by Admin',
-        );
-      }
-
+      this.validateTerminalState(delivery);
       this.validateOwnership(delivery, staff, status);
 
       switch (status) {
@@ -86,9 +110,7 @@ export class DeliveryService extends BaseService<Delivery, number> {
       const saved = await queryRunner.manager.save(Delivery, delivery);
 
       await queryRunner.commitTransaction();
-
-      // --- BROADCAST REAL-TIME EVENT ---
-      this.handleBroadcastUpdate(saved);
+      await this.handleAfterUpdate(saved, staff);
 
       return saved;
     } catch (err) {
@@ -100,35 +122,57 @@ export class DeliveryService extends BaseService<Delivery, number> {
   }
 
   /**
-   * Centralized broadcast logic for delivery updates
+   * Handles post-update logic including notifications and socket events
    */
-  private handleBroadcastUpdate(delivery: Delivery) {
-    const payload = {
-      id: delivery.id,
-      order_id: delivery.order_id,
-      status: delivery.status,
-      order_status: delivery.order.status,
-      staff_code: delivery.staff_code,
-      updatedAt: new Date(),
+  private async handleAfterUpdate(delivery: Delivery, staff: any) {
+    let message = `Delivery of Order #${delivery.order?.order_code} is now ${delivery.status}`;
+    if (staff?.staff_code) message += ` by ${staff.staff_code}`;
+
+    const typeMap = {
+      [DeliveryStatus.ASSIGNED]: 'ASSIGNED',
+      [DeliveryStatus.PICKED]: 'PICKED',
+      [DeliveryStatus.SHIPPING]: 'SHIPPING',
+      [DeliveryStatus.DELIVERED]: 'DELIVERED',
+      [DeliveryStatus.FAILED]: 'FAILED',
+      [DeliveryStatus.PENDING]: 'RETRY',
     };
 
-    this.socketService.emitToModule(
-      'delivery',
-      SocketEvents.DELIVERY_UPDATED,
-      payload,
-    );
+    const type = typeMap[delivery.status];
+    if (type) {
+      await this.createNotification(delivery, type, message);
+    }
 
-    if (delivery.order.user_id) {
-      this.socketService.emitToUser(
-        delivery.order.user_id,
-        SocketEvents.ORDER_UPDATED,
-        payload,
+    this.handleBroadcastUpdate(delivery);
+  }
+
+  /**
+   * Prevents updates when order or delivery is already in terminal state
+   */
+  private validateTerminalState(delivery: Delivery) {
+    const terminalOrderStates = [
+      OrderStatus.CANCELLED,
+      OrderStatus.DELIVERED,
+      OrderStatus.COMPLETED,
+      OrderStatus.FAILED,
+    ];
+    if (terminalOrderStates.includes(delivery.order.status)) {
+      throw new BadRequestException(
+        `Order is already ${delivery.order.status}`,
       );
+    }
+
+    const terminalDeliveryStates = [
+      DeliveryStatus.DELIVERED,
+      DeliveryStatus.CANCELLED,
+      DeliveryStatus.FAILED,
+    ];
+    if (terminalDeliveryStates.includes(delivery.status)) {
+      throw new BadRequestException(`Delivery is already ${delivery.status}`);
     }
   }
 
   /**
-   * Ensures only the assigned staff (or first claimant) can modify the record
+   * Validates that only assigned staff can update the delivery
    */
   private validateOwnership(
     delivery: Delivery,
@@ -140,7 +184,6 @@ export class DeliveryService extends BaseService<Delivery, number> {
         'Permission denied: This task belongs to another staff member',
       );
     }
-
     if (status === DeliveryStatus.ASSIGNED && delivery.staff_id) {
       throw new BadRequestException(
         'Conflict: This delivery is already claimed',
@@ -149,14 +192,10 @@ export class DeliveryService extends BaseService<Delivery, number> {
   }
 
   /**
-   * Handles staff assignment and moves order to ASSIGNED
+   * Assigns delivery to a staff
    */
   private handleAssigned(delivery: Delivery, staff: any) {
-    if (!staff) {
-      throw new BadRequestException(
-        'Staff credentials required for assignment',
-      );
-    }
+    if (!staff) throw new BadRequestException('Staff is required');
     delivery.staff_id = staff.id;
     delivery.staff_code = staff.staff_code;
     delivery.status = DeliveryStatus.ASSIGNED;
@@ -165,16 +204,16 @@ export class DeliveryService extends BaseService<Delivery, number> {
   }
 
   /**
-   * Handles warehouse pickup
+   * Marks delivery as picked up
    */
   private handlePicked(delivery: Delivery) {
     delivery.status = DeliveryStatus.PICKED;
     delivery.pickedAt = new Date();
-    delivery.order.status = OrderStatus.PROCESSING;
+    delivery.order.status = OrderStatus.SHIPPED;
   }
 
   /**
-   * Handles transit start and updates order to SHIPPED
+   * Marks delivery as in shipping
    */
   private handleShipping(delivery: Delivery) {
     delivery.status = DeliveryStatus.SHIPPING;
@@ -183,7 +222,7 @@ export class DeliveryService extends BaseService<Delivery, number> {
   }
 
   /**
-   * Marks delivery and order as delivered
+   * Marks delivery as delivered
    */
   private handleDelivered(delivery: Delivery) {
     delivery.status = DeliveryStatus.DELIVERED;
@@ -192,24 +231,80 @@ export class DeliveryService extends BaseService<Delivery, number> {
   }
 
   /**
-   * Records failure attempt with mandatory reason
+   * Handles failure logic with retry mechanism
    */
   private handleFailed(delivery: Delivery, fail_reason?: string) {
-    if (!fail_reason || fail_reason.trim() === '') {
+    if (!fail_reason?.trim())
       throw new BadRequestException('Failure reason is required');
-    }
-    delivery.status = DeliveryStatus.FAILED;
-    delivery.fail_reason = fail_reason;
+    delivery.retry_count += 1;
     delivery.failedAt = new Date();
+
+    if (delivery.retry_count < 3) {
+      delivery.fail_reason = fail_reason;
+      this.resetDelivery(delivery);
+      delivery.order.status = OrderStatus.PROCESSING;
+    } else {
+      delivery.status = DeliveryStatus.FAILED;
+      delivery.fail_reason = 'Delivery failed after 3 attempts';
+      delivery.order.status = OrderStatus.FAILED;
+    }
   }
 
   /**
-   * Shipper rejects the task: Returns delivery to pool, order back to PROCESSING
+   * Handles rejection by shipper
    */
   private handleRejected(delivery: Delivery) {
+    this.resetDelivery(delivery);
+    delivery.order.status = OrderStatus.PROCESSING;
+  }
+
+  /**
+   * Resets delivery for reassignment
+   */
+  private resetDelivery(delivery: Delivery) {
     delivery.status = DeliveryStatus.PENDING;
     delivery.staff_id = null;
     delivery.staff_code = null;
-    delivery.order.status = OrderStatus.PROCESSING;
+    delivery.assignedAt = null;
+    delivery.pickedAt = null;
+    delivery.shippedAt = null;
+    delivery.deliveredAt = null;
+    delivery.failedAt = null;
+  }
+
+  /**
+   * Broadcasts real-time updates via socket
+   */
+  private handleBroadcastUpdate(delivery: Delivery) {
+    const payload = {
+      id: delivery.id,
+      order_id: delivery.order_id,
+      order_code: delivery.order?.order_code,
+      status: delivery.status,
+      order_status: delivery.order.status,
+      staff_code: delivery.staff_code,
+      retry_count: delivery.retry_count,
+      fail_reason: delivery.fail_reason,
+      updatedAt: new Date(),
+    };
+
+    this.socketService.emitToModule(
+      'delivery',
+      SocketEvents.DELIVERY_UPDATED,
+      payload,
+    );
+    this.socketService.emitToModule('orders', SocketEvents.ORDER_UPDATED, {
+      id: delivery.order.id,
+      order_code: delivery.order.order_code,
+      status: delivery.order.status,
+    });
+
+    if (delivery.order.user_id) {
+      this.socketService.emitToUser(
+        delivery.order.user_id,
+        SocketEvents.ORDER_UPDATED,
+        payload,
+      );
+    }
   }
 }

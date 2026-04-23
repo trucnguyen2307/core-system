@@ -9,11 +9,13 @@ import { OrdersService } from '../orders/orders.service';
 import { Product } from '../products/entities/product.entity';
 import { SocketService } from 'src/modules/socket/socket.service';
 import { SocketModule } from 'src/modules/socket/socket.module';
+import { NotificationModule } from '../notifications/notification.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Delivery, Staff, Order, Product]),
     SocketModule,
+    NotificationModule,
   ],
   controllers: [DeliveryController],
   providers: [DeliveryService, OrdersService],

@@ -1,13 +1,16 @@
-import { GenericFormComponent } from '@admin/components/generic-form/generic-form';
-import { GenericFormField } from '@admin/components/generic-form/model/generic-form.interface';
+import { Component, computed, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { Order, OrderStatus } from '../model/order.model';
 import { OrderService } from '../service/order.service';
+import { GenericFormComponent } from '@admin/components/generic-form/generic-form';
+import { GenericFormField } from '@admin/components/generic-form/model/generic-form.interface';
 import { NgIconsModule } from '@ng-icons/core';
+import { SocketService } from '@core/socket/socket.service';
+import { Subject, takeUntil } from 'rxjs';
+import { SocketEvents } from '@core/socket/socket.type';
 
 @Component({
   selector: 'app-order-detail',
@@ -15,15 +18,84 @@ import { NgIconsModule } from '@ng-icons/core';
   imports: [CommonModule, ReactiveFormsModule, GenericFormComponent, NgIconsModule],
   templateUrl: './order_detail.html',
 })
-export class OrderDetail {
+export class OrderDetail implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private orderService = inject(OrderService);
+  private socketService = inject(SocketService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+
+  private destroy$ = new Subject<void>();
 
   loading = signal(false);
   orderId = signal<string | null>(null);
   currentOrder = signal<Order | null>(null);
+
+  ngOnInit() {
+    const id = this.orderId();
+
+    // DELIVERY REALTIME (timeline)
+    this.socketService
+      .onEvent<any>(SocketEvents.DELIVERY_UPDATED)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((data) => {
+        if (data.order_id === id) {
+          this.handleDeliveryRealtime(data);
+        }
+      });
+
+    // ORDER STATUS REALTIME
+    this.socketService
+      .onEvent<any>(SocketEvents.ORDER_UPDATED)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((data) => {
+        if (data.id === id) {
+          this.handleOrderRealtime(data);
+        }
+      });
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private handleDeliveryRealtime(data: any) {
+    const order = this.currentOrder();
+    if (!order) return;
+
+    let deliveries = order.deliveries || [];
+
+    const index = deliveries.findIndex((d) => d.id === data.id);
+
+    if (index === -1) {
+      deliveries = [data, ...deliveries];
+    } else {
+      deliveries[index] = {
+        ...deliveries[index],
+        ...data,
+      };
+    }
+
+    this.currentOrder.set({
+      ...order,
+      deliveries: [...deliveries],
+    });
+  }
+
+  private handleOrderRealtime(data: any) {
+    const order = this.currentOrder();
+    if (!order) return;
+
+    this.currentOrder.set({
+      ...order,
+      status: data.status,
+    });
+
+    this.form.patchValue({
+      status: data.status,
+    });
+  }
 
   additionalData = computed(() => {
     const order = this.currentOrder();
@@ -151,7 +223,7 @@ export class OrderDetail {
 
         const deliveryMethodName =
           (orderData as any).delivery_method?.name ||
-          (orderData.deliveries && orderData.deliveries.length > 0
+          (orderData.deliveries?.[0]
             ? `Method #${orderData.deliveries[0].delivery_method_id}`
             : 'N/A');
 
@@ -159,8 +231,8 @@ export class OrderDetail {
           order_code: orderData.order_code,
           customer_name: orderData.user?.fullName || 'N/A',
           delivery_method: deliveryMethodName,
-          delivery_price: orderData.delivery_price ? Number(orderData.delivery_price) : 0,
-          total_amount: orderData.total_amount ? Number(orderData.total_amount) : 0,
+          delivery_price: Number(orderData.delivery_price || 0),
+          total_amount: Number(orderData.total_amount || 0),
           status: orderData.status,
           shipping_address: orderData.shipping_address ?? '',
         });
@@ -187,17 +259,15 @@ export class OrderDetail {
     if (this.form.invalid) return;
 
     this.loading.set(true);
-    const rawData = this.form.getRawValue();
 
     const payload: Partial<Order> = {
-      shipping_address: rawData.shipping_address ?? '',
+      shipping_address: this.form.getRawValue().shipping_address ?? '',
     };
 
     this.orderService.edit(this.orderId()!, payload).subscribe({
       next: () => {
         this.loading.set(false);
         Swal.fire('Success', 'Shipping address updated', 'success');
-        this.loadOrderData(this.orderId()!);
       },
       error: () => {
         this.loading.set(false);

@@ -8,9 +8,10 @@ import { CreateDeliveryMethodDto } from './dto/CreateDeliveryMethodDto';
 import { UpdateDeliveryMethodDto } from './dto/UpdateDeliveryMethodDto';
 import { DeliveryMethodService } from './delivery-method.service';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
 
 @ApiTags('Delivery Methods')
-@UseGuards(JwtAdminAuthGuard)
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
 @SetMetadata('entity', 'DELIVERY_METHOD')
 @Controller('/admin/delivery-methods')
 export class DeliveryMethodController extends BaseController<

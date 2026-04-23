@@ -1,4 +1,13 @@
-import { Body, Controller, Post, Req, Res, BadRequestException,Get,UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Post,
+  Req,
+  Res,
+  BadRequestException,
+  Get,
+  UseGuards,
+} from '@nestjs/common';
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { ApiTags, ApiOperation, ApiBody } from '@nestjs/swagger';
@@ -94,17 +103,23 @@ export class AuthController {
     }
     return this.authService.resendOtp(body.email);
   }
+  
   @Get('profile')
   @UseGuards(JwtUserAuthGuard)
   async getProfile(@Req() req) {
     return await this.authService.getProfile(req.user.id);
   }
+
   @Public()
   @Post('reset-password')
   @ApiOperation({ summary: 'Reset password using new password' })
-  async resetPassword(@Body() body: { email: string; otp: string; password: string }) {
+  async resetPassword(
+    @Body() body: { email: string; otp: string; password: string },
+  ) {
     if (!body?.email || !body?.otp || !body?.password) {
-      throw new BadRequestException('Email, OTP, and new password are required');
+      throw new BadRequestException(
+        'Email, OTP, and new password are required',
+      );
     }
     return this.authService.resetPassword(body.email, body.otp, body.password);
   }

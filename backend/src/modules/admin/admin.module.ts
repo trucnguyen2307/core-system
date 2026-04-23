@@ -17,6 +17,8 @@ import { DeliveryMethodModule } from './delivery-methods/delivery-method.module'
 import { PaymentMethodModule } from './payment-methods/payment-methods.module';
 import { CartModule } from './cart/cart.module';
 import { CartItemModule } from './cart_item/cart-item.module';
+import { NotificationModule } from './notifications/notification.module';
+import { FeedbackModule } from './feedbacks/feedback.module';
 
 @Module({
   imports: [
@@ -36,13 +38,9 @@ import { CartItemModule } from './cart_item/cart-item.module';
     PaymentMethodModule,
     CartModule,
     CartItemModule,
+    NotificationModule,
+    FeedbackModule,
   ],
-  // providers: [
-  //   {
-  //     provide: APP_GUARD,
-  //     useClass: PermissionGuard,
-  //   },
-  // ],
   exports: [
     AuthModule,
     RolesModule,

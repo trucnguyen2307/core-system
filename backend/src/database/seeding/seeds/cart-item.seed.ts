@@ -19,6 +19,9 @@ export class CartItemSeed {
     private readonly productRepo: Repository<Product>,
   ) {}
 
+  /**
+   * Runs the seeding logic for cart items
+   */
   async run(): Promise<void> {
     const count = await this.cartItemRepo.count();
     if (count > 0) return;
@@ -28,7 +31,7 @@ export class CartItemSeed {
 
     if (carts.length === 0 || products.length === 0) {
       console.log(
-        '⚠️ Hãy chạy CartSeed và ProductSeed trước khi chạy CartItemSeed!',
+        '⚠️ Please run CartSeed and ProductSeed before running CartItemSeed!',
       );
       return;
     }
@@ -45,6 +48,8 @@ export class CartItemSeed {
         itemsToInsert.push({
           cart_id: cart.id,
           product_id: product.id,
+          quantity: Math.floor(Math.random() * 5) + 1, // Random quantity from 1 to 5
+          price: product.price, // Mapping price from product to fix ER_NO_DEFAULT_FOR_FIELD
           cart: cart,
           product: product,
         });
@@ -55,7 +60,7 @@ export class CartItemSeed {
     await this.cartItemRepo.save(newItems);
 
     console.log(
-      `✅ Seed ${newItems.length} CartItems (chi tiết giỏ hàng) thành công!`,
+      `✅ Seeded ${newItems.length} CartItems successfully!`,
     );
   }
 }

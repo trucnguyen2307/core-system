@@ -14,6 +14,8 @@ import { PaymentsController } from 'src/modules/admin/payment/payments.controlle
 import { DeliveryController } from 'src/modules/admin/deliveries/deliveries.controller';
 import { OrderItemsController } from 'src/modules/admin/order-item/order-items.controller';
 import { DeliveryMethodController } from 'src/modules/admin/delivery-methods/delivery-method.controller';
+import { OrderRefundController } from 'src/modules/admin/order-refunds/order-refund.controller';
+import { FeedbackController } from 'src/modules/admin/feedbacks/feedback.controller';
 
 const PERMISSIONS_METADATA_KEY = 'permissions';
 const ENTITY_METADATA_KEY = 'entity';
@@ -42,10 +44,52 @@ export class PermissionSeed {
       UsersController,
       DeliveryController,
       OrderItemsController,
-      DeliveryMethodController
+      DeliveryMethodController,
+      OrderRefundController,
+      FeedbackController,
     ];
 
+    const actionLabels: Record<string, string> = {
+      CREATE: 'Create',
+      UPDATE: 'Update',
+      DELETE: 'Delete',
+      LIST: 'List',
+      DETAIL: 'Detail',
+      SORT: 'Sort',
+      BLOCK: 'Block/Unblock',
+      ORDER_CONFIRM: 'Confirm',
+      ORDER_CANCEL: 'Cancel',
+      UPDATE_STATUS: 'Update Status',
+      EXPORT: 'Export Data',
+      IMPORT: 'Import Data',
+    };
+
+    const entityLabels: Record<string, string> = {
+      STAFF: 'Staff',
+      ROLE: 'Role',
+      PERMISSION: 'Permission',
+      CATEGORY: 'Category',
+      PRODUCT: 'Product',
+      ORDER: 'Order',
+      PAYMENT: 'Payment',
+      PAYMENT_METHOD: 'Payment Method',
+      USER: 'User',
+      DELIVERIES: 'Delivery',
+      ORDER_ITEM: 'Order Item',
+      DELIVERY_METHOD: 'Delivery Method',
+      ORDER_REFUND: 'Order Refund',
+      FEEDBACK: 'Feedback',
+    };
+
     const permissionsToInsert: Partial<Permission>[] = [];
+    const standardActions = [
+      'CREATE',
+      'UPDATE',
+      'DELETE',
+      'LIST',
+      'DETAIL',
+      'SORT',
+    ];
 
     for (const controllerClass of controllers) {
       const controllerProto = controllerClass.prototype;
@@ -53,44 +97,40 @@ export class PermissionSeed {
         ENTITY_METADATA_KEY,
         controllerClass,
       );
-
       const moduleName = controllerClass.name
         .replace(/Controller$/, '')
         .toLowerCase();
-
       const methodNames =
         this.metadataScanner.getAllMethodNames(controllerProto);
 
       methodNames.forEach((methodName) => {
-        if (methodName === 'constructor') return;
-
         const methodRef = controllerProto[methodName];
+        if (!methodRef) return;
 
-        let permissionCodes: string[] =
+        const rawPermissions: string[] =
           this.reflector.get(PERMISSIONS_METADATA_KEY, methodRef) || [];
 
-        if (permissionCodes.length === 0 && entity) {
-          const actionMap: Record<string, string> = {
-            findAll: 'LIST',
-            findOne: 'DETAIL',
-            create: 'CREATE',
-            update: 'UPDATE',
-            remove: 'DELETE',
-          };
+        rawPermissions.forEach((p) => {
+          let code = p.toUpperCase();
+          let action = code;
 
-          const action = actionMap[methodName];
-          if (action) {
-            permissionCodes = [`${entity.toUpperCase()}_${action}`];
+          if (standardActions.includes(code) && entity) {
+            action = code;
+            code = `${entity.toUpperCase()}_${code}`;
+          } else if (entity && code.startsWith(`${entity.toUpperCase()}_`)) {
+            action = code.replace(`${entity.toUpperCase()}_`, '');
           }
-        }
 
-        permissionCodes.forEach((code) => {
           if (code && !existingCodes.has(code)) {
+            const entityName =
+              entityLabels[entity?.toUpperCase()] || entity || 'System';
+            const actionName = actionLabels[action] || action;
+
             permissionsToInsert.push({
-              name: code,
+              name: `${actionName} ${entityName}`,
               code: code,
               module: moduleName,
-              description: `Quyền thực hiện ${code}`,
+              description: `Allows performing ${actionName.toLowerCase()} action in ${entityName} module`,
               roles: [{ id: 1 } as any],
             });
             existingCodes.add(code);
@@ -103,10 +143,10 @@ export class PermissionSeed {
       const newPermissions = this.permissionRepo.create(permissionsToInsert);
       await this.permissionRepo.save(newPermissions);
       console.log(
-        `--- [Seed] Đã thêm mới ${permissionsToInsert.length} quyền vào hệ thống.`,
+        `--- [Seed] Added ${permissionsToInsert.length} new permissions.`,
       );
     } else {
-      console.log('--- [Seed] Không có quyền mới nào được phát hiện.');
+      console.log('--- [Seed] No new permissions found.');
     }
   }
 }

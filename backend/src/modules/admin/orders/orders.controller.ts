@@ -14,9 +14,12 @@ import { FindManyOptions, FindOneOptions } from 'typeorm';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { Order } from './orders.entity';
 import { OrdersService } from './orders.service';
+import { Permissions } from 'src/common/decorators/permission.decorator';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
+import { Public } from 'src/common/decorators/public.decorator';
 
 @ApiTags('Orders')
-@UseGuards(JwtAdminAuthGuard)
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
 @SetMetadata('entity', 'ORDER')
 @Controller('/admin/orders')
 export class OrdersController extends BaseController<
@@ -50,19 +53,8 @@ export class OrdersController extends BaseController<
     };
   }
 
-  @Get(':id')
-  @ApiParam({ name: 'id', type: String })
-  override async findOne(@Param('id') id: string): Promise<any> {
-    const options = this.getFindOneOptions(id);
-    const order = await this.service.findOne(options);
 
-    if (!order) {
-      throw new NotFoundException('Order not found');
-    }
-
-    return { data: order };
-  }
-
+  @Permissions('ORDER_CONFIRM')
   @Patch('/confirm/:id')
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({
@@ -73,6 +65,7 @@ export class OrdersController extends BaseController<
     return await this.ordersService.confirmOrder(id);
   }
 
+  @Permissions('ORDER_CANCEL')
   @Patch('/cancel/:id')
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({
@@ -83,8 +76,9 @@ export class OrdersController extends BaseController<
     return await this.ordersService.cancelOrder(id);
   }
 
+  @Public()
   @Get('analytics/revenue')
-async getRevenueAnalytics() {
-  return await this.ordersService.getRevenueStats();
-}
+  async getRevenueAnalytics() {
+    return await this.ordersService.getRevenueStats();
+  }
 }

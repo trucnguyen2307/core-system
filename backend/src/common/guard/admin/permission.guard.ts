@@ -13,46 +13,69 @@ export class PermissionGuard {
 
     if (isPublic) return true;
 
-    const handler = context.getHandler();
-    const controller = context.getClass();
-
-    const entity = this.reflector.get<string>('entity', controller);
-
-    const requiredPermissions = this.reflector.get<string[]>(
-      'permissions',
-      handler,
-    );
-
     const request = context.switchToHttp().getRequest();
     const user = request.user;
 
     if (!user) return false;
 
-    const userPermissions = user.permissions?.map((p) => p.code) || [];
+    const userPermissions: string[] =
+      user.permissions?.map((p: any) => p.code.toUpperCase()) || [];
+
+    if (userPermissions.length === 0) return false;
+
+    const handler = context.getHandler();
+    const controller = context.getClass();
+
+    const entity = this.reflector.getAllAndOverride<string>('entity', [
+      handler,
+      controller,
+    ]);
+
+    const requiredPermissions = this.reflector.getAllAndOverride<string[]>(
+      'permissions',
+      [handler, controller],
+    );
 
     if (requiredPermissions && requiredPermissions.length > 0) {
-      return requiredPermissions.every((p) => userPermissions.includes(p));
+      const standardActions = [
+        'LIST',
+        'DETAIL',
+        'CREATE',
+        'UPDATE',
+        'DELETE',
+        'SORT',
+      ];
+
+      const finalRequiredCodes = requiredPermissions.map((p) => {
+        const action = p.toUpperCase();
+        if (standardActions.includes(action) && entity) {
+          return `${entity.toUpperCase()}_${action}`;
+        }
+        return action;
+      });
+
+      return finalRequiredCodes.every((code) => userPermissions.includes(code));
     }
 
-    if (!entity) return true;
+    if (entity) {
+      const actionMap: Record<string, string> = {
+        findAll: 'LIST',
+        findOne: 'DETAIL',
+        create: 'CREATE',
+        update: 'UPDATE',
+        remove: 'DELETE',
+        updateSort: 'SORT',
+      };
 
-    const methodName = handler.name;
+      const action = actionMap[handler.name];
+      if (action) {
+        const fallbackCode = `${entity.toUpperCase()}_${action}`;
+        return userPermissions.includes(fallbackCode);
+      }
 
-    const actionMap = {
-      create: 'CREATE',
-      update: 'UPDATE',
-      delete: 'DELETE',
-      remove: 'DELETE',
-      findAll: 'LIST',
-      findOne: 'DETAIL',
-    };
+      return true;
+    }
 
-    const action = actionMap[methodName];
-
-    if (!action) return true;
-
-    const permissionCode = `${entity}_${action}`;
-
-    return userPermissions.includes(permissionCode);
+    return false;
   }
 }

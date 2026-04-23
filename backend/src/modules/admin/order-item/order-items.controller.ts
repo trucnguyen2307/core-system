@@ -8,9 +8,10 @@ import { UpdateOrderItemDto } from './dto/update-order-items.dto';
 import { FindManyOptions, FindOneOptions } from 'typeorm';
 import { Order } from '../orders/orders.entity';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
 
 @ApiTags('Order Items')
-@UseGuards(JwtAdminAuthGuard)
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
 @SetMetadata('entity', 'ORDER_ITEM')
 @Controller('/admin/order-items')
 export class OrderItemsController extends BaseController<

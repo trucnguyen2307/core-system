@@ -14,9 +14,11 @@ import { UpdatePermissionDto } from './dto/UpdatePermissionDto';
 import { PermissionsService } from './permissions.service';
 import { ApiTags, ApiBody, ApiResponse } from '@nestjs/swagger';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
+import { Permissions } from 'src/common/decorators/permission.decorator';
 
 @ApiTags('Permissions')
-@UseGuards(JwtAdminAuthGuard)
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
 @SetMetadata('entity', 'PERMISSION')
 @Controller('admin/permissions')
 export class PermissionsController extends BaseController<
@@ -30,6 +32,7 @@ export class PermissionsController extends BaseController<
   }
 
   @Post()
+  @Permissions('CREATE')
   @ApiBody({ type: CreatePermissionDto })
   @ApiResponse({
     status: 201,
@@ -40,6 +43,7 @@ export class PermissionsController extends BaseController<
   }
 
   @Put(':id')
+  @Permissions('UPDATE')
   @ApiBody({ type: UpdatePermissionDto })
   @ApiResponse({
     status: 200,

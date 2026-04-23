@@ -3,9 +3,9 @@ import {
   BadRequestException,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { writeFileSync, mkdirSync, existsSync, unlinkSync } from 'fs';
-import { join } from 'path';
-import { FileFormatter } from 'src/common/helpers/file-formatter.helper';
+import { writeFile } from 'fs/promises';
+import { mkdirSync, existsSync, unlinkSync } from 'fs';
+import { extname, join } from 'path';
 
 export class FileSizeLimitException extends BadRequestException {
   constructor() {
@@ -29,12 +29,19 @@ export class FileStorageException extends InternalServerErrorException {
 export class UploadImageService {
   private readonly ROOT_PATH = 'uploads';
 
+  /**
+   * Upload a single image file to the server with validation and unique naming
+   */
   async upload(file: Express.Multer.File, subFolder: string): Promise<string> {
-    if (!FileFormatter.isValidSize(file.size)) {
+    if (!file) {
+      throw new BadRequestException('File is required');
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
       throw new FileSizeLimitException();
     }
 
-    if (!FileFormatter.isValidImageType(file.mimetype)) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) {
       throw new FileTypeException();
     }
 
@@ -44,16 +51,26 @@ export class UploadImageService {
       mkdirSync(targetDir, { recursive: true });
     }
 
-    const safeName = FileFormatter.formatSafeName(file.originalname);
-    const uniqueFileName = `${Date.now()}-${safeName}`;
+    const ext = extname(file.originalname);
+    const uniqueFileName = `${Date.now()}-${Math.random()
+      .toString(36)
+      .substring(2)}${ext}`;
+
     const fullPath = join(targetDir, uniqueFileName);
 
-    writeFileSync(fullPath, file.buffer);
+    try {
+      await writeFile(fullPath, file.buffer);
+    } catch (err) {
+      throw new FileStorageException();
+    }
 
     return join(this.ROOT_PATH, subFolder, uniqueFileName).replace(/\\/g, '/');
   }
 
-  public deleteFile(filePath: string): void {
+  /**
+   * Delete a file from the server safely by validating its path
+   */
+  deleteFile(filePath: string): void {
     try {
       if (!filePath) return;
 
@@ -64,6 +81,8 @@ export class UploadImageService {
       }
 
       cleanPath = cleanPath.replace(/^\/+/, '');
+
+      if (!cleanPath.startsWith(this.ROOT_PATH)) return;
 
       const absolutePath = join(process.cwd(), cleanPath);
 

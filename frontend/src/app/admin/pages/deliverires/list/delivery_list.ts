@@ -1,4 +1,4 @@
-import { Component, inject, signal, ViewChild } from '@angular/core';
+import { Component, inject, signal, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { DeliveryStatus } from '../model/delivery.model';
@@ -10,10 +10,12 @@ import {
 } from '@admin/components/table-list/model/table-list.interface';
 import { ActionHelper } from '@core/utils/action.helper';
 import { PaginatedResponse } from '@models/pagination-model';
-import { Observable, tap } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import Swal from 'sweetalert2';
 import { DeliveryService } from '../service/delivery.service';
 import { Delivery } from '../model/delivery.model';
+import { SocketService } from '@core/socket/socket.service';
+import { SocketEvents } from '@core/socket/socket.type';
 
 @Component({
   selector: 'app-delivery-list',
@@ -21,70 +23,132 @@ import { Delivery } from '../model/delivery.model';
   imports: [CommonModule, TableListComponent],
   templateUrl: './delivery_list.html',
 })
-export class DeliveryList {
+export class DeliveryList implements OnInit, OnDestroy {
   private deliveryService = inject(DeliveryService);
+  private socketService = inject(SocketService);
   private router = inject(Router);
 
   @ViewChild(TableListComponent) private table?: TableListComponent<Delivery>;
 
+  private destroy$ = new Subject<void>();
+
+  // REALTIME
+  ngOnInit() {
+    this.socketService
+      .onEvent<any>(SocketEvents.DELIVERY_UPDATED)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((data) => {
+        this.handleRealtimeUpdate(data);
+      });
+    this.socketService
+      .onEvent<any>(SocketEvents.NEW_DELIVERY)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((data) => {
+        this.handleNewDelivery(data);
+      });
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private handleRealtimeUpdate(data: any) {
+    this.table?.updateRowRealtime({
+      id: data.id,
+      status: data.status,
+      assignedAt: data.assignedAt,
+      pickedAt: data.pickedAt,
+      shippedAt: data.shippedAt,
+      deliveredAt: data.deliveredAt,
+      failedAt: data.failedAt,
+    });
+  }
+
+  private handleNewDelivery(data: any) {
+    console.log('NEW DELIVERY DATA', data);
+    this.table?.updateRowRealtime({
+      id: data.id,
+
+      order: data.order,
+
+      shipping_address: data.shipping_address,
+      status: data.status,
+
+      assignedAt: data.assignedAt,
+      pickedAt: data.pickedAt,
+      shippedAt: data.shippedAt,
+      deliveredAt: data.deliveredAt,
+      failedAt: data.failedAt,
+    });
+  }
+
+  // FILTER
   readonly orderFilters = signal<TableFilterOption[]>([
     {
       key: 'status',
       label: 'Status',
-      options: Object.values(DeliveryStatus).map((val) => ({ label: val, value: val })),
+      options: Object.values(DeliveryStatus).map((val) => ({
+        label: val,
+        value: val,
+      })),
     },
   ]);
 
+  //  API
   listDelivery: (params: any) => Observable<PaginatedResponse<Delivery>> = (params) => {
     return this.deliveryService.paginate(params);
   };
 
+  //  TABLE COLUMNS (FULL)
   tableColumns: TableColumn<Delivery>[] = [
-    {
-      key: 'id',
-      label: '#',
-      type: 'text',
-      align: 'center',
-    },
+    { key: 'id', label: '#', type: 'text', align: 'center' },
+
     {
       key: 'order_code',
       label: 'Order Code',
       type: 'badge',
       align: 'center',
-      value: (row: Delivery) => row.order?.order_code || '-',
+      value: (row) => row.order?.order_code || '-',
     },
+
     {
       key: 'customer',
       label: 'Customer',
       type: 'text',
       align: 'left',
-      value: (row: Delivery) =>
-        `${row.order?.user?.fullName || 'Guest'}${row.order?.user?.phone ? ' (' + row.order.user.phone + ')' : ''}`,
+      value: (row) =>
+        `${row.order?.user?.fullName || ''}${
+          row.order?.user?.phone ? ' (' + row.order.user.phone + ')' : ''
+        }`,
     },
+
     {
       key: 'shipping_address',
       label: 'Address',
       type: 'text',
       align: 'left',
-      value: (row: Delivery) => row.shipping_address || row.order?.shipping_address || '-',
+      value: (row) => row.shipping_address || row.order?.shipping_address || '-',
     },
+
     {
       key: 'delivery_price',
       label: 'Shipping Fee',
       type: 'text',
       align: 'center',
-      value: (row: Delivery) =>
+      value: (row) =>
         new Intl.NumberFormat('vi-VN', {
           style: 'currency',
           currency: 'VND',
         }).format(Number(row.order?.delivery_price || 0)),
     },
+
     {
       key: 'total_amount',
       label: 'Amount',
       type: 'text',
       align: 'right',
-      value: (row: Delivery) =>
+      value: (row) =>
         new Intl.NumberFormat('vi-VN', {
           style: 'currency',
           currency: 'VND',
@@ -95,43 +159,15 @@ export class DeliveryList {
       label: 'Status',
       type: 'status',
       align: 'center',
-      value: (row: Delivery) => row.status,
+      value: (row) => row.status,
       statusConfig: [
-        {
-          value: DeliveryStatus.PENDING,
-          label: 'Pending',
-          class: 'text-yellow-500',
-        },
-        {
-          value: DeliveryStatus.ASSIGNED,
-          label: 'Assigned',
-          class: 'text-blue-500',
-        },
-        {
-          value: DeliveryStatus.PICKED,
-          label: 'Picked',
-          class: 'text-indigo-500',
-        },
-        {
-          value: DeliveryStatus.SHIPPING,
-          label: 'Shipping',
-          class: 'text-purple-500',
-        },
-        {
-          value: DeliveryStatus.DELIVERED,
-          label: 'Delivered',
-          class: 'text-green-500',
-        },
-        {
-          value: DeliveryStatus.FAILED,
-          label: 'Failed',
-          class: 'text-red-500',
-        },
-        {
-          value: DeliveryStatus.CANCELLED,
-          label: 'Cancelled',
-          class: 'text-gray-500',
-        },
+        { value: DeliveryStatus.PENDING, label: 'Pending', class: 'text-yellow-500' },
+        { value: DeliveryStatus.ASSIGNED, label: 'Assigned', class: 'text-blue-500' },
+        { value: DeliveryStatus.PICKED, label: 'Picked', class: 'text-indigo-500' },
+        { value: DeliveryStatus.SHIPPING, label: 'Shipping', class: 'text-purple-500' },
+        { value: DeliveryStatus.DELIVERED, label: 'Delivered', class: 'text-green-500' },
+        { value: DeliveryStatus.FAILED, label: 'Failed', class: 'text-red-500' },
+        { value: DeliveryStatus.CANCELLED, label: 'Cancelled', class: 'text-gray-500' },
       ],
     },
     {
@@ -161,6 +197,7 @@ export class DeliveryList {
           label: 'Delivered',
           color: 'bg-emerald-500',
         },
+        { key: 'failedAt', label: 'Failed', color: 'bg-red-500' },
       ],
     },
     {
@@ -205,11 +242,9 @@ export class DeliveryList {
             confirmButtonColor: '#10b981',
           },
           () => this.deliveryService.updateStatus(Number(item.id), DeliveryStatus.ASSIGNED),
-        ).subscribe({
-          next: () => {
-            this.table?.refresh();
-            Swal.fire('Accepted', 'Order status updated to Processing', 'success');
-          },
+        ).subscribe(() => {
+          this.table?.refresh();
+          Swal.fire('Accepted', 'Order updated', 'success');
         });
         break;
 
@@ -223,7 +258,7 @@ export class DeliveryList {
         ).subscribe({
           next: () => {
             this.table?.refresh();
-            Swal.fire('Rejected', 'The task has been returned to the pool', 'info');
+            Swal.fire('Rejected', 'Returned to pool', 'info');
           },
           error: (err) => {
             Swal.fire('Error', err.error?.message || 'Action failed', 'error');

@@ -72,7 +72,7 @@ export class SidebarComponent {
           icon: 'heroArrowPath',
           label: 'Order Refund',
           route: '/admin/orders-refund',
-          module: 'orders-refund',
+          module: 'orderrefund',
         },
       ],
     },

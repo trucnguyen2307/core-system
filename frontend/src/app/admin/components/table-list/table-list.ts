@@ -68,6 +68,8 @@ export class TableListComponent<T extends Record<string, any> = any> {
   private readonly internalStatus = signal<string>('');
   private readonly refreshCounter = signal<number>(0);
   private readonly initialized = signal<boolean>(false);
+  private readonly updatedRowId = signal<any>(null);
+
   private requestSeq = 0;
   private readonly searchSubject = new Subject<string>();
 
@@ -87,6 +89,7 @@ export class TableListComponent<T extends Record<string, any> = any> {
     if (this.totalItems() === 0) return 0;
     return (this.currentPage() - 1) * this.currentLimit() + 1;
   });
+
   readonly rangeEnd = computed(() =>
     Math.min(this.currentPage() * this.currentLimit(), this.totalItems()),
   );
@@ -95,6 +98,7 @@ export class TableListComponent<T extends Record<string, any> = any> {
     const current = this.currentPage();
     const total = this.totalPages();
     const pages: (number | string)[] = [];
+
     for (let i = 1; i <= total; i++) {
       if (i === 1 || i === total || (i >= current - 1 && i <= current + 1)) {
         pages.push(i);
@@ -102,6 +106,7 @@ export class TableListComponent<T extends Record<string, any> = any> {
         pages.push('...');
       }
     }
+
     return pages;
   });
 
@@ -138,18 +143,17 @@ export class TableListComponent<T extends Record<string, any> = any> {
       });
     });
 
-    // Effect 2: Fetch data
     effect((onCleanup) => {
       const fetchFn = this.fetch();
       if (!fetchFn) return;
 
       this.refreshCounter();
+
       const page = this.internalPage();
       const limit = this.internalLimit();
       const search = this.internalSearch();
       const status = this.internalStatus();
       const query = this.query();
-
       const extraFilters = this.internalFilters();
 
       const params = { page, limit, search, status, ...query, ...extraFilters };
@@ -174,9 +178,43 @@ export class TableListComponent<T extends Record<string, any> = any> {
     });
   }
 
+  /**
+   * Force reload data from API
+   */
   refresh() {
     if (!this.fetch()) return;
     this.refreshCounter.update((v) => v + 1);
+  }
+
+  /**
+   * Update or insert a row in real-time (used by socket)
+   */
+  updateRowRealtime(partial: Partial<T> & { id: any }) {
+    if (!this.fetch()) return;
+
+    const key = this.rowKey();
+
+    this.internalData.update((rows) => {
+      const index = rows.findIndex((r) => (r as any)[key] === partial[key]);
+
+      if (index === -1) {
+        return [partial as unknown as T, ...rows];
+      }
+
+      const updated = [...rows];
+      updated[index] = {
+        ...updated[index],
+        ...partial,
+      };
+
+      return updated;
+    });
+
+    this.updatedRowId.set(partial[key]);
+
+    setTimeout(() => {
+      this.updatedRowId.set(null);
+    }, 2000);
   }
 
   trackByRow = (row: T, index: number) => {
@@ -187,9 +225,11 @@ export class TableListComponent<T extends Record<string, any> = any> {
   handleAction(type: 'edit' | 'delete' | 'add' | 'block' | 'cancel' | 'accept', item?: T) {
     const allColumns = this.columns();
     const actionCol = allColumns.find((col) => col.type === 'action');
+
     if (item && actionCol?.actionGuard && actionCol.actionGuard(item)) {
       if (type !== 'add') return;
     }
+
     this.actionClick.emit({ action: type, item });
   }
 
@@ -201,18 +241,22 @@ export class TableListComponent<T extends Record<string, any> = any> {
 
   getProp(row: T, key: string): any {
     const item = row as any;
+
     if (key === 'name') {
       return item.name || item.fullName || item.username;
     }
+
     return item[key];
   }
 
   goToPage(page: number) {
     const nextPage = Math.min(Math.max(1, page), this.totalPages());
+
     if (this.fetch()) {
       this.internalPage.set(nextPage);
       return;
     }
+
     this.paginationChange.emit({ page: nextPage, limit: this.currentLimit() });
   }
 
@@ -226,12 +270,15 @@ export class TableListComponent<T extends Record<string, any> = any> {
 
   changeLimit(limit: number) {
     const nextLimit = Number(limit);
+
     if (!Number.isFinite(nextLimit) || nextLimit < 1) return;
+
     if (this.fetch()) {
       this.internalLimit.set(nextLimit);
       this.internalPage.set(1);
       return;
     }
+
     this.paginationChange.emit({ page: 1, limit: nextLimit });
   }
 
@@ -259,13 +306,16 @@ export class TableListComponent<T extends Record<string, any> = any> {
   onFilterChange(key: string, value: string) {
     this.internalFilters.update((prev) => {
       const next = { ...prev };
+
       if (value === '') {
         delete next[key];
       } else {
         next[key] = value;
       }
+
       return next;
     });
+
     this.internalPage.set(1);
   }
 }
