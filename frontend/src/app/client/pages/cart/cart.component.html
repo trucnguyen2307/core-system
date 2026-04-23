@@ -1,0 +1,172 @@
+<!-- SUB BANNER -->
+<section class="sub-bnr" data-stellar-background-ratio="0.5">
+  <div class="position-center-center">
+    <div class="container">
+      <h4>Giỏ hàng</h4>
+      <ol class="breadcrumb">
+        <li><a routerLink="/">Trang chủ</a></li>
+        <li><a routerLink="/product-category">Cửa hàng</a></li>
+        <li class="active">Giỏ hàng</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- Content -->
+<div id="content">
+
+  <!-- LOADING STATE -->
+  @if (isLoading()) {
+    <section class="padding-top-100 padding-bottom-100">
+      <div class="container text-center">
+        <p>Đang tải giỏ hàng...</p>
+      </div>
+    </section>
+  }
+
+  <!-- EMPTY CART -->
+  @else if (!cart() || itemCount() === 0) {
+    <section class="padding-top-100 padding-bottom-100">
+      <div class="container text-center">
+        <i class="lnr lnr-cart" style="font-size: 60px; color: #ccc;"></i>
+        <h4 style="margin-top: 20px; color: #999;">Giỏ hàng trống</h4>
+        <p style="color: #aaa;">Bạn chưa có sản phẩm nào trong giỏ hàng.</p>
+        <a routerLink="/product-category" class="btn margin-top-20">Tiếp tục mua sắm</a>
+      </div>
+    </section>
+  }
+
+  <!-- CART ITEMS TABLE -->
+  @else {
+    <section class="padding-top-100 padding-bottom-100 pages-in chart-page">
+      <div class="container">
+        <div class="shopping-cart text-center">
+          <table class="table">
+            <thead class="thead-dark">
+              <tr>
+                <th scope="col" class="text-left">Sản phẩm</th>
+                <th scope="col">Đơn giá</th>
+                <th scope="col">Số lượng</th>
+                <th scope="col">Thành tiền</th>
+                <th scope="col">&nbsp;</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of cart()!.cart_items; track item.id) {
+                <tr [class.updating]="updatingItemId() === item.id || removingItemId() === item.id">
+
+                  <!-- Tên sản phẩm + ảnh -->
+                  <th class="text-left">
+                    <a [routerLink]="['/product-detail', item.product_id]" class="item-img">
+                      <img
+                        class="media-object"
+                        [src]="item.product?.image_url || 'images/no-image.jpg'"
+                        [alt]="item.product?.name"
+                      />
+                    </a>
+                    <div class="media-body">
+                      <span>{{ item.product?.name || 'Sản phẩm #' + item.product_id }}</span>
+                    </div>
+                  </th>
+
+                  <!-- Đơn giá -->
+                  <td>
+                    <span class="price">
+                      <small>₫</small>{{ item.price | number: '1.0-0' }}
+                    </span>
+                  </td>
+
+                  <!-- Số lượng -->
+                  <td>
+                    <div class="quantity">
+                      <input
+                        type="number"
+                        min="1"
+                        max="99"
+                        step="1"
+                        class="form-control qty"
+                        [value]="item.quantity"
+                        [disabled]="updatingItemId() === item.id"
+                        (change)="onQuantityChange(item, $event)"
+                      />
+                    </div>
+                  </td>
+
+                  <!-- Thành tiền -->
+                  <td>
+                    <span class="price">
+                      <small>₫</small>{{ getItemTotal(item) | number: '1.0-0' }}
+                    </span>
+                  </td>
+
+                  <!-- Xoá -->
+                  <td>
+                    @if (removingItemId() === item.id) {
+                      <span style="font-size: 12px; color: #aaa;">...</span>
+                    } @else {
+                      <a href="javascript:void(0);" (click)="removeItem(item)">
+                        <i class="icon-close"></i>
+                      </a>
+                    }
+                  </td>
+
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM SECTION: COUPON + GRAND TOTAL -->
+    <section class="padding-top-100 padding-bottom-100 light-gray-bg shopping-cart small-cart">
+      <div class="container">
+        <div class="cart-ship-info margin-top-0">
+          <div class="row">
+
+            <!-- CỘT TRÁI: Nút điều hướng -->
+            <div class="col-sm-7">
+              <h6>Tùy chọn</h6>
+              <div class="coupn-btn">
+                <a routerLink="/product-category" class="btn">Tiếp tục mua sắm</a>
+              </div>
+            </div>
+
+            <!-- CỘT PHẢI: Tổng tiền -->
+            <div class="col-sm-5">
+              <h6>Tổng đơn hàng</h6>
+              <div class="grand-total">
+                <div class="order-detail">
+
+                  <!-- Danh sách từng item -->
+                  @for (item of cart()!.cart_items; track item.id) {
+                    <p>
+                      {{ item.product?.name || 'Sản phẩm #' + item.product_id }}
+                      <span>₫{{ getItemTotal(item) | number: '1.0-0' }}</span>
+                    </p>
+                  }
+
+                  <!-- Tổng cộng -->
+                  <p class="all-total">
+                    TỔNG CỘNG
+                    <span>₫{{ subtotal() | number: '1.0-0' }}</span>
+                  </p>
+                </div>
+
+                <a
+                  href="javascript:void(0);"
+                  class="btn margin-top-20"
+                  (click)="proceedToCheckout()"
+                >
+                  Tiến hành thanh toán
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+</div>

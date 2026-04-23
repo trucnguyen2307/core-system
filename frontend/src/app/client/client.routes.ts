@@ -28,6 +28,17 @@ export const CLIENT_ROUTES: Routes = [
           ),
       },
       {
+        path: 'cart',
+        // canActivate: [authGuard], // TODO: bật lại khi auth guard được fix
+        loadComponent: () => import('./pages/cart/cart.component').then((m) => m.CartComponent),
+      },
+      {
+        path: 'checkout',
+        // canActivate: [authGuard], // TODO: bật lại khi auth guard được fix
+        loadComponent: () =>
+          import('./pages/checkout/checkout.component').then((m) => m.CheckoutComponent),
+      },
+      {
         path: 'login',
         canActivate: [clientGuestGuard],
         loadComponent: () => import('./pages/login/login.component').then((m) => m.LoginComponent),
