@@ -17,14 +17,14 @@ import { Delivery } from './deliveries.entity';
 import { CreateDeliveryDto } from './dto/CreateDeliveryDto';
 import { UpdateDeliveryDto } from './dto/UpdateDeliveryDto';
 import { DeliveryService } from './deliveries.service';
-import { OrdersService } from '../orders/orders.service';
-import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { Order } from '../orders/orders.entity';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 import { DeliveryStatus } from 'src/common/enums/delivery-status';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
+import { Permissions } from 'src/common/decorators/permission.decorator';
 
 @ApiTags('Deliveries')
-@UseGuards(JwtAdminAuthGuard)
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
 @SetMetadata('entity', 'DELIVERIES')
 @Controller('/admin/deliveries')
 export class DeliveryController extends BaseController<
@@ -51,7 +51,14 @@ export class DeliveryController extends BaseController<
   }
 
   protected override getFindAllOptions(): FindManyOptions<Delivery> {
-    return { relations: { staff: true, order: true } };
+    return {
+      relations: {
+        staff: true,
+        order: {
+          user: true,
+        },
+      },
+    };
   }
 
   protected getOrderSearchFields(): (keyof Order)[] {
@@ -74,6 +81,7 @@ export class DeliveryController extends BaseController<
   /**
    * Update delivery status
    */
+  @Permissions('DELIVERIES_UPDATE_STATUS')
   @Patch('status/:id')
   async updateStatus(
     @Param('id') id: number,
@@ -81,6 +89,7 @@ export class DeliveryController extends BaseController<
     @Req() req: any,
   ) {
     const staff = req.user;
+    console.log(staff);
     const { status, fail_reason } = body;
 
     return this.deliveryService.updateStatus(
@@ -89,6 +98,7 @@ export class DeliveryController extends BaseController<
       {
         id: staff.id,
         staff_code: staff.staff_code,
+        staffName: staff.name,
       },
       fail_reason,
     );

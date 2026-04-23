@@ -23,7 +23,6 @@ import { OrderItem } from 'src/modules/admin/order-item/order-items.entity';
 import { OrderItemSeed } from './seeds/order-item.seed';
 import { User } from 'src/modules/admin/users/user.entity';
 import { UserSeed } from './seeds/user.seed';
-import { Delivery } from 'src/modules/admin/deliveries/deliveries.entity';
 import { DeliveryMethod } from 'src/modules/admin/delivery-methods/delivery-method.entity';
 import { DeliveryMethodsSeed } from './seeds/delivery-methods';
 import { PaymentMethod } from 'src/modules/admin/payment-methods/payment-methods.entity';
@@ -33,6 +32,8 @@ import { CartItem } from 'src/modules/admin/cart_item/cart-item.entity';
 import { CartItemSeed } from './seeds/cart-item.seed';
 import { CartSeed } from './seeds/cart.seed';
 import { Payment } from 'src/modules/admin/payment/payment.entity';
+import { OrderRefund } from 'src/modules/admin/order-refunds/order-refund.entity';
+import { Feedback } from 'src/modules/admin/feedbacks/feedback.entity';
 
 @Module({
   imports: [
@@ -52,6 +53,8 @@ import { Payment } from 'src/modules/admin/payment/payment.entity';
       Cart,
       CartItem,
       Payment,
+      OrderRefund,
+      Feedback,
     ]),
     DiscoveryModule,
     RolesModule,

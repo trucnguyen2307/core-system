@@ -33,7 +33,7 @@ export class ActionHelper {
             icon: 'success',
             title: 'Success!',
             text: 'The action has been completed successfully.',
-            confirmButtonColor: '#111827',
+            confirmButtonColor: '#000',
             confirmButtonText: 'OK',
             showConfirmButton: true,
             timer: undefined,
@@ -44,7 +44,7 @@ export class ActionHelper {
             icon: 'error',
             title: 'Error',
             text: err?.error?.message || 'Something went wrong!',
-            confirmButtonColor: '#111827',
+            confirmButtonColor: '#000',
           });
         },
       }),

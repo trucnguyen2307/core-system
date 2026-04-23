@@ -19,9 +19,11 @@ import { UpdateCategoryDto } from './dto/UpdateCategoryDto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CategoriesService } from './categories.service';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
+import { Permissions } from 'src/common/decorators/permission.decorator';
 
 @ApiTags('Admin - Categories')
-@UseGuards(JwtAdminAuthGuard)
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
 @Controller('admin/categories')
 @ApiBearerAuth()
 @SetMetadata('entity', 'CATEGORY')
@@ -39,6 +41,7 @@ export class CategoriesController extends BaseController<
     return ['name', 'category_code'];
   }
 
+  @Permissions('CREATE')
   @Post()
   @UseInterceptors(FileInterceptor('image_url'))
   @ApiBody({ type: CreateCategoryDto })
@@ -53,6 +56,7 @@ export class CategoriesController extends BaseController<
     return await this.categoryService.createCategory(dto, 'categories');
   }
 
+  @Permissions('UPDATE')
   @Put(':id')
   @UseInterceptors(FileInterceptor('image_url'))
   @ApiBody({ type: UpdateCategoryDto })

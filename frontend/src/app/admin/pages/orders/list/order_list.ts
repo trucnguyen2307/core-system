@@ -1,4 +1,4 @@
-import { Component, inject, signal, ViewChild } from '@angular/core';
+import { Component, inject, signal, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Order, OrderStatus } from '../model/order.model';
@@ -11,7 +11,9 @@ import {
 import { OrderService } from '../service/order.service';
 import { ActionHelper } from '@core/utils/action.helper';
 import { PaginatedResponse } from '@models/pagination-model';
-import { Observable, tap } from 'rxjs';
+import { Observable, Subject, tap, takeUntil } from 'rxjs';
+import { SocketService } from '@core/socket/socket.service';
+import { SocketEvents } from '@core/socket/socket.type';
 
 @Component({
   selector: 'app-orders-list',
@@ -19,9 +21,36 @@ import { Observable, tap } from 'rxjs';
   imports: [CommonModule, TableListComponent],
   templateUrl: './order_list.html',
 })
-export class OrderList {
+export class OrderList implements OnInit, OnDestroy {
   private ordersService = inject(OrderService);
+  private socketService = inject(SocketService);
   private router = inject(Router);
+
+  private destroy$ = new Subject<void>();
+
+  @ViewChild(TableListComponent) private table?: TableListComponent<Order>;
+
+  // REALTIME
+  ngOnInit() {
+    this.socketService
+      .onEvent<any>(SocketEvents.ORDER_UPDATED)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((data) => {
+        this.handleRealtimeUpdate(data);
+      });
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private handleRealtimeUpdate(data: any) {
+    this.table?.updateRowRealtime({
+      id: data.id,
+      status: data.status,
+    });
+  }
 
   readonly statusOptions = Object.values(OrderStatus);
   readonly orderFilters = signal<TableFilterOption[]>([
@@ -31,8 +60,6 @@ export class OrderList {
       options: [],
     },
   ]);
-
-  @ViewChild(TableListComponent) private table?: TableListComponent<Order>;
 
   fetchData = (params: any): Observable<PaginatedResponse<Order>> =>
     this.ordersService.paginate(params).pipe(
@@ -98,14 +125,11 @@ export class OrderList {
       label: 'Delivery Price',
       type: 'text',
       align: 'center',
-      value: (row: Order) => {
-        const price = Number(row.delivery_price ?? 0);
-
-        return new Intl.NumberFormat('vi-VN', {
+      value: (row: Order) =>
+        new Intl.NumberFormat('vi-VN', {
           style: 'currency',
           currency: 'VND',
-        }).format(price);
-      },
+        }).format(Number(row.delivery_price ?? 0)),
     },
     {
       key: 'total_amount',
@@ -126,31 +150,11 @@ export class OrderList {
       value: (row: Order) => row.status,
 
       statusConfig: [
-        {
-          value: OrderStatus.PENDING,
-          label: 'Pending',
-          class: 'text-yellow-500',
-        },
-        {
-          value: OrderStatus.PROCESSING,
-          label: 'Processing',
-          class: 'text-blue-500',
-        },
-        {
-          value: OrderStatus.SHIPPED,
-          label: 'Shipped',
-          class: 'text-purple-500',
-        },
-        {
-          value: OrderStatus.DELIVERED,
-          label: 'Delivered',
-          class: 'text-green-500',
-        },
-        {
-          value: OrderStatus.CANCELLED,
-          label: 'Cancelled',
-          class: 'text-red-500',
-        },
+        { value: OrderStatus.PENDING, label: 'Pending', class: 'text-yellow-500' },
+        { value: OrderStatus.PROCESSING, label: 'Processing', class: 'text-blue-500' },
+        { value: OrderStatus.SHIPPED, label: 'Shipped', class: 'text-purple-500' },
+        { value: OrderStatus.DELIVERED, label: 'Delivered', class: 'text-green-500' },
+        { value: OrderStatus.CANCELLED, label: 'Cancelled', class: 'text-red-500' },
       ],
     },
     {
@@ -173,17 +177,16 @@ export class OrderList {
     const item = event.item;
 
     switch (event.action) {
-      case 'sort': {
+      case 'sort':
         if (item) {
-          const id = item.id;
           const sort = Number(event.value);
           if (!Number.isInteger(sort) || sort < 1) return;
-          this.ordersService.sort(id, sort).subscribe(() => {
+          this.ordersService.sort(item.id, sort).subscribe(() => {
             this.table?.refresh();
           });
         }
         break;
-      }
+
       case 'edit':
         if (item?.id) {
           this.router.navigate(['/admin/orders/edit', item.id]);
@@ -198,10 +201,8 @@ export class OrderList {
               confirmButtonText: 'Delete',
               confirmButtonColor: '#ef4444',
             },
-            () => this.ordersService.remove(item!.id),
-          ).subscribe({
-            next: () => this.table?.refresh(),
-          });
+            () => this.ordersService.remove(item.id),
+          ).subscribe(() => this.table?.refresh());
         }
         break;
       case 'accept':
@@ -211,10 +212,8 @@ export class OrderList {
               title: 'Accept Order?',
               text: `Are you sure you want to accept order "${item.order_code}"?`,
             },
-            () => this.ordersService.confirmOrder(item!.id),
-          ).subscribe({
-            next: () => this.table?.refresh(),
-          });
+            () => this.ordersService.confirmOrder(item.id),
+          ).subscribe(() => this.table?.refresh());
         }
         break;
       case 'cancel':
@@ -224,10 +223,8 @@ export class OrderList {
               title: 'Cancel Order?',
               text: `Are you sure you want to cancel order "${item.order_code}"?`,
             },
-            () => this.ordersService.cancelOrder(item!.id),
-          ).subscribe({
-            next: () => this.table?.refresh(),
-          });
+            () => this.ordersService.cancelOrder(item.id),
+          ).subscribe(() => this.table?.refresh());
         }
         break;
     }

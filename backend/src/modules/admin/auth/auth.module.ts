@@ -8,6 +8,7 @@ import { AuthService } from './auth.service';
 
 import { AuthController } from './auth.controller';
 import { JwtAdminStrategy } from './strategies/jwt.strategy';
+import { UploadImageService } from 'src/modules/upload-image/upload-image.service';
 
 @Module({
   imports: [
@@ -17,7 +18,7 @@ import { JwtAdminStrategy } from './strategies/jwt.strategy';
     StaffsModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtAdminStrategy],
+  providers: [AuthService, JwtAdminStrategy, UploadImageService],
   exports: [AuthService],
 })
 export class AuthModule {}

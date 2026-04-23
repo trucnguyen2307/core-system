@@ -1,6 +1,8 @@
 import {
+  BadRequestException,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -14,6 +16,8 @@ import { UAParser } from 'ua-parser-js';
 import { RefreshToken } from '../refresh-token/refresh-token.entity';
 import { StaffLoginDto } from '../staffs/dto/StaffLoginDto';
 import { StaffsService } from '../staffs/staffs.service';
+import { UpdateProfileDto } from '../staffs/dto/UpdateProfileDto';
+import { UploadImageService } from 'src/modules/upload-image/upload-image.service';
 
 @Injectable()
 export class AuthService {
@@ -23,6 +27,8 @@ export class AuthService {
     @InjectRepository(RefreshToken)
     private readonly refreshTokenRepo: Repository<RefreshToken>,
     private readonly staffsService: StaffsService,
+
+    private readonly uploadImageService: UploadImageService,
   ) {}
 
   // Convert expiresIn string (e.g. 15m, 7d) to milliseconds
@@ -302,5 +308,82 @@ export class AuthService {
     return {
       user: req.user,
     };
+  }
+
+  /**
+   * Update staff profile information
+   * Processes avatar upload, updates basic info, and handles password change with verification
+   * @param staffId - Unique identifier of the staff
+   * @param dto - Data transfer object containing update details
+   * @param file - Optional image file for profile avatar
+   */
+  async updateProfile(
+    staffId: string,
+    dto: UpdateProfileDto,
+    file?: Express.Multer.File,
+  ) {
+    try {
+      const staff = await this.staffsService.findOne({
+        where: { id: staffId },
+      });
+
+      if (!staff) {
+        throw new NotFoundException('Staff not found');
+      }
+
+      // Handle Avatar Upload or URL
+      if (file) {
+        const uploadResult = await this.uploadImageService.upload(
+          file,
+          'uploads/profile',
+        );
+        staff.avatar = uploadResult;
+      } else if (dto.avatar) {
+        staff.avatar = dto.avatar;
+      }
+
+      // Update Basic Information
+      if (dto.name !== undefined) staff.name = dto.name;
+      if (dto.phone !== undefined) staff.phone = dto.phone;
+
+      // Handle Password Change Logic
+      if (dto.password) {
+        if (!dto.currentPassword) {
+          throw new BadRequestException('Current password is required');
+        }
+
+        const isMatch = await bcrypt.compare(
+          dto.currentPassword,
+          staff.password,
+        );
+
+        if (!isMatch) {
+          throw new BadRequestException('Current password is incorrect');
+        }
+
+        if (dto.password !== dto.confirmPassword) {
+          throw new BadRequestException('Password confirmation does not match');
+        }
+
+        staff.password = await bcrypt.hash(dto.password, 10);
+      }
+
+      await this.staffsService.update(staffId, staff);
+
+      return {
+        message: 'Profile updated successfully',
+      };
+    } catch (error) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException
+      ) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        error?.message || 'An error occurred while updating the profile',
+      );
+    }
   }
 }

@@ -1,6 +1,13 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
+import {
+  DataSource,
+  In,
+  Repository,
+  FindManyOptions,
+  FindOptionsWhere,
+  ILike,
+} from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Repository } from 'typeorm';
 
 import { Order } from 'src/modules/admin/orders/orders.entity';
 import { Product } from 'src/modules/admin/products/entities/product.entity';
@@ -52,22 +59,13 @@ export class OrdersService {
     return `${deliveryPart}${productPart}${lastPart}`;
   }
 
-  /**
-   * Load products with pessimistic lock to prevent overselling
-   */
-  private async loadAndLockProducts(
-    productIds: number[],
-    queryRunner,
-  ): Promise<Product[]> {
+  private async loadAndLockProducts(productIds: number[], queryRunner) {
     return queryRunner.manager.find(Product, {
       where: { id: In(productIds) },
       lock: { mode: 'pessimistic_write' },
     });
   }
 
-  /**
-   * Validate product stock availability
-   */
   private validateStock(products: Product[], items: CreateOrderDto['items']) {
     const map = new Map(products.map((p) => [p.id, p]));
 
@@ -86,9 +84,6 @@ export class OrdersService {
     }
   }
 
-  /**
-   * Calculate total amount based on DB price
-   */
   private calculateTotal(
     products: Product[],
     items: CreateOrderDto['items'],
@@ -106,9 +101,6 @@ export class OrdersService {
     return total;
   }
 
-  /**
-   * Decrease product stock
-   */
   private decreaseStock(products: Product[], items: CreateOrderDto['items']) {
     const map = new Map(products.map((p) => [p.id, p]));
 
@@ -118,9 +110,6 @@ export class OrdersService {
     }
   }
 
-  /**
-   * Build order items from product data
-   */
   private buildOrderItems(
     products: Product[],
     items: CreateOrderDto['items'],
@@ -147,6 +136,7 @@ export class OrdersService {
       const deliveryMethod = await this.deliveryMethodRepository.findOne({
         where: { id: dto.delivery_method_id },
       });
+
       if (!deliveryMethod) {
         throw new BadRequestException('Delivery method not found');
       }
@@ -154,6 +144,7 @@ export class OrdersService {
       const paymentMethod = await this.paymentMethodRepository.findOne({
         where: { id: dto.payment_method_id },
       });
+
       if (!paymentMethod) {
         throw new BadRequestException('Payment method not found');
       }
@@ -195,15 +186,104 @@ export class OrdersService {
         order_items: orderItems,
       });
 
-      const savedOrder = await queryRunner.manager.save(order);
+      await queryRunner.manager.save(order);
 
       await queryRunner.commitTransaction();
-      return savedOrder;
+
+      return {
+        message: 'Order created successfully',
+      };
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
     }
+  }
+
+  async paginate(
+    page = 1,
+    limit = 10,
+    search?: string,
+    searchFields: (keyof Order)[] = [],
+    filters: Record<string, any> = {},
+    orderBy?: Partial<Record<keyof Order, 'ASC' | 'DESC'>>[],
+  ) {
+    page = Number(page);
+    limit = Number(limit);
+
+    if (page < 1) {
+      throw new BadRequestException('Page must be >= 1');
+    }
+
+    if (limit < 1 || limit > 1000) {
+      throw new BadRequestException('Limit must be between 1 and 1000');
+    }
+
+    let where: FindOptionsWhere<Order>[] = [];
+
+    const filterCondition = this.applyFilters(filters);
+    const searchConditions = this.applySearch(search, searchFields);
+
+    if (searchConditions) {
+      where = searchConditions.map((s) => ({
+        ...s,
+        ...filterCondition,
+      }));
+    } else {
+      where = [filterCondition];
+    }
+
+    let order: any = {};
+
+    if (orderBy && orderBy.length > 0) {
+      for (const item of orderBy) {
+        Object.assign(order, item);
+      }
+    } else {
+      order.createdAt = 'DESC';
+    }
+
+    const [data, total] = await this.orderRepository.findAndCount({
+      where,
+      order,
+      skip: (page - 1) * limit,
+      take: limit,
+      relations: ['order_items'],
+    });
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  private applyFilters(filters: Record<string, any>): FindOptionsWhere<Order> {
+    const condition: any = {};
+
+    Object.keys(filters).forEach((key) => {
+      const value = filters[key];
+      if (value !== undefined && value !== null && value !== '') {
+        condition[key] = value;
+      }
+    });
+
+    return condition;
+  }
+
+  private applySearch(
+    search?: string,
+    searchFields: (keyof Order)[] = [],
+  ): FindOptionsWhere<Order>[] | null {
+    if (!search || searchFields.length === 0) return null;
+
+    return searchFields.map((field) => ({
+      [field]: ILike(`%${search}%`),
+    })) as FindOptionsWhere<Order>[];
   }
 }

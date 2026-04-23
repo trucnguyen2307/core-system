@@ -7,6 +7,7 @@ import { ContactModule } from '../admin/contact/contact.module';
 import { ClientCartModule } from './cart/client-cart.module';
 import { ClientCartItemModule } from './cart-item/client-cart-item.module';
 
+import { OrderRefundModule } from './order-refunds/order-refund.module';
 @Module({
   imports: [
     AuthModule,
@@ -16,6 +17,7 @@ import { ClientCartItemModule } from './cart-item/client-cart-item.module';
     ContactModule,
     ClientCartModule,
     ClientCartItemModule,
+    OrderRefundModule,
   ],
   exports: [AuthModule],
 })

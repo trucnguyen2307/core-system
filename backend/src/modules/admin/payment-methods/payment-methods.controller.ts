@@ -6,9 +6,10 @@ import { CreatePaymentMethodDto } from './dto/CreatePaymentMethodDto';
 import { UpdatePaymentMethodDto } from './dto/UpdatePaymentMethodDto';
 import { PaymentMethodService } from './payment-methods.service';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
 
 @ApiTags('Payment Methods')
-@UseGuards(JwtAdminAuthGuard)
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
 @SetMetadata('entity', 'PAYMENT_METHOD')
 @Controller('/admin/payment-methods')
 export class PaymentMethodController extends BaseController<

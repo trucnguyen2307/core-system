@@ -27,8 +27,10 @@ import { Product } from './entities/product.entity';
 import { ProductsService } from './products.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
+import { Permissions } from 'src/common/decorators/permission.decorator';
 @ApiTags('Admin - Products')
-@UseGuards(JwtAdminAuthGuard)
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
 @SetMetadata('entity', 'PRODUCT')
 @Controller('admin/products')
 export class ProductsController extends BaseController<
@@ -46,6 +48,7 @@ export class ProductsController extends BaseController<
   }
 
   @Post()
+  @Permissions('CREATE')
   @UseInterceptors(FileInterceptor('image_url'))
   @ApiBody({ type: CreateProductDto })
   async create(
@@ -60,6 +63,7 @@ export class ProductsController extends BaseController<
   }
 
   @Put(':id')
+  @Permissions('UPDATE')
   @UseInterceptors(FileInterceptor('image_url'))
   @ApiBody({ type: UpdateProductDto })
   async update(

@@ -6,11 +6,13 @@ import {
   JoinColumn,
   OneToMany,
   AfterLoad,
+  OneToOne,
 } from 'typeorm';
 import { Category } from 'src/modules/admin/categories/entities/category.entity';
 import { OrderItem } from '../../order-item/order-items.entity';
 import { BaseEntity } from 'src/common/base/base.entity';
 import { CartItem } from '../../cart_item/cart-item.entity';
+import { Feedback } from '../../feedbacks/feedback.entity';
 
 @Entity('products')
 export class Product extends BaseEntity {
@@ -70,6 +72,9 @@ export class Product extends BaseEntity {
 
   @OneToMany(() => CartItem, (cartItem) => cartItem.product)
   cart_items: CartItem[];
+
+  @OneToOne(() => Feedback, (feedback) => feedback.orderItem)
+  feedbacks: Feedback;
 
   @DeleteDateColumn({
     name: 'deleted_at',

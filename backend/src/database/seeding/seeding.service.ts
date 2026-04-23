@@ -30,7 +30,7 @@ export class SeedingService {
   ) {}
 
   async run(): Promise<void> {
-    console.log('--- Bắt đầu quá trình Seeding ---');
+    console.log('--- Start Seeding ---');
     await this.roleSeed.run();
     await this.permissionSeed.run();
     await this.staffSeed.run();

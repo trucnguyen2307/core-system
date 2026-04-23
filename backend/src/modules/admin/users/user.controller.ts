@@ -8,7 +8,7 @@ import {
   Req,
   SetMetadata,
   UseGuards,
-  Get
+  Get,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
@@ -19,9 +19,11 @@ import { UsersService } from './user.service';
 import { User } from './user.entity';
 import { Permissions } from 'src/common/decorators/permission.decorator';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
+import { Public } from 'src/common/decorators/public.decorator';
 
 @ApiTags('Users')
-@UseGuards(JwtAdminAuthGuard)
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
 @SetMetadata('entity', 'USER')
 @Controller('/admin/users')
 export class UsersController extends BaseController<
@@ -50,12 +52,14 @@ export class UsersController extends BaseController<
   }
 
   @Post()
+  @Permissions('CREATE')
   @ApiBody({ type: CreateUserDto })
   async create(@Body() dto: CreateUserDto) {
     return await this.usersService.createUser(dto);
   }
 
   @Put(':id')
+  @Permissions('UPDATE')
   @ApiBody({ type: UpdateUserDto })
   override async update(
     @Param('id') id: string,
@@ -66,8 +70,10 @@ export class UsersController extends BaseController<
 
     return await this.usersService.updateUser(id, dto, actorId);
   }
+
+  @Public()
   @Get('analytics/traffic')
-    async getTraffic() {
+  async getTraffic() {
     return await this.usersService.getTrafficStats();
-    }
+  }
 }

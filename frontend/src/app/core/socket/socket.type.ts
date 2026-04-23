@@ -4,6 +4,8 @@ export enum SocketEvents {
   ORDER_UPDATED = 'ORDER_UPDATED',
   DELIVERY_UPDATED = 'DELIVERY_UPDATED',
   SECURITY_FORCE_LOGOUT = 'SECURITY_FORCE_LOGOUT',
+  NEW_DELIVERY = 'NEW_DELIVERY',
+
 }
 
 export interface IDeliveryPayload {

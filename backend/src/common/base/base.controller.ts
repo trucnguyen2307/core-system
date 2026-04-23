@@ -12,6 +12,7 @@ import {
 import { BaseService } from './base.service';
 import { ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 import type { FindManyOptions, FindOneOptions } from 'typeorm';
+import { Permissions } from '../decorators/permission.decorator';
 
 @ApiBearerAuth()
 export class BaseController<
@@ -40,6 +41,7 @@ export class BaseController<
     return [];
   }
 
+  @Permissions('LIST')
   @Get()
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
@@ -72,28 +74,33 @@ export class BaseController<
     );
   }
 
+  @Permissions('DETAIL')
   @Get(':id')
   @ApiParam({ name: 'id', type: String, description: 'ID của bản ghi' })
   async findOne(@Param('id') id: IdType) {
     return await this.service.findOne(this.getFindOneOptions(id));
   }
 
+  @Permissions('CREATE')
   @Post()
   async create(@Body() dto: CreateDto) {
     return await this.service.create(dto as any);
   }
 
+  @Permissions('UPDATE')
   @Put(':id')
   async update(@Param('id') id: IdType, @Body() dto: UpdateDto) {
     return await this.service.update(id, dto as any);
   }
 
+  @Permissions('DELETE')
   @Delete(':id')
   @ApiParam({ name: 'id', type: String })
   async remove(@Param('id') id: IdType) {
     return await this.service.delete(id);
   }
 
+  @Permissions('SORT')
   @Patch('sort/:id')
   async updateSort(
     @Param('id') id: IdType,

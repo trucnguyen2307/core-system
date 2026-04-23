@@ -7,9 +7,11 @@ import { Role } from './roles.entity';
 import { RolesService } from './roles.service';
 import type { FindManyOptions, FindOneOptions } from 'typeorm';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
+import { Permissions } from 'src/common/decorators/permission.decorator';
 
 @ApiTags('Roles')
-@UseGuards(JwtAdminAuthGuard)
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
 @SetMetadata('entity', 'ROLE')
 @Controller('admin/roles')
 export class RolesController extends BaseController<
@@ -35,6 +37,7 @@ export class RolesController extends BaseController<
   }
 
   @Post()
+  @Permissions('CREATE')
   @ApiBody({ type: CreateRoleDto })
   async create(@Body() dto: CreateRoleDto) {
     return super.create(dto);

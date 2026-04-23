@@ -2,21 +2,27 @@ import {
   Body,
   Controller,
   Get,
+  Patch,
   Post,
   Req,
   Res,
+  UploadedFile,
   UseFilters,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { Public } from 'src/common/decorators/public.decorator';
 import { StaffLoginDto } from '../staffs/dto/StaffLoginDto';
 import { AuthService } from './auth.service';
 import { AuthExceptionFilter } from 'src/common/filters/auth-exception.filter';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { UpdateProfileDto } from '../staffs/dto/UpdateProfileDto';
 
 @ApiTags('Admin Auth')
+@ApiBearerAuth()
 @Controller('/admin/auth')
 @UseFilters(AuthExceptionFilter)
 export class AuthController {
@@ -49,5 +55,17 @@ export class AuthController {
   @Get('me')
   getMe(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     return this.authService.getMe(req, res);
+  }
+
+  @Patch('profile')
+  @ApiBearerAuth()
+  @UseGuards(JwtAdminAuthGuard)
+  async updateProfile(
+    @Req() req: Request,
+    @Body() dto: UpdateProfileDto,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    const staffId = req.user['id'];
+    return this.authService.updateProfile(staffId, dto, file);
   }
 }

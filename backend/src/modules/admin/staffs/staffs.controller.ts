@@ -28,10 +28,11 @@ import { Permissions } from 'src/common/decorators/permission.decorator';
 import type { FindManyOptions, FindOneOptions } from 'typeorm';
 import { AccountStatus } from 'src/common/enums/account-status.enum';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
 
 @ApiTags('Staffs')
 @ApiBearerAuth()
-@UseGuards(JwtAdminAuthGuard)
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
 @SetMetadata('entity', 'STAFF')
 @Controller('/admin/staffs')
 export class StaffsController extends BaseController<
@@ -57,12 +58,14 @@ export class StaffsController extends BaseController<
   }
 
   @Post()
+  @Permissions('CREATE')
   @ApiBody({ type: CreateStaffDto })
   async create(@Body() dto: CreateStaffDto) {
     return await this.staffsService.createStaff(dto);
   }
 
   @Put(':id')
+  @Permissions('UPDATE')
   @ApiBody({ type: UpdateStaffDto })
   override async update(
     @Param('id') id: string,
@@ -75,6 +78,7 @@ export class StaffsController extends BaseController<
   }
 
   @Delete(':id')
+  @Permissions('DELETE')
   async deleteStaff(@Param('id') id: string, @Req() req?: any) {
     const actorId = req?.user?.id;
 

@@ -14,10 +14,11 @@ import { UpdateOrderRefundDto } from './dto/update-order-items.dto';
 import { OrderRefundService } from './order-refund.service';
 import { OrderRefundStatus } from 'src/common/enums/order-refund-status.enum';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
+import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
 
 @ApiTags('Order Refund')
-@UseGuards(JwtAdminAuthGuard)
-@SetMetadata('OrderRefund', 'ORDER_REFUND')
+@UseGuards(JwtAdminAuthGuard, PermissionGuard)
+@SetMetadata('entity', 'ORDER_REFUND')
 @Controller('/admin/order-refunds')
 export class OrderRefundController extends BaseController<
   OrderRefund,

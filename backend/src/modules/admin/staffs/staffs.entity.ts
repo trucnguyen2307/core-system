@@ -48,6 +48,9 @@ export class Staff {
   @Column({ name: 'name', nullable: true, length: 255 })
   name: string;
 
+  @Column({ name: 'avatar', nullable: true, length: 255 })
+  avatar: string;
+
   @Column({ name: 'phone', nullable: true })
   phone: string;
 

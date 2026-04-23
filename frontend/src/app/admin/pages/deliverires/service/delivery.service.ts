@@ -1,4 +1,3 @@
-// src/app/admin/pages/orders/service/order.service.ts
 import { Injectable } from '@angular/core';
 import { BaseService } from 'src/app/core/services/base.service';
 import { Observable } from 'rxjs';
