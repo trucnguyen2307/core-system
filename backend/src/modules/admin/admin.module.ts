@@ -15,14 +15,9 @@ import { OrderRefundModule } from './order-refunds/order-refund.module';
 import { DeliveryModule } from './deliveries/deliveries.module';
 import { DeliveryMethodModule } from './delivery-methods/delivery-method.module';
 import { PaymentMethodModule } from './payment-methods/payment-methods.module';
-<<<<<<< Updated upstream
-import { CartModule } from './cart/cart.module';
-import { CartItemModule } from './cart_item/cart-item.module';
 import { NotificationModule } from './notifications/notification.module';
 import { FeedbackModule } from './feedbacks/feedback.module';
 
-=======
->>>>>>> Stashed changes
 @Module({
   imports: [
     AuthModule,
@@ -39,13 +34,8 @@ import { FeedbackModule } from './feedbacks/feedback.module';
     DeliveryModule,
     DeliveryMethodModule,
     PaymentMethodModule,
-<<<<<<< Updated upstream
-    CartModule,
-    CartItemModule,
     NotificationModule,
     FeedbackModule,
-=======
->>>>>>> Stashed changes
   ],
   exports: [
     AuthModule,

@@ -18,11 +18,8 @@ import { OrderRefundModule } from './order-refunds/order-refund.module';
     ContactModule,
     ClientCartModule,
     ClientCartItemModule,
-<<<<<<< Updated upstream
     OrderRefundModule,
-=======
     ClientCheckoutModule,
->>>>>>> Stashed changes
   ],
   exports: [AuthModule],
 })
