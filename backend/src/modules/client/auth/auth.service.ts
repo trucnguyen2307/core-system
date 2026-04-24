@@ -19,7 +19,7 @@ import { UserRegisterDto } from 'src/modules/admin/users/dto/UserRegisterDto';
 import { Staff } from 'src/modules/admin/staffs/staffs.entity';
 import { AccountStatus } from 'src/common/enums/account-status.enum';
 import { MailService } from 'src/modules/admin/mail/mail.service';
-
+import { UploadImageService } from 'src/modules/upload-image/upload-image.service';
 @Injectable()
 export class AuthService {
   constructor(
@@ -31,7 +31,8 @@ export class AuthService {
     private readonly refreshTokenRepo: Repository<UserRefreshToken>,
     @InjectRepository(Staff)
     private readonly staffRepository: Repository<Staff>,
-    private readonly mailService: MailService
+    private readonly mailService: MailService,
+    private readonly uploadImageService: UploadImageService,
   ) {}
 
   /**
@@ -418,5 +419,83 @@ async resendOtp(email: string) {
     });
     if (!user) throw new BadRequestException('The user does not exist.');
     return user;
+  }async updateAvatar(userId: string, file: Express.Multer.File) {
+  
+    const avatarPath = await this.uploadImageService.upload(file, 'avatars');
+
+    await this.userRepository.update(userId, { avatar: avatarPath });
+
+    const updatedUser = await this.userRepository.findOne({ where: { id: userId } });
+
+    return {
+      message: 'Cập nhật ảnh đại diện thành công',
+      user: updatedUser
+    };
+  }async updateProfile(userId: string, dto: any) {
+
+  await this.userRepository.update(userId, {
+    fullName: dto.fullName,
+    phone: dto.phone,
+    address: dto.address
+  });
+
+  const updatedUser = await this.userRepository.findOne({
+    where: { id: userId },
+    select: ['id', 'fullName', 'email', 'phone', 'address', 'avatar', 'status',]
+  });
+
+  return {
+    message: 'Cập nhật thông tin thành công',
+    user: updatedUser
+  };
+}
+
+async requestChangePassword(userId: string, dto: any) {
+  const { currentPassword } = dto;
+  
+
+  const user = await this.userRepository.findOne({ 
+    where: { id: userId }, 
+    select: ['id', 'password', 'email'] 
+  });
+
+  if (!user) throw new BadRequestException('Người dùng không tồn tại');
+
+ 
+  const isMatch = await bcrypt.compare(currentPassword, user.password);
+  if (!isMatch) {
+    throw new BadRequestException('Mật khẩu hiện tại không chính xác');
   }
+
+
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const otpExpires = new Date(Date.now() + 5 * 60 * 1000); 
+
+  user.otp = otp;
+  user.otpExpires = otpExpires;
+  await this.userRepository.save(user);
+
+
+  await this.mailService.sendOtpEmail(user.email, otp);
+
+  return { message: 'Mã xác thực đã được gửi qua Email' };
+}
+
+async confirmChangePassword(userId: string, dto: any) {
+  const { otp, newPassword } = dto;
+  const user = await this.userRepository.findOne({ where: { id: userId } });
+
+  if (!user || user.otp !== otp || user.otpExpires < new Date()) {
+    throw new BadRequestException('Mã OTP không đúng hoặc đã hết hạn');
+  }
+  const salt = await bcrypt.genSalt(10);
+  user.password = await bcrypt.hash(newPassword, salt);
+
+  user.otp = null;
+  user.otpExpires = null;
+  
+  await this.userRepository.save(user);
+
+  return { message: 'Đổi mật khẩu thành công' };
+}
 }

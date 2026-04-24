@@ -1,0 +1,116 @@
+<div class="profile-page-container" *ngIf="authService.currentUser() as user">
+  <div class="profile-wrapper">
+    <aside class="profile-sidebar">
+      <div class="user-brief-info">
+        <div class="avatar-circle">
+          <img *ngIf="user.avatar" [src]="'http://localhost:3000/' + user.avatar">
+          <div *ngIf="!user.avatar" class="avatar-placeholder">
+            {{ authService.getInitials(user.fullName || user.name) }}
+          </div>
+        </div>
+        <div class="user-text">
+          <p class="name">{{ user.fullName || user.name }}</p>
+        </div>
+      </div>
+      <nav class="side-nav">
+        <div class="nav-group">
+          <a class="nav-item active">Hồ sơ</a>
+          <a class="nav-item">Quản lý đơn hàng</a>
+          <a class="nav-item">Địa chỉ</a>
+        </div>
+        <button (click)="logout()" class="logout-btn">Đăng xuất</button>
+      </nav>
+    </aside>
+
+    <main class="profile-main">
+      <div class="content-card">
+        <header class="card-header">
+          <div class="header-title">
+            <h2>Hồ Sơ Của Tôi</h2>
+            <p>Quản lý và bảo mật thông tin cá nhân</p>
+          </div>
+          <p class="edit-link-text" (click)="toggleEdit()" *ngIf="!isEditing">Sửa hồ sơ</p>
+        </header>
+
+        <div class="card-body-layout">
+          <div class="info-column">
+            <form #profileForm="ngForm">
+              <div class="form-row">
+                <label>Tên đăng nhập</label>
+                <div class="static-value email-text">{{ user.email }}</div>
+              </div>
+              <div class="form-row">
+                <label>Họ và tên</label>
+                <ng-container *ngIf="isEditing; else staticName">
+                  <input type="text" name="fullName" [(ngModel)]="user.fullName" required>
+                </ng-container>
+                <ng-template #staticName><div class="static-value">{{ user.fullName || 'Chưa cập nhật' }}</div></ng-template>
+              </div>
+              <div class="form-row">
+                <label>Số điện thoại</label>
+                <ng-container *ngIf="isEditing; else staticPhone">
+                  <input type="text" name="phone" [(ngModel)]="user.phone" required>
+                </ng-container>
+                <ng-template #staticPhone><div class="static-value">{{ user.phone || 'Chưa cập nhật' }}</div></ng-template>
+              </div>
+              <div class="form-actions" *ngIf="isEditing">
+                <button type="button" class="save-btn" (click)="saveProfile()" [disabled]="!isDataValid()">Lưu</button>
+                <button type="button" class="cancel-btn" (click)="cancelEdit()">Hủy</button>
+              </div>
+            </form> </div>
+
+          <div class="security-column">
+            <div class="security-inner-card">
+              <h3 class="column-title">🔒 Bảo mật tài khoản</h3>
+
+              <ng-container *ngIf="!isWaitingOtp; else otpTemplate">
+                <form class="password-stack" #passForm="ngForm">
+                  <div class="form-row-compact">
+                    <label>Mật khẩu cũ</label>
+                    <input type="password" name="currentPassword" [(ngModel)]="passwordData.currentPassword" placeholder="******" required>
+                  </div>
+                  <div class="form-row-compact">
+                    <label>Mật khẩu mới</label>
+                    <input type="password" name="newPassword" [(ngModel)]="passwordData.newPassword" placeholder="Tối thiểu 6 ký tự" required>
+                  </div>
+                  <div class="form-row-compact">
+                    <label>Xác nhận lại</label>
+                    <input type="password" name="confirmPassword" [(ngModel)]="passwordData.confirmPassword" placeholder="Nhập lại mật khẩu" required>
+                  </div>
+                  <button type="button" class="gold-action-btn" (click)="sendChangePasswordRequest()" [disabled]="!isPasswordValid()">
+                    Gửi mã OTP
+                  </button>
+                </form>
+              </ng-container>
+
+              <ng-template #otpTemplate>
+                <form class="otp-stack" #otpForm="ngForm">
+                  <div class="form-row-compact">
+                    <label>Nhập mã OTP</label>
+                    <input type="text" name="otpCode" [(ngModel)]="otpCode" maxlength="6" class="otp-input" placeholder="123456" required>
+                    <small class="otp-note">Mã đã được gửi vào Email</small>
+                  </div>
+                  <div class="otp-actions-group">
+                    <button type="button" class="gold-action-btn" (click)="confirmOtpChange()" [disabled]="!isOtpValid()">Xác nhận</button>
+                    <button type="button" class="back-link" (click)="isWaitingOtp = false">Quay lại</button>
+                  </div>
+                </form>
+              </ng-template>
+            </div>
+          </div>
+
+          <div class="avatar-column">
+            <div class="avatar-box-wrapper">
+              <div class="large-avatar-frame">
+                <img *ngIf="user.avatar" [src]="'http://localhost:3000/' + user.avatar">
+                <div *ngIf="!user.avatar" class="placeholder-icon">👤</div>
+              </div>
+              <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" hidden>
+              <button class="upload-btn" (click)="fileInput.click()">Thay ảnh</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

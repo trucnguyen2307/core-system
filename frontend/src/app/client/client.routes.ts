@@ -53,6 +53,11 @@ export const CLIENT_ROUTES: Routes = [
         loadComponent: () =>
           import('./pages/contact/contact-page.component').then((m) => m.ContactPageComponent),
       },
+      {
+        path: 'profile', 
+        loadComponent: () =>
+          import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
+      },
     ],
   },
 ];

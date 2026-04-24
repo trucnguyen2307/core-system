@@ -7,6 +7,8 @@ import {
   BadRequestException,
   Get,
   UseGuards,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
@@ -15,6 +17,7 @@ import { Public } from 'src/common/decorators/public.decorator';
 import { UserLoginDto } from 'src/modules/admin/users/dto/UserLoginDto';
 import { UserRegisterDto } from 'src/modules/admin/users/dto/UserRegisterDto';
 import { JwtUserAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-client.guard';
+import { FileInterceptor } from '@nestjs/platform-express/multer/interceptors/file.interceptor';
 
 @ApiTags('Client Auth')
 @Controller('auth')
@@ -122,5 +125,31 @@ export class AuthController {
       );
     }
     return this.authService.resetPassword(body.email, body.otp, body.password);
+  }
+  @Post('update-avatar')
+  @UseGuards(JwtUserAuthGuard)
+  @UseInterceptors(FileInterceptor('avatar')) 
+  async updateAvatar(@Req() req, @UploadedFile() file: Express.Multer.File) {
+    return await this.authService.updateAvatar(req.user.id, file);
+  }
+
+
+@Post('update-profile')
+@UseGuards(JwtUserAuthGuard) 
+async updateProfile(@Req() req, @Body() dto: any) {
+  // req.user.id lấy từ Token/Cookie sau khi qua Guard
+  return await this.authService.updateProfile(req.user.id, dto);
+}
+@UseGuards(JwtUserAuthGuard)
+@Post('request-change-password')
+  async requestChangePassword(@Req() req: any, @Body() dto: any) {
+    // req.user.id lấy từ JWT Guard nếu Trúc đã gắn Guard cho route này
+    return this.authService.requestChangePassword(req.user.id, dto);
+  }
+
+@UseGuards(JwtUserAuthGuard)
+  @Post('confirm-change-password')
+  async confirmChangePassword(@Req() req: any, @Body() dto: any) {
+    return this.authService.confirmChangePassword(req.user.id, dto);
   }
 }
