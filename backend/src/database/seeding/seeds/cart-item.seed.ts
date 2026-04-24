@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { CartItem } from 'src/modules/admin/cart_item/cart-item.entity';
+import { CartItem } from 'src/modules/client/cart-item/cart-item.entity';
 import { Product } from 'src/modules/admin/products/entities/product.entity';
-import { Cart } from 'src/modules/admin/cart/cart.entity';
+import { Cart } from 'src/modules/client/cart/cart.entity';
 
 @Injectable()
 export class CartItemSeed {

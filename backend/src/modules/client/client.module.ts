@@ -6,6 +6,7 @@ import { OrdersModule } from './orders/order.module';
 import { ContactModule } from '../admin/contact/contact.module';
 import { ClientCartModule } from './cart/client-cart.module';
 import { ClientCartItemModule } from './cart-item/client-cart-item.module';
+import { ClientCheckoutModule } from './checkout/checkout.module';
 
 import { OrderRefundModule } from './order-refunds/order-refund.module';
 @Module({
@@ -18,6 +19,7 @@ import { OrderRefundModule } from './order-refunds/order-refund.module';
     ClientCartModule,
     ClientCartItemModule,
     OrderRefundModule,
+    ClientCheckoutModule,
   ],
   exports: [AuthModule],
 })

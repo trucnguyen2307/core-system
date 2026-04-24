@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsInt, IsNotEmpty, IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsArray, IsInt, IsNotEmpty, IsOptional, IsPositive, IsString, IsUUID } from 'class-validator';
 
 export class CheckoutDto {
   @ApiProperty({ example: '123 Nguyen Hue, Q1, TP.HCM', description: 'Địa chỉ giao hàng' })
@@ -17,13 +17,19 @@ export class CheckoutDto {
   @IsPositive()
   delivery_method_id: number;
 
-  @ApiPropertyOptional({ example: 'Nguyen Van A', description: 'Tên người nhận' })
+  @ApiPropertyOptional({ example: 'Nguyen Van A' })
   @IsOptional()
   @IsString()
   receiver_name?: string;
 
-  @ApiPropertyOptional({ example: '0901234567', description: 'Số điện thoại người nhận' })
+  @ApiPropertyOptional({ example: '0901234567' })
   @IsOptional()
   @IsString()
   receiver_phone?: string;
+
+  @ApiPropertyOptional({ example: ['uuid-1', 'uuid-2'], description: 'ID cart_item được chọn. Nếu không truyền thì checkout tất cả.' })
+  @IsOptional()
+  @IsArray()
+  @IsUUID('4', { each: true })
+  selected_item_ids?: string[];
 }

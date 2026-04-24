@@ -8,8 +8,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { User } from '../users/user.entity';
-import { CartItem } from '../cart_item/cart-item.entity';
+import { User } from 'src/modules/admin/users/user.entity';
+import { CartItem } from 'src/modules/client/cart-item/cart-item.entity';
 import { CartStatus } from 'src/common/enums/cart-status.enum';
 
 @Entity('carts')
@@ -24,11 +24,7 @@ export class Cart {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @Column({
-    type: 'enum',
-    enum: CartStatus,
-    default: CartStatus.ACTIVE,
-  })
+  @Column({ type: 'enum', enum: CartStatus, default: CartStatus.ACTIVE })
   status: CartStatus;
 
   @OneToMany(() => CartItem, (cartItem) => cartItem.cart, { cascade: true })

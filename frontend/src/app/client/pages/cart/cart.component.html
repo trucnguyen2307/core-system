@@ -44,6 +44,15 @@
           <table class="table">
             <thead class="thead-dark">
               <tr>
+                <!-- Checkbox chọn tất cả -->
+                <th scope="col" style="width: 40px;">
+                  <input
+                    type="checkbox"
+                    [checked]="allSelected()"
+                    (change)="toggleSelectAll()"
+                    style="cursor: pointer;"
+                  />
+                </th>
                 <th scope="col" class="text-left">Sản phẩm</th>
                 <th scope="col">Đơn giá</th>
                 <th scope="col">Số lượng</th>
@@ -53,7 +62,19 @@
             </thead>
             <tbody>
               @for (item of cart()!.cart_items; track item.id) {
-                <tr [class.updating]="updatingItemId() === item.id || removingItemId() === item.id">
+                <tr
+                  [class.updating]="updatingItemId() === item.id || removingItemId() === item.id"
+                  [style.opacity]="isSelected(item) ? '1' : '0.5'"
+                >
+                  <!-- Checkbox chọn từng item -->
+                  <td>
+                    <input
+                      type="checkbox"
+                      [checked]="isSelected(item)"
+                      (change)="toggleSelect(item)"
+                      style="cursor: pointer;"
+                    />
+                  </td>
 
                   <!-- Tên sản phẩm + ảnh -->
                   <th class="text-left">
@@ -118,37 +139,40 @@
       </div>
     </section>
 
-    <!-- BOTTOM SECTION: COUPON + GRAND TOTAL -->
+    <!-- BOTTOM SECTION -->
     <section class="padding-top-100 padding-bottom-100 light-gray-bg shopping-cart small-cart">
       <div class="container">
         <div class="cart-ship-info margin-top-0">
           <div class="row">
 
-            <!-- CỘT TRÁI: Nút điều hướng -->
+            <!-- CỘT TRÁI -->
             <div class="col-sm-7">
               <h6>Tùy chọn</h6>
               <div class="coupn-btn">
                 <a routerLink="/product-category" class="btn">Tiếp tục mua sắm</a>
               </div>
+              @if (selectedIds().size > 0) {
+                <p style="margin-top: 10px; color: #666; font-size: 13px;">
+                  Đã chọn {{ selectedIds().size }} / {{ itemCount() }} sản phẩm
+                </p>
+              }
             </div>
 
-            <!-- CỘT PHẢI: Tổng tiền -->
+            <!-- CỘT PHẢI: Tổng tiền các sản phẩm được chọn -->
             <div class="col-sm-5">
               <h6>Tổng đơn hàng</h6>
               <div class="grand-total">
                 <div class="order-detail">
-
-                  <!-- Danh sách từng item -->
                   @for (item of cart()!.cart_items; track item.id) {
-                    <p>
-                      {{ item.product?.name || 'Sản phẩm #' + item.product_id }}
-                      <span>₫{{ getItemTotal(item) | number: '1.0-0' }}</span>
-                    </p>
+                    @if (isSelected(item)) {
+                      <p>
+                        {{ item.product?.name || 'Sản phẩm #' + item.product_id }}
+                        <span>₫{{ getItemTotal(item) | number: '1.0-0' }}</span>
+                      </p>
+                    }
                   }
-
-                  <!-- Tổng cộng -->
                   <p class="all-total">
-                    TỔNG CỘNG
+                    TỔNG CỘNG ({{ selectedIds().size }} sản phẩm)
                     <span>₫{{ subtotal() | number: '1.0-0' }}</span>
                   </p>
                 </div>
@@ -156,9 +180,11 @@
                 <a
                   href="javascript:void(0);"
                   class="btn margin-top-20"
+                  [class.disabled]="selectedIds().size === 0"
                   (click)="proceedToCheckout()"
                 >
                   Tiến hành thanh toán
+                  @if (selectedIds().size > 0) { ({{ selectedIds().size }}) }
                 </a>
               </div>
             </div>
