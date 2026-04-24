@@ -2,6 +2,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  margin-left: 10px !important;
 }
 
 
@@ -9,14 +10,14 @@
   width: 36px;
   height: 36px;
   background-color: #111;
-  color: #c9a55c;
+
   border-radius: 50% !important;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   font-size: 16px;
-  border: 1px solid #c9a55c;
+  border: 1px solid #000;
   cursor: pointer;
   overflow: hidden;
   transition: 0.3s;
@@ -116,7 +117,7 @@
 
 .user-actions li a:hover {
   background: #f9f6f0;
-  color: #c9a55c !important;
+  color: #000000 !important;
   padding-left: 15px !important;
 }
 
@@ -141,7 +142,7 @@
   position: absolute;
   top: 150%;
   right: -10px;
-  width: 350px; 
+  width: 350px;
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);

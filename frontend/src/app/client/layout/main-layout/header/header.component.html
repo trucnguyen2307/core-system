@@ -113,7 +113,8 @@
 
           <div *ngIf="authService.currentUser() as user" class="user-avatar-wrapper">
             <div class="avatar-circle">
-              <img *ngIf="user.avatar" [src]="user.avatar" alt="User Avatar">
+              <img *ngIf="user.avatar" [src]="'http://localhost:3000/' + user.avatar">
+
               <span *ngIf="!user.avatar">{{ authService.getInitials(user.fullName || user.name) }}</span>
             </div>
 
@@ -125,7 +126,7 @@
               <hr>
             <ul class="user-actions">
               <li>
-                <a routerLink="/profile">
+                <a (click)="goToProfile()">
                   <i class="lnr lnr-user"></i> Hồ sơ của tôi
                 </a>
               </li>
@@ -225,7 +226,7 @@
 <div class="wishlist-overlay" [class.show]="isWishlistSidebarOpen" (click)="isWishlistSidebarOpen = false"></div>
 
 <div class="wishlist-sidebar" [class.open]="isWishlistSidebarOpen">
-  
+
   <div class="ws-header">
     <h4>Yêu thích ({{ wishlistCount() }})</h4>
     <i class="lnr lnr-cross" (click)="isWishlistSidebarOpen = false" title="Đóng"></i>

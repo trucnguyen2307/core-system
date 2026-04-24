@@ -11,6 +11,7 @@ import { Staff } from 'src/modules/admin/staffs/staffs.entity';
 import { JwtUserStrategy } from './strategires/jwt.strategry';
 import { MailModule } from 'src/modules/admin/mail/mail.module';
 import { JwtUserAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-client.guard';
+import { UploadImageService } from 'src/modules/upload-image/upload-image.service';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { JwtUserAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-client.guar
     MailModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtUserStrategy,JwtUserAuthGuard],
+  providers: [AuthService, JwtUserStrategy,JwtUserAuthGuard, UploadImageService],
   exports: [AuthService],
 })
 export class AuthModule {}

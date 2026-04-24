@@ -11,12 +11,8 @@ import {
 import { Category } from 'src/modules/admin/categories/entities/category.entity';
 import { OrderItem } from '../../order-item/order-items.entity';
 import { BaseEntity } from 'src/common/base/base.entity';
-<<<<<<< Updated upstream
-import { CartItem } from '../../cart_item/cart-item.entity';
-import { Feedback } from '../../feedbacks/feedback.entity';
-=======
 import { CartItem } from 'src/modules/client/cart-item/cart-item.entity';
->>>>>>> Stashed changes
+import { Feedback } from '../../feedbacks/feedback.entity';
 
 @Entity('products')
 export class Product extends BaseEntity {

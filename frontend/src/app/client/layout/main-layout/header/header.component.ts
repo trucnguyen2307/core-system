@@ -105,4 +105,7 @@ export class HeaderComponent implements OnInit {
     this.authService.clearUser();
     this.router.navigate(['/login']);
   }
+  goToProfile() {
+  this.router.navigate(['/profile']);
+}
 }

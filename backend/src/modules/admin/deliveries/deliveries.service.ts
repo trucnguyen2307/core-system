@@ -285,6 +285,11 @@ export class DeliveryService extends BaseService<Delivery, number> {
       staff_code: delivery.staff_code,
       retry_count: delivery.retry_count,
       fail_reason: delivery.fail_reason,
+      assignedAt: delivery.assignedAt,
+      pickedAt: delivery.pickedAt,
+      shippedAt: delivery.shippedAt,
+      deliveredAt: delivery.deliveredAt,
+      failedAt: delivery.failedAt,
       updatedAt: new Date(),
     };
 
@@ -293,6 +298,7 @@ export class DeliveryService extends BaseService<Delivery, number> {
       SocketEvents.DELIVERY_UPDATED,
       payload,
     );
+
     this.socketService.emitToModule('orders', SocketEvents.ORDER_UPDATED, {
       id: delivery.order.id,
       order_code: delivery.order.order_code,
