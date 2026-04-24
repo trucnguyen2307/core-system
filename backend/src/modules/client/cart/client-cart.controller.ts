@@ -7,6 +7,7 @@ import { Cart } from 'src/modules/client/cart/cart.entity';
 import { PaymentMethodService } from 'src/modules/admin/payment-methods/payment-methods.service';
 import { DeliveryMethodService } from 'src/modules/admin/delivery-methods/delivery-method.service';
 import { ClientCartService } from './cart.service';
+import { JwtUserAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-client.guard';
 
 @ApiTags('Client - Cart')
 @Controller('/client/cart')
@@ -18,28 +19,37 @@ export class ClientCartController {
   ) {}
 
   @Get('my-cart')
-  @UseGuards(AuthGuard('jwt-user'))
+  @UseGuards(JwtUserAuthGuard)
   @ApiOperation({ summary: 'Lấy giỏ hàng của tôi' })
   async getMyCart(@CurrentUser() user: any): Promise<Cart> {
     return this.clientCartService.getMyCart(user.id);
   }
 
   @Post('add')
-  @UseGuards(AuthGuard('jwt-user'))
+  @UseGuards(JwtUserAuthGuard)
   @ApiOperation({ summary: 'Thêm sản phẩm vào giỏ hàng (phải đăng nhập)' })
-  async addToCart(@CurrentUser() user: any, @Body() dto: AddToCartDto): Promise<Cart> {
+  async addToCart(
+    @CurrentUser() user: any,
+    @Body() dto: AddToCartDto,
+  ): Promise<Cart> {
     return this.clientCartService.addToCart(user.id, dto);
   }
 
   @Get('payment-methods')
   @ApiOperation({ summary: 'Lấy danh sách phương thức thanh toán (public)' })
-  async getPaymentMethods(@Query('page') page = 1, @Query('limit') limit = 100) {
+  async getPaymentMethods(
+    @Query('page') page = 1,
+    @Query('limit') limit = 100,
+  ) {
     return this.paymentMethodService.paginate({}, +page, +limit);
   }
 
   @Get('delivery-methods')
   @ApiOperation({ summary: 'Lấy danh sách phương thức vận chuyển (public)' })
-  async getDeliveryMethods(@Query('page') page = 1, @Query('limit') limit = 100) {
+  async getDeliveryMethods(
+    @Query('page') page = 1,
+    @Query('limit') limit = 100,
+  ) {
     return this.deliveryMethodService.paginate({}, +page, +limit);
   }
 }

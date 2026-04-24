@@ -14,7 +14,6 @@
 
 <!-- Content -->
 <div id="content">
-
   <!-- LOADING STATE -->
   @if (isLoading()) {
     <section class="padding-top-100 padding-bottom-100">
@@ -28,9 +27,9 @@
   @else if (!cart() || itemCount() === 0) {
     <section class="padding-top-100 padding-bottom-100">
       <div class="container text-center">
-        <i class="lnr lnr-cart" style="font-size: 60px; color: #ccc;"></i>
-        <h4 style="margin-top: 20px; color: #999;">Giỏ hàng trống</h4>
-        <p style="color: #aaa;">Bạn chưa có sản phẩm nào trong giỏ hàng.</p>
+        <i class="lnr lnr-cart" style="font-size: 60px; color: #ccc"></i>
+        <h4 style="margin-top: 20px; color: #999">Giỏ hàng trống</h4>
+        <p style="color: #aaa">Bạn chưa có sản phẩm nào trong giỏ hàng.</p>
         <a routerLink="/product-category" class="btn margin-top-20">Tiếp tục mua sắm</a>
       </div>
     </section>
@@ -45,12 +44,12 @@
             <thead class="thead-dark">
               <tr>
                 <!-- Checkbox chọn tất cả -->
-                <th scope="col" style="width: 40px;">
+                <th scope="col" style="width: 40px">
                   <input
                     type="checkbox"
                     [checked]="allSelected()"
                     (change)="toggleSelectAll()"
-                    style="cursor: pointer;"
+                    style="cursor: pointer"
                   />
                 </th>
                 <th scope="col" class="text-left">Sản phẩm</th>
@@ -72,7 +71,7 @@
                       type="checkbox"
                       [checked]="isSelected(item)"
                       (change)="toggleSelect(item)"
-                      style="cursor: pointer;"
+                      style="cursor: pointer"
                     />
                   </td>
 
@@ -81,7 +80,7 @@
                     <a [routerLink]="['/product-detail', item.product_id]" class="item-img">
                       <img
                         class="media-object"
-                        [src]="item.product?.image_url || 'images/no-image.jpg'"
+                        [src]="item.product?.image_url"
                         [alt]="item.product?.name"
                       />
                     </a>
@@ -92,9 +91,7 @@
 
                   <!-- Đơn giá -->
                   <td>
-                    <span class="price">
-                      <small>₫</small>{{ item.price | number: '1.0-0' }}
-                    </span>
+                    <span class="price"> <small>₫</small>{{ item.price | number: '1.0-0' }} </span>
                   </td>
 
                   <!-- Số lượng -->
@@ -103,13 +100,18 @@
                       <input
                         type="number"
                         min="1"
-                        max="99"
+                        [max]="item.product?.stock ?? 99"
                         step="1"
                         class="form-control qty"
                         [value]="item.quantity"
                         [disabled]="updatingItemId() === item.id"
                         (change)="onQuantityChange(item, $event)"
                       />
+                      @if (stockErrorItemId() === item.id) {
+                        <small style="color: #e74c3c; display: block; margin-top: 4px; white-space: nowrap">
+                          Chỉ còn {{ item.product?.stock }} trong kho
+                        </small>
+                      }
                     </div>
                   </td>
 
@@ -123,14 +125,13 @@
                   <!-- Xoá -->
                   <td>
                     @if (removingItemId() === item.id) {
-                      <span style="font-size: 12px; color: #aaa;">...</span>
+                      <span style="font-size: 12px; color: #aaa">...</span>
                     } @else {
                       <a href="javascript:void(0);" (click)="removeItem(item)">
                         <i class="icon-close"></i>
                       </a>
                     }
                   </td>
-
                 </tr>
               }
             </tbody>
@@ -144,7 +145,6 @@
       <div class="container">
         <div class="cart-ship-info margin-top-0">
           <div class="row">
-
             <!-- CỘT TRÁI -->
             <div class="col-sm-7">
               <h6>Tùy chọn</h6>
@@ -152,7 +152,7 @@
                 <a routerLink="/product-category" class="btn">Tiếp tục mua sắm</a>
               </div>
               @if (selectedIds().size > 0) {
-                <p style="margin-top: 10px; color: #666; font-size: 13px;">
+                <p style="margin-top: 10px; color: #666; font-size: 13px">
                   Đã chọn {{ selectedIds().size }} / {{ itemCount() }} sản phẩm
                 </p>
               }
@@ -184,15 +184,15 @@
                   (click)="proceedToCheckout()"
                 >
                   Tiến hành thanh toán
-                  @if (selectedIds().size > 0) { ({{ selectedIds().size }}) }
+                  @if (selectedIds().size > 0) {
+                    ({{ selectedIds().size }})
+                  }
                 </a>
               </div>
             </div>
-
           </div>
         </div>
       </div>
     </section>
   }
-
 </div>

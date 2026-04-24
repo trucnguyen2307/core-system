@@ -156,8 +156,11 @@
         </li>
           <!-- USER BASKET -->
           <li>
-            <a id="cd-menu-trigger" href="#"
-              ><i class="lnr lnr-cart"></i><span class="c-no">2</span>
+            <a routerLink="/cart">
+              <i class="lnr lnr-cart"></i>
+              @if (cartService.cartCount() > 0) {
+                <span class="c-no">{{ cartService.cartCount() }}</span>
+              }
             </a>
           </li>
           <!-- SEARCH BAR -->

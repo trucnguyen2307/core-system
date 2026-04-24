@@ -19,6 +19,7 @@ export class CartComponent implements OnInit {
   isLoading = signal(true);
   removingItemId = signal<string | null>(null);
   updatingItemId = signal<string | null>(null);
+  stockErrorItemId = signal<string | null>(null);
 
   selectedIds = signal<Set<string>>(new Set());
 
@@ -78,20 +79,40 @@ export class CartComponent implements OnInit {
   onQuantityChange(item: CartItem, event: Event): void {
     const input = event.target as HTMLInputElement;
     const newQty = parseInt(input.value, 10);
-    if (!newQty || newQty < 1) { input.value = String(item.quantity); return; }
+    if (!newQty || newQty < 1) {
+      input.value = String(item.quantity);
+      return;
+    }
     if (newQty === item.quantity) return;
+
+    const stock = item.product?.stock ?? 0;
+    if (newQty > stock) {
+      input.value = String(item.quantity);
+      this.stockErrorItemId.set(item.id);
+      setTimeout(() => this.stockErrorItemId.set(null), 3000);
+      return;
+    }
 
     this.updatingItemId.set(item.id);
     this.cartService.updateCartItem(item.id, newQty).subscribe({
-      next: () => { this.updatingItemId.set(null); this.loadCart(); },
-      error: () => { this.updatingItemId.set(null); input.value = String(item.quantity); },
+      next: () => {
+        this.updatingItemId.set(null);
+        this.loadCart();
+      },
+      error: () => {
+        this.updatingItemId.set(null);
+        input.value = String(item.quantity);
+      },
     });
   }
 
   removeItem(item: CartItem): void {
     this.removingItemId.set(item.id);
     this.cartService.removeCartItem(item.id).subscribe({
-      next: () => { this.removingItemId.set(null); this.loadCart(); },
+      next: () => {
+        this.removingItemId.set(null);
+        this.loadCart();
+      },
       error: () => this.removingItemId.set(null),
     });
   }

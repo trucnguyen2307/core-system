@@ -190,9 +190,15 @@ export class OrdersService {
 
       await queryRunner.commitTransaction();
 
-      return {
-        message: 'Order created successfully',
-      };
+      return this.orderRepository.findOne({
+        where: { id: order.id },
+        relations: [
+          'order_items',
+          'order_items.product',
+          'payment_method',
+          'delivery_method',
+        ],
+      });
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;

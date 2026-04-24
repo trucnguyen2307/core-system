@@ -74,7 +74,7 @@ export class Product extends BaseEntity {
   cart_items: CartItem[];
 
   @OneToOne(() => Feedback, (feedback) => feedback.orderItem)
-  feedbacks: Feedback;
+  feedbacks: Feedback[];
 
   @DeleteDateColumn({
     name: 'deleted_at',

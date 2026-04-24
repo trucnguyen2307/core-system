@@ -60,6 +60,15 @@
   color: #fff;
 }
 
+.grid-view .add-crt a.adding {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.grid-view .add-crt a.added {
+  color: #4caf50 !important;
+}
+
 
 /* ==========================================
    CSS CHO CHẾ ĐỘ LIST VIEW
@@ -113,4 +122,32 @@
   color: #333;
   display: block;
   margin-bottom: 15px;
+}
+
+.btn-add-cart-list {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 10px 24px;
+  background: #333;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: background 0.2s ease;
+}
+
+.btn-add-cart-list:hover {
+  background: #555;
+  color: #fff;
+}
+
+.btn-add-cart-list.adding {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.btn-add-cart-list.added {
+  background: #4caf50;
+  color: #fff;
 }

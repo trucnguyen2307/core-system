@@ -1,11 +1,11 @@
 @if (viewMode === 'grid') {
   <div class="item grid-view" style="width: 100%; float: none">
     <div class="img-ser">
-      
+
       <div class="thumb">
         <div class="on-sale">Sale</div>
         <img [src]="product.image_url || 'images/item-img-1-1.jpg'" [alt]="product.name" style="width: 100%; object-fit: cover; aspect-ratio: 3/4" />
-        
+
         <div class="overlay">
           <div class="position-center-center">
             <a style="cursor: pointer; color: #fff;" (click)="onQuickViewClick($event)">
@@ -13,8 +13,16 @@
             </a>
           </div>
           <div class="add-crt">
-            <a style="cursor: pointer; color: #fff;">
-              <i class="icon-basket margin-right-10"></i> Add To Cart
+            <a
+              style="cursor: pointer; color: #fff;"
+              [class.adding]="isAddingToCart()"
+              (click)="onAddToCart($event)"
+            >
+              @if (isAddingToCart()) {
+                <i class="icon-basket margin-right-10"></i> Đang thêm...
+              } @else {
+                <i class="icon-basket margin-right-10"></i> Add To Cart
+              }
             </a>
           </div>
         </div>
@@ -33,7 +41,7 @@
 @if (viewMode === 'list') {
   <div class="item list-view" style="width: 100%; float: none">
     <div class="img-ser">
-      
+
       <div class="thumb">
         <div class="on-sale">Sale</div>
         <img [src]="product.image_url || 'images/item-img-1-1.jpg'" [alt]="product.name" style="width: 100%; object-fit: cover; aspect-ratio: 3/4" />
@@ -55,6 +63,18 @@
             <li>Category: {{ product.category?.name || 'N/A' }}</li>
             <li>Stock: {{ product.stock }}</li>
           </ul>
+
+          <a
+            class="btn-add-cart-list"
+            [class.adding]="isAddingToCart()"
+            (click)="onAddToCart($event)"
+          >
+            @if (isAddingToCart()) {
+              <i class="icon-basket margin-right-10"></i> Đang thêm...
+            } @else {
+              <i class="icon-basket margin-right-10"></i> Add To Cart
+            }
+          </a>
         </div>
       </div>
 

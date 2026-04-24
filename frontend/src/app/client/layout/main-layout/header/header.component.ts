@@ -8,6 +8,7 @@ import { ClientProductService } from '@client/services/product.service';
 import { Product } from '@admin/pages/products/model/product.model';
 import { WishlistService } from '@client/services/wishtlist.service';
 import { AuthService } from '@/auth/auth.service';
+import { CartService } from '@client/services/cart.service';
 
 @Component({
   selector: 'app-header',
@@ -23,6 +24,7 @@ export class HeaderComponent implements OnInit {
   isSearching = signal(false);
   isWishlistSidebarOpen: boolean = false;
   authService = inject(AuthService);
+  cartService = inject(CartService);
 
   private searchSubject = new Subject<string>();
   private productService = inject(ClientProductService);
@@ -33,6 +35,10 @@ export class HeaderComponent implements OnInit {
   constructor(private router: Router) {}
 
   ngOnInit() {
+    if (this.authService.currentUser()) {
+      this.cartService.refreshCount();
+    }
+
     this.searchSubject
       .pipe(
         debounceTime(300),
