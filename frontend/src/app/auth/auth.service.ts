@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, PLATFORM_ID, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from 'src/environments/environment';
 import { SocketService } from '@core/socket/socket.service';
@@ -138,4 +138,47 @@ export class AuthService {
   resetPassword(payload: { email: string; password: string }) {
     return this.http.post<any>(`${this.baseUrl}/auth/reset-password`, payload);
   }
+fetchClientProfile() {
+    return this.getMe('/auth/profile');
+  }
+  logoutClient() {
+    return this.logout('/auth/logout', '/login');
+  }
+  updateAvatar(file: File) {
+  const formData = new FormData();
+  formData.append('avatar', file);
+  return this.http.post<any>(`${this.baseUrl}/auth/update-avatar`, formData, {
+    withCredentials: true
+  }).pipe(
+    tap((res) => {
+      const userData = this.extractUserData(res);
+      if (userData) this.saveUser(userData);
+    })
+  );
+}
+
+updateProfile(data: any): Observable<any> {
+
+  return this.http.post<any>(`${this.baseUrl}/auth/update-profile`, data, {
+    withCredentials: true
+  }).pipe(
+    tap((res) => {
+       const userData = this.extractUserData(res);
+      if (userData) {
+        this.saveUser(userData);
+      }
+    })
+  );
+}
+changePasswordRequest(payload: any): Observable<any> {
+  return this.http.post<any>(`${this.baseUrl}/auth/request-change-password`, payload, {
+    withCredentials: true
+  });
+}
+
+confirmChangePassword(payload: any): Observable<any> {
+  return this.http.post<any>(`${this.baseUrl}/auth/confirm-change-password`, payload, {
+    withCredentials: true
+  });
+}
 }
