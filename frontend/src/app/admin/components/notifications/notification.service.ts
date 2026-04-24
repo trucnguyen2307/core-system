@@ -38,56 +38,55 @@ export class NotificationService extends BaseService {
   }
 
   private mapSocketDataToNotification(event: string, data: any): Notification {
-    const baseNoti = {
-      id: data.id || Date.now(),
+    const now = new Date().toISOString();
+
+    // Default structure for metadata to prevent 'undefined' errors
+    const metadata: Notification['metadata'] = {
+      order_code: data.order_code || data.order?.order_code || 'N/A',
+      order_id: data.order_id || (event === SocketEvents.ORDER_UPDATED ? data.id : data.order?.id),
+      delivery_id: event === SocketEvents.ORDER_UPDATED ? undefined : Number(data.id),
+    };
+
+    const baseNoti: Notification = {
+      // Ensure ID is always numeric to satisfy the Interface and Backend SQL
+      id:
+        typeof data.notification_id === 'number'
+          ? data.notification_id
+          : Math.floor(Date.now() / 1000),
+      type: event,
+      module: 'system',
+      title: 'Notification',
+      message: '',
       is_read: false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      metadata: {
-        delivery_id: data.id,
-        order_id: data.order_id || data.order?.id,
-        order_code: data.order_code,
-      },
+      createdAt: now,
+      updatedAt: now,
+      metadata: metadata,
     };
 
     switch (event) {
+      case SocketEvents.ORDER_UPDATED:
+        baseNoti.module = 'orders';
+        baseNoti.title = 'Order Status Updated';
+        baseNoti.message = `Order #${metadata.order_code} is now ${data.status}`;
+        break;
+
       case SocketEvents.NEW_DELIVERY:
-        return {
-          ...baseNoti,
-          title: 'New Delivery Assignment',
-          message: `Order #${data.order?.order_code || 'N/A'} is ready at ${data.shipping_address}`,
-          module: 'delivery',
-          type: 'NEW_DELIVERY',
-        };
+        baseNoti.module = 'delivery';
+        baseNoti.title = 'New Delivery Assignment';
+        baseNoti.message = `New delivery task for Order #${metadata.order_code}`;
+        break;
 
       case SocketEvents.DELIVERY_UPDATED:
-        return {
-          ...baseNoti,
-          title: 'Delivery Status Updated',
-          message: `Delivery of Order #${data.order?.order_code} is now ${data.status} by ${data.staffName || data.staff_code}`,
-          module: 'delivery',
-          type: 'DELIVERY_UPDATE',
-        };
-
-      case SocketEvents.ORDER_UPDATED:
-        console.log(data);
-        return {
-          ...baseNoti,
-          title: 'Order Status Updated',
-          message: `Order #${data.order_code || data.id} is now ${data.status} by ${data.staffName || data.staff_code}`,
-          module: 'order',
-          type: 'ORDER_UPDATE',
-        };
+        baseNoti.module = 'delivery';
+        baseNoti.title = 'Delivery Progress';
+        baseNoti.message = `Delivery of Order #${metadata.order_code} is ${data.status}`;
+        break;
 
       default:
-        return {
-          ...baseNoti,
-          title: 'System Notification',
-          message: 'An update has occurred in the system',
-          module: 'system',
-          type: 'GENERAL',
-        };
+        baseNoti.message = 'A system update has occurred';
     }
+
+    return baseNoti;
   }
 
   public pushNewNotification(notification: Notification): void {
@@ -108,12 +107,13 @@ export class NotificationService extends BaseService {
   markAsRead(ids: number[]): Observable<any> {
     return this.patch(this.endpoint, 'mark-as-read', { ids }).pipe(
       tap(() => {
-        const updated = this.notifications$.value.map((n) =>
+        const currentList = this.notifications$.value;
+        const updatedList = currentList.map((n) =>
           ids.includes(n.id) ? { ...n, is_read: true } : n,
         );
-        this.notifications$.next(updated);
-        const newCount = updated.filter((n) => !n.is_read).length;
-        this.unreadCount$.next(newCount);
+
+        this.notifications$.next(updatedList);
+        this.unreadCount$.next(updatedList.filter((n) => !n.is_read).length);
       }),
     );
   }

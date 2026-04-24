@@ -18,14 +18,10 @@ export class NotificationService extends BaseService<AppNotification, number> {
   }
 
   async markAsRead(ids: number[]): Promise<void> {
-    const result = await this.appNotificationRepository.update(
+    await this.appNotificationRepository.update(
       { id: In(ids) },
       { is_read: true },
     );
-
-    if (result.affected === 0) {
-      throw new NotFoundException('No notifications found to update');
-    }
   }
 
   async paginate(
