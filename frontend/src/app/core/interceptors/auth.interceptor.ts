@@ -32,7 +32,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
         const refreshEndpoint = req.url.includes('/admin')
           ? '/admin/auth/refresh'
-          : '/client/auth/refresh';
+          : '/auth/refresh-token';
 
         return authService.refreshToken(refreshEndpoint).pipe(
           switchMap(() => {

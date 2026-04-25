@@ -99,61 +99,60 @@
           </li>
           <!-- WishList -->
           <li>
-            <a href="javascript:void(0);" title="Sản phẩm yêu thích" (click)="isWishlistSidebarOpen = true">
+            <a
+              href="javascript:void(0);"
+              title="Sản phẩm yêu thích"
+              (click)="isWishlistSidebarOpen = true"
+            >
               <i class="lnr lnr-heart"></i>
               @if (wishlistCount() > 0) {
                 <span class="c-no">{{ wishlistCount() }}</span>
               }
             </a>
           </li>
-         <li class="user-profile-container">
-          <a *ngIf="!authService.currentUser()" [routerLink]="['/login']">
-            <i class="lnr lnr-user"></i>
-          </a>
+          <li class="user-profile-container">
+            <a *ngIf="!authService.currentUser()" [routerLink]="['/login']">
+              <i class="lnr lnr-user"></i>
+            </a>
 
-          <div *ngIf="authService.currentUser() as user" class="user-avatar-wrapper">
-            <div class="avatar-circle">
-              <img *ngIf="user.avatar" [src]="'http://localhost:3000/' + user.avatar">
+            <div *ngIf="authService.currentUser() as user" class="user-avatar-wrapper">
+              <div class="avatar-circle">
+                <img *ngIf="user.avatar" [src]="'http://localhost:3000/' + user.avatar" />
 
-              <span *ngIf="!user.avatar">{{ authService.getInitials(user.fullName || user.name) }}</span>
-            </div>
-
-            <div class="user-dropdown-card">
-              <div class="user-summary">
-                <strong>{{ user.fullName || user.name }}</strong>
-                <span>{{ user.email }}</span>
+                <span *ngIf="!user.avatar">{{
+                  authService.getInitials(user.fullName || user.name)
+                }}</span>
               </div>
-              <hr>
-            <ul class="user-actions">
-              <li>
-                <a (click)="goToProfile()">
-                  <i class="lnr lnr-user"></i> Hồ sơ của tôi
-                </a>
-              </li>
 
-              <li>
-                <a routerLink="/my-orders">
-                  <i class="lnr lnr-layers"></i> Đơn hàng đã mua
-                </a>
-              </li>
+              <div class="user-dropdown-card">
+                <div class="user-summary">
+                  <strong>{{ user.fullName || user.name }}</strong>
+                  <span>{{ user.email }}</span>
+                </div>
+                <ul class="user-actions">
+                  <li style="padding: 10px 0px; cursor: pointer">
+                    <a (click)="goToProfile()"> <i class="lnr lnr-user"></i> Hồ sơ của tôi </a>
+                  </li>
 
-              <li>
-                <a routerLink="/wishlist">
-                  <i class="lnr lnr-heart"></i> Sản phẩm yêu thích
-                </a>
-              </li>
+                  <li style="padding: 10px 0px">
+                    <a routerLink="/my-orders"> <i class="lnr lnr-layers"></i> Đơn hàng đã mua </a>
+                  </li>
 
-              <hr class="menu-divider">
+                  <li style="padding: 10px 0px">
+                    <a routerLink="/wishlist"> <i class="lnr lnr-heart"></i> Sản phẩm yêu thích </a>
+                  </li>
 
-              <li>
-                <a (click)="logout()" class="logout-link">
-                  <i class="lnr lnr-exit"></i> Đăng xuất
-                </a>
-              </li>
-            </ul>
+                  <hr class="menu-divider" />
+
+                  <li style="padding: 10px 0px">
+                    <a (click)="logout()" class="logout-link">
+                      <i class="lnr lnr-exit"></i> Đăng xuất
+                    </a>
+                  </li>
+                </ul>
+              </div>
             </div>
-          </div>
-        </li>
+          </li>
           <!-- USER BASKET -->
           <li>
             <a routerLink="/cart">
@@ -192,7 +191,6 @@
                 <div class="autocomplete-results">
                   @if (isSearching()) {
                     <div class="search-msg">Đang tìm kiếm...</div>
-
                   } @else if (suggestedProducts().length > 0) {
                     <ul class="suggestion-list">
                       @for (item of suggestedProducts(); track item.id) {
@@ -210,7 +208,6 @@
                       }
                     </ul>
                     <div class="view-all-btn" (click)="onSubmit()">Xem tất cả kết quả</div>
-
                   } @else {
                     <div class="search-msg">Không tìm thấy sản phẩm phù hợp.</div>
                   }
@@ -225,11 +222,13 @@
   <div class="clearfix"></div>
 </header>
 
-
-<div class="wishlist-overlay" [class.show]="isWishlistSidebarOpen" (click)="isWishlistSidebarOpen = false"></div>
+<div
+  class="wishlist-overlay"
+  [class.show]="isWishlistSidebarOpen"
+  (click)="isWishlistSidebarOpen = false"
+></div>
 
 <div class="wishlist-sidebar" [class.open]="isWishlistSidebarOpen">
-
   <div class="ws-header">
     <h4>Yêu thích ({{ wishlistCount() }})</h4>
     <i class="lnr lnr-cross" (click)="isWishlistSidebarOpen = false" title="Đóng"></i>
@@ -245,9 +244,14 @@
             </div>
             <div class="ws-info">
               <h6>{{ item.name }}</h6>
-              <span class="ws-price">{{ item.price | currency:'USD' }}</span>
+              <span class="ws-price">{{ item.price | currency: 'USD' }}</span>
             </div>
-            <a href="javascript:void(0);" class="ws-remove" (click)="removeFromWishlist(item)" title="Xóa">
+            <a
+              href="javascript:void(0);"
+              class="ws-remove"
+              (click)="removeFromWishlist(item)"
+              title="Xóa"
+            >
               <i class="lnr lnr-trash"></i>
             </a>
           </li>
@@ -257,7 +261,9 @@
       <div class="ws-empty">
         <i class="lnr lnr-heart"></i>
         <p>Danh sách yêu thích của bạn đang trống.</p>
-        <a href="javascript:void(0);" class="btn" (click)="isWishlistSidebarOpen = false">TIẾP TỤC MUA SẮM</a>
+        <a href="javascript:void(0);" class="btn" (click)="isWishlistSidebarOpen = false"
+          >TIẾP TỤC MUA SẮM</a
+        >
       </div>
     }
   </div>

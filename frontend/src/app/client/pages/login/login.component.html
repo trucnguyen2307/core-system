@@ -1,12 +1,15 @@
 <div class="auth-page-wrapper">
   <div class="auth-card-main">
-
     <div class="auth-side-panel">
       <h3>
         {{
-          mode === 'signup' ? 'Join Us 🚀' :
-          mode === 'otp' ? 'Verify OTP 🔐' :
-          mode === 'forgot' ? 'Recovery 🔑' : 'Welcome 👋'
+          mode === 'signup'
+            ? 'Join Us'
+            : mode === 'otp'
+              ? 'Verify OTP'
+              : mode === 'forgot'
+                ? 'Recovery'
+                : 'Welcome'
         }}
       </h3>
 
@@ -14,136 +17,190 @@
         {{ mode === 'login' ? 'Register Now' : 'Back to Login' }}
       </button>
 
-      <button type="button" (click)="mode='login'" *ngIf="mode === 'otp' || mode === 'forgot'">
+      <button
+        type="button"
+        (click)="mode = 'login'; forgotSent = false"
+        *ngIf="mode === 'otp' || mode === 'forgot'"
+      >
         Cancel & Login
       </button>
     </div>
 
     <div class="auth-form-panel">
-
-      <form *ngIf="mode === 'login' || mode === 'signup'"
-            (ngSubmit)="mode === 'signup' ? signup() : login()"
-            autocomplete="on">
-
+      <form
+        *ngIf="mode === 'login' || mode === 'signup'"
+        (ngSubmit)="mode === 'signup' ? signup() : login()"
+        autocomplete="on"
+      >
         <h2>{{ mode === 'signup' ? 'Create Account' : 'Welcome Back' }}</h2>
 
         <div class="auth-input-group" *ngIf="mode === 'signup'">
-          <input type="text" [(ngModel)]="fullName" name="fullName" placeholder="Full Name">
+          <input type="text" [(ngModel)]="fullName" name="fullName" placeholder="Full Name" />
         </div>
 
         <div class="auth-input-group">
-          <input type="email" [(ngModel)]="email" name="email" placeholder="Email Address">
+          <input type="email" [(ngModel)]="email" name="email" placeholder="Email Address" />
         </div>
 
         <div class="auth-input-group" *ngIf="mode === 'signup'">
-          <input type="text" [(ngModel)]="phone" name="phone" placeholder="Phone Number">
+          <input type="text" [(ngModel)]="phone" name="phone" placeholder="Phone Number" />
         </div>
 
         <div class="auth-input-group" *ngIf="mode === 'signup'">
-          <input type="text" [(ngModel)]="address" name="address" placeholder="Address">
+          <input type="text" [(ngModel)]="address" name="address" placeholder="Address" />
         </div>
 
-        <div class="auth-input-group" style="position: relative;">
-          <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" name="password" placeholder="Password" style="padding-right: 40px; width: 100%;">
-          <i class="fa" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'" (click)="showPassword = !showPassword"
-             style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #64748b;"></i>
+        <div class="auth-input-group" style="position: relative">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="Password"
+            style="padding-right: 40px; width: 100%"
+          />
+          <i
+            class="fa"
+            [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"
+            (click)="showPassword = !showPassword"
+            style="
+              position: absolute;
+              right: 15px;
+              top: 50%;
+              transform: translateY(-50%);
+              cursor: pointer;
+              color: #64748b;
+            "
+          ></i>
         </div>
 
-        <div *ngIf="mode === 'login'"
-             (click)="mode = 'forgot'; error = ''"
-             style="text-align: right; font-size: 12px; cursor: pointer; color: #64748b; margin-top: -10px; margin-bottom: 15px; text-decoration: underline;">
+        <div
+          *ngIf="mode === 'login'"
+          (click)="mode = 'forgot'; forgotSent = false"
+          style="
+            text-align: right;
+            font-size: 12px;
+            cursor: pointer;
+            color: #64748b;
+            margin-top: -10px;
+            margin-bottom: 15px;
+            text-decoration: underline;
+          "
+        >
           Forgot password?
         </div>
 
-        <div class="auth-input-group" *ngIf="mode === 'signup'" style="position: relative;">
-          <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="confirmPassword" name="confirmPassword" placeholder="Confirm Password" style="padding-right: 40px; width: 100%;">
-          <i class="fa" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'" (click)="showPassword = !showPassword"
-             style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #64748b;"></i>
-        </div>
-
-        <div *ngIf="error" class="error-msg" style="color:#ef4444; font-size:12px; margin-bottom:10px;">
-          ⚠️ {{ error }}
+        <div class="auth-input-group" *ngIf="mode === 'signup'" style="position: relative">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            placeholder="Confirm Password"
+            style="padding-right: 40px; width: 100%"
+          />
+          <i
+            class="fa"
+            [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"
+            (click)="showPassword = !showPassword"
+            style="
+              position: absolute;
+              right: 15px;
+              top: 50%;
+              transform: translateY(-50%);
+              cursor: pointer;
+              color: #64748b;
+            "
+          ></i>
         </div>
 
         <button type="submit" class="auth-btn-primary" [disabled]="loading">
-          {{ loading ? 'Processing...' : (mode === 'signup' ? 'REGISTER NOW' : 'LOGIN') }}
+          {{ loading ? 'Processing...' : mode === 'signup' ? 'REGISTER NOW' : 'LOGIN' }}
         </button>
       </form>
-
 
       <form *ngIf="mode === 'forgot'" (ngSubmit)="forgotPassword()">
-        <h2>Reset Password 🔑</h2>
-        <p style="font-size:12px; color:#64748b; margin-bottom:20px;">
-          Enter your email to receive a verification code.
-        </p>
+        <h2>Reset Password</h2>
 
-        <div class="auth-input-group">
-          <input type="email" [(ngModel)]="email" name="email" placeholder="Email Address">
-        </div>
+        <ng-container *ngIf="forgotSent; else forgotForm">
+          <div style="text-align: center; padding: 20px 0">
+            <div style="font-size: 48px; margin-bottom: 16px">📧</div>
+            <p style="font-size: 14px; color: #111827; font-weight: 600; margin-bottom: 8px">
+              Check your inbox
+            </p>
+            <p style="font-size: 13px; color: #64748b; line-height: 1.6; margin-bottom: 24px">
+              A password reset link has been sent to <b>{{ email }}</b
+              >.<br />
+              The link is valid for <b>15 minutes</b>.
+            </p>
+            <p
+              (click)="mode = 'login'; forgotSent = false"
+              style="cursor: pointer; font-size: 12px; text-decoration: underline; color: #64748b"
+            >
+              Back to Login
+            </p>
+          </div>
+        </ng-container>
 
-        <div *ngIf="error" class="error-msg" style="color:#ef4444; font-size:12px; margin-bottom:10px;">
-          ⚠️ {{ error }}
-        </div>
+        <ng-template #forgotForm>
+          <p style="font-size: 12px; color: #64748b; margin-bottom: 20px">
+            Enter your email and we'll send you a reset link.
+          </p>
 
-        <button type="submit" class="auth-btn-primary" [disabled]="loading">
-          {{ loading ? 'Sending Code...' : 'SEND RESET CODE' }}
-        </button>
+          <div class="auth-input-group">
+            <input type="email" [(ngModel)]="email" name="email" placeholder="Email Address" />
+          </div>
 
-        <p (click)="mode='login'; error=''" style="cursor:pointer; font-size:12px; margin-top:15px; text-decoration:underline; text-align: center;">
-          Back to Login
-        </p>
+          <button type="submit" class="auth-btn-primary" [disabled]="loading">
+            {{ loading ? 'Sending...' : 'SEND RESET LINK' }}
+          </button>
+
+          <p
+            (click)="mode = 'login'"
+            style="
+              cursor: pointer;
+              font-size: 12px;
+              margin-top: 15px;
+              text-decoration: underline;
+              text-align: center;
+            "
+          >
+            Back to Login
+          </p>
+        </ng-template>
       </form>
 
-
       <form *ngIf="mode === 'otp'" (ngSubmit)="verifyOtp()" class="otp-box">
-        <h2>Verify OTP 🔐</h2>
-        <p style="font-size:12px; color:#64748b; margin-bottom:20px;">
+        <h2>Verify OTP</h2>
+        <p style="font-size: 12px; color: #64748b; margin-bottom: 20px">
           OTP has been sent to: <b>{{ pendingEmail || email }}</b>
         </p>
 
         <div class="auth-input-group">
-          <input type="text" [(ngModel)]="otp" name="otp" placeholder="Enter OTP" maxlength="6"
-                 style="text-align:center; font-size:22px; letter-spacing:5px;">
-        </div>
-
-        <div *ngIf="error" [style.color]="error.includes('success') ? '#10b981' : '#ef4444'" style="font-size:12px; margin-bottom:10px;">
-          {{ error }}
+          <input
+            type="text"
+            [(ngModel)]="otp"
+            name="otp"
+            placeholder="Enter OTP"
+            maxlength="6"
+            style="text-align: center; font-size: 22px; letter-spacing: 5px"
+          />
         </div>
 
         <button type="submit" class="auth-btn-primary" [disabled]="loading">
           {{ loading ? 'Verifying...' : 'VERIFY NOW' }}
         </button>
 
-        <p style="cursor:pointer; font-size:12px; margin-top:15px; text-decoration:underline; text-align: center;" (click)="resendOtp()">
+        <p
+          style="
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 15px;
+            text-decoration: underline;
+            text-align: center;
+          "
+          (click)="resendOtp()"
+        >
           Resend OTP
         </p>
-      </form>
-
-      <form *ngIf="mode === 'reset-password'" (ngSubmit)="resetPassword()">
-        <h2>New Password 🔑</h2>
-        <p style="font-size:12px; color:#64748b; margin-bottom:20px;">
-          Please enter your new password.
-        </p>
-
-        <div class="auth-input-group" style="position: relative;">
-          <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" name="password" placeholder="New Password" style="padding-right: 40px; width: 100%;">
-          <i class="fa" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'" (click)="showPassword = !showPassword"
-             style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #64748b;"></i>
-        </div>
-
-        <div class="auth-input-group" style="position: relative;">
-          <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="confirmPassword" name="confirmPassword" placeholder="Confirm New Password" style="padding-right: 40px; width: 100%;">
-          <i class="fa" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'" (click)="showPassword = !showPassword"
-             style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #64748b;"></i>
-        </div>
-
-        <div *ngIf="error" class="error-msg" style="color:#ef4444; font-size:12px; margin-bottom:10px;">
-          ⚠️ {{ error }}
-        </div>
-
-        <button type="submit" class="auth-btn-primary" [disabled]="loading">
-          {{ loading ? 'Updating...' : 'UPDATE PASSWORD' }}
-        </button>
       </form>
     </div>
   </div>

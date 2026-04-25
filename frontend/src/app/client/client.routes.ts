@@ -54,9 +54,16 @@ export const CLIENT_ROUTES: Routes = [
           import('./pages/contact/contact-page.component').then((m) => m.ContactPageComponent),
       },
       {
-        path: 'profile', 
+        path: 'profile',
         loadComponent: () =>
           import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
+      },
+      {
+        path: 'reset-password',
+        loadComponent: () =>
+          import('./pages/reset-password/reset-password.component').then(
+            (m) => m.ResetPasswordComponent,
+          ),
       },
     ],
   },

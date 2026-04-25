@@ -35,7 +35,7 @@ export class HeaderComponent implements OnInit {
   constructor(private router: Router) {}
 
   ngOnInit() {
-    if (this.authService.currentUser()) {
+    if (this.authService.isClientUser()) {
       this.cartService.refreshCount();
     }
 
@@ -108,8 +108,7 @@ export class HeaderComponent implements OnInit {
   }
 
   logout() {
-    this.authService.clearUser();
-    this.router.navigate(['/login']);
+    this.authService.logout('/auth/logout', '/login').subscribe();
   }
   goToProfile() {
   this.router.navigate(['/profile']);

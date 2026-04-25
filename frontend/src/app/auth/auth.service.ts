@@ -17,6 +17,8 @@ export interface UserPayload {
   fullName?: string;
   avatar?: string;
   phone?: string;
+  address?: string;
+  status?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -30,16 +32,21 @@ export class AuthService {
   currentUser = signal<UserPayload | null>(this.getStoredUser());
   userPermissions = computed(() => this.currentUser()?.permissions?.map((p) => p.code) || []);
   userModules = computed(() => this.currentUser()?.modules || []);
+  isClientUser = computed(() => this.currentUser()?.type === 'USER');
 
   private isBrowser(): boolean {
     return isPlatformBrowser(this.platformId);
   }
 
+  private get storageKey(): string {
+    if (!this.isBrowser()) return 'client_user_data';
+    return window.location.pathname.startsWith('/admin') ? 'admin_user_data' : 'client_user_data';
+  }
+
   private getStoredUser(): UserPayload | null {
     if (this.isBrowser()) {
-      const user = localStorage.getItem('user_data');
       try {
-        return user ? JSON.parse(user) : null;
+        return JSON.parse(localStorage.getItem(this.storageKey) || 'null');
       } catch {
         return null;
       }
@@ -54,12 +61,12 @@ export class AuthService {
   saveUser(user: UserPayload) {
     if (!user) return;
     this.currentUser.set(user);
-    if (this.isBrowser()) localStorage.setItem('user_data', JSON.stringify(user));
+    if (this.isBrowser()) localStorage.setItem(this.storageKey, JSON.stringify(user));
   }
 
   clearUser() {
     this.currentUser.set(null);
-    if (this.isBrowser()) localStorage.removeItem('user_data');
+    if (this.isBrowser()) localStorage.removeItem(this.storageKey);
   }
 
   redirectToLogin() {
@@ -90,31 +97,26 @@ export class AuthService {
   }
 
   refreshToken(endpoint: string) {
-    return this.http.post<any>(`${this.baseUrl}${endpoint}`, {}, { withCredentials: true }).pipe(
+    return this.http.post<any>(`${this.baseUrl}${endpoint}`, {}, { withCredentials: true });
+  }
+
+  // Merge fresh profile data with the existing signal to preserve JWT-only fields (e.g. type, permissions)
+  getMe(endpoint: string) {
+    return this.http.get<any>(`${this.baseUrl}${endpoint}`, { withCredentials: true }).pipe(
       tap((res) => {
-        const userData = this.extractUserData(res);
-        if (userData) this.saveUser(userData);
+        const fresh = this.extractUserData(res);
+        if (fresh) {
+          this.saveUser({ ...this.currentUser(), ...fresh } as UserPayload);
+        }
       }),
     );
   }
 
-  getMe(endpoint: string) {
-    return this.http
-      .get<any>(`${this.baseUrl}${endpoint}`, { withCredentials: true })
-      .pipe(tap((res) => this.saveUser(this.extractUserData(res))));
-  }
-
   register(endpoint: string, payload: any) {
-    return this.http
-      .post<any>(`${this.baseUrl}${endpoint}`, payload, { withCredentials: true })
-      .pipe(
-        tap(() => {
-
-        })
-      );
+    return this.http.post<any>(`${this.baseUrl}${endpoint}`, payload, { withCredentials: true });
   }
-  verifyOtp(email: string, otp: string) {
 
+  verifyOtp(email: string, otp: string) {
     return this.http.post<any>(`${this.baseUrl}/auth/verify-otp`, { email, otp });
   }
 
@@ -122,63 +124,44 @@ export class AuthService {
     return this.http.post<any>(`${this.baseUrl}/auth/resend-otp`, { email });
   }
 
-
   post(endpoint: string, body: any) {
     return this.http.post<any>(`${this.baseUrl}/auth${endpoint}`, body);
   }
-  getInitials(name: string | undefined): string {
-    if (!name) return 'U';
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .substring(0, 2);
-  }
-  resetPassword(payload: { email: string; password: string }) {
+
+  resetPassword(payload: { token: string; email: string; password: string }) {
     return this.http.post<any>(`${this.baseUrl}/auth/reset-password`, payload);
   }
-fetchClientProfile() {
+
+  fetchClientProfile() {
     return this.getMe('/auth/profile');
   }
-  logoutClient() {
-    return this.logout('/auth/logout', '/login');
+
+  updateAvatar(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    return this.http
+      .post<any>(`${this.baseUrl}/auth/update-avatar`, formData, { withCredentials: true })
+      .pipe(
+        tap((res) => {
+          const userData = this.extractUserData(res);
+          if (userData) this.saveUser({ ...this.currentUser(), ...userData } as UserPayload);
+        }),
+      );
   }
-  updateAvatar(file: File) {
-  const formData = new FormData();
-  formData.append('avatar', file);
-  return this.http.post<any>(`${this.baseUrl}/auth/update-avatar`, formData, {
-    withCredentials: true
-  }).pipe(
-    tap((res) => {
-      const userData = this.extractUserData(res);
-      if (userData) this.saveUser(userData);
-    })
-  );
-}
 
-updateProfile(data: any): Observable<any> {
+  updateProfile(data: any): Observable<any> {
+    return this.http
+      .patch<any>(`${this.baseUrl}/auth/update-profile`, data, { withCredentials: true })
+      .pipe(
+        tap((res) => {
+          const userData = this.extractUserData(res);
+          if (userData) this.saveUser({ ...this.currentUser(), ...userData } as UserPayload);
+        }),
+      );
+  }
 
-  return this.http.post<any>(`${this.baseUrl}/auth/update-profile`, data, {
-    withCredentials: true
-  }).pipe(
-    tap((res) => {
-       const userData = this.extractUserData(res);
-      if (userData) {
-        this.saveUser(userData);
-      }
-    })
-  );
-}
-changePasswordRequest(payload: any): Observable<any> {
-  return this.http.post<any>(`${this.baseUrl}/auth/request-change-password`, payload, {
-    withCredentials: true
-  });
-}
-
-confirmChangePassword(payload: any): Observable<any> {
-  return this.http.post<any>(`${this.baseUrl}/auth/confirm-change-password`, payload, {
-    withCredentials: true
-  });
-}
+  getInitials(name: string | undefined): string {
+    if (!name) return 'U';
+    return name.split(' ').map((n) => n[0]).join('').toUpperCase().substring(0, 2);
+  }
 }

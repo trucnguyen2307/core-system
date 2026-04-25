@@ -8,7 +8,7 @@ export const authGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
 
   const isAdminRoute = state.url.startsWith('/admin');
-  const endpoint = isAdminRoute ? '/admin/auth/me' : '/client/auth/me';
+  const endpoint = isAdminRoute ? '/admin/auth/me' : '/auth/profile';
 
   return authService.getMe(endpoint).pipe(
     map(() => true),

@@ -3,6 +3,7 @@ import * as nodemailer from 'nodemailer';
 import { ConfigService } from '@nestjs/config';
 import { MailConfig } from 'src/config/mail.config';
 import { getOtpTemplate } from './templates/otp.template';
+import { getPasswordResetTemplate } from './templates/reset-password.template';
 
 @Injectable()
 export class MailService implements OnModuleInit {
@@ -45,6 +46,16 @@ export class MailService implements OnModuleInit {
       to,
       subject: '[BoShop] Your Verification Code',
       html: htmlContent,
+    });
+  }
+
+  async sendPasswordResetEmail(to: string, resetLink: string) {
+    const mail = this.configService.get<MailConfig>('mail');
+    return this.transporter.sendMail({
+      from: `"BoShop" <${mail.from}>`,
+      to,
+      subject: '[BoShop] Password Reset Request',
+      html: getPasswordResetTemplate(resetLink),
     });
   }
 
