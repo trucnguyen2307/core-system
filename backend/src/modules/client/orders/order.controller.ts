@@ -28,9 +28,9 @@ export class OrdersController {
   }
 
   @Get('my-orders')
-  @ApiQuery({ name: 'page', required: false })
-  @ApiQuery({ name: 'limit', required: false })
-  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'search', required: false, type: String })
   async getMyOrders(
     @Req() req,
     @Query('page') page = 1,
@@ -39,14 +39,11 @@ export class OrdersController {
   ) {
     const userId = req.user.id;
 
-    return this.ordersService.paginate(
+    return this.ordersService.findMyOrders(
+      userId,
       Number(page),
       Number(limit),
       search,
-      ['order_code'],
-      {
-        user_id: userId,
-      },
     );
   }
 }

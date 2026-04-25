@@ -9,10 +9,11 @@ import {
   UseGuards,
   UploadedFile,
   UseInterceptors,
+  Patch,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
-import { ApiTags, ApiOperation, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { Public } from 'src/common/decorators/public.decorator';
 import { UserLoginDto } from 'src/modules/admin/users/dto/UserLoginDto';
 import { UserRegisterDto } from 'src/modules/admin/users/dto/UserRegisterDto';
@@ -24,9 +25,8 @@ import { FileInterceptor } from '@nestjs/platform-express/multer/interceptors/fi
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  /**
-   * Handle customer login and set cookies
-   */
+  // ─── Auth ──────────────────────────────────────────────────────────────────
+
   @Public()
   @Post('login')
   @ApiOperation({ summary: 'Login with email and password' })
@@ -35,58 +35,34 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return await this.authService.login(dto, req, res);
+    return this.authService.login(dto, req, res);
   }
 
-  /**
-   * Renew access token using refresh cookie
-   */
   @Public()
   @Post('refresh-token')
-  @ApiOperation({ summary: 'Refresh session tokens' })
-  async refreshToken(
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    return await this.authService.refreshToken(req, res);
+  @ApiOperation({ summary: 'Rotate session tokens' })
+  async refreshToken(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return this.authService.refreshToken(req, res);
   }
 
-  /**
-   * Clear session and revoke refresh token
-   */
   @Post('logout')
-  @ApiOperation({ summary: 'Logout and clear cookies' })
+  @ApiOperation({ summary: 'Logout and clear session cookies' })
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    return await this.authService.logout(req, res);
+    return this.authService.logout(req, res);
   }
 
-  /**
-   * Request password reset instructions
-   */
-  @Public()
-  @Post('forgot-password')
-  @ApiOperation({ summary: 'Request password reset' })
-  async forgotPassword(@Body('email') email: string) {
-    return await this.authService.forgotPassword(email);
-  }
+  // ─── Registration ──────────────────────────────────────────────────────────
 
-  /**
-   * Register new user account (send OTP)
-   */
   @Public()
   @Post('register')
   @ApiOperation({ summary: 'Register new account and send OTP' })
-  @ApiBody({ type: UserRegisterDto })
   async register(@Body() dto: UserRegisterDto) {
     return this.authService.register(dto);
   }
 
-  /**
-   * Verify OTP code to activate account
-   */
   @Public()
   @Post('verify-otp')
-  @ApiOperation({ summary: 'Verify OTP code for account activation' })
+  @ApiOperation({ summary: 'Verify OTP to activate account' })
   async verifyOtp(@Body() body: { email: string; otp: string }) {
     if (!body?.email || !body?.otp) {
       throw new BadRequestException('Email and OTP are required');
@@ -94,62 +70,55 @@ export class AuthController {
     return this.authService.verifyOtp(body.email, body.otp);
   }
 
-  /**
-   * Resend OTP code
-   */
   @Public()
   @Post('resend-otp')
-  @ApiOperation({ summary: 'Resend OTP code to email' })
+  @ApiOperation({ summary: 'Resend a new OTP code' })
   async resendOtp(@Body() body: { email: string }) {
-    if (!body?.email) {
-      throw new BadRequestException('Email is required');
-    }
+    if (!body?.email) throw new BadRequestException('Email is required');
     return this.authService.resendOtp(body.email);
   }
-  
-  @Get('profile')
-  @UseGuards(JwtUserAuthGuard)
-  async getProfile(@Req() req) {
-    return await this.authService.getProfile(req.user.id);
+
+  // ─── Password Reset ────────────────────────────────────────────────────────
+
+  @Public()
+  @Post('forgot-password')
+  @ApiOperation({ summary: 'Send password reset link to email' })
+  async forgotPassword(@Body('email') email: string) {
+    if (!email) throw new BadRequestException('Email is required');
+    return this.authService.forgotPassword(email);
   }
 
   @Public()
   @Post('reset-password')
-  @ApiOperation({ summary: 'Reset password using new password' })
-  async resetPassword(
-    @Body() body: { email: string; otp: string; password: string },
-  ) {
-    if (!body?.email || !body?.otp || !body?.password) {
-      throw new BadRequestException(
-        'Email, OTP, and new password are required',
-      );
+  @ApiOperation({ summary: 'Reset password using token from email link' })
+  async resetPassword(@Body() body: { token: string; email: string; password: string }) {
+    if (!body?.token || !body?.email || !body?.password) {
+      throw new BadRequestException('Token, email, and password are required');
     }
-    return this.authService.resetPassword(body.email, body.otp, body.password);
+    return this.authService.resetPassword(body.token, body.email, body.password);
   }
+
+  // ─── Profile ───────────────────────────────────────────────────────────────
+
+  @Get('profile')
+  @UseGuards(JwtUserAuthGuard)
+  @ApiOperation({ summary: 'Get current user profile' })
+  async getProfile(@Req() req: any) {
+    return this.authService.getProfile(req.user.id);
+  }
+
   @Post('update-avatar')
   @UseGuards(JwtUserAuthGuard)
-  @UseInterceptors(FileInterceptor('avatar')) 
-  async updateAvatar(@Req() req, @UploadedFile() file: Express.Multer.File) {
-    return await this.authService.updateAvatar(req.user.id, file);
+  @UseInterceptors(FileInterceptor('avatar'))
+  @ApiOperation({ summary: 'Upload a new avatar (saved to uploads/profile)' })
+  async updateAvatar(@Req() req: any, @UploadedFile() file: Express.Multer.File) {
+    return this.authService.updateAvatar(req.user.id, file);
   }
 
-
-@Post('update-profile')
-@UseGuards(JwtUserAuthGuard) 
-async updateProfile(@Req() req, @Body() dto: any) {
-  // req.user.id lấy từ Token/Cookie sau khi qua Guard
-  return await this.authService.updateProfile(req.user.id, dto);
-}
-@UseGuards(JwtUserAuthGuard)
-@Post('request-change-password')
-  async requestChangePassword(@Req() req: any, @Body() dto: any) {
-    // req.user.id lấy từ JWT Guard nếu Trúc đã gắn Guard cho route này
-    return this.authService.requestChangePassword(req.user.id, dto);
-  }
-
-@UseGuards(JwtUserAuthGuard)
-  @Post('confirm-change-password')
-  async confirmChangePassword(@Req() req: any, @Body() dto: any) {
-    return this.authService.confirmChangePassword(req.user.id, dto);
+  @Patch('update-profile')
+  @UseGuards(JwtUserAuthGuard)
+  @ApiOperation({ summary: 'Update name, phone, address and optionally change password' })
+  async updateProfile(@Req() req: any, @Body() dto: any) {
+    return this.authService.updateProfile(req.user.id, dto);
   }
 }

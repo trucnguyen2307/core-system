@@ -292,4 +292,20 @@ export class OrdersService {
       [field]: ILike(`%${search}%`),
     })) as FindOptionsWhere<Order>[];
   }
+
+  async findMyOrders(
+    userId: string,
+    page = 1,
+    limit = 10,
+    search?: string,
+  ) {
+    return this.paginate(
+      page,
+      limit,
+      search,
+      ['order_code'],
+      { user_id: userId },
+      [{ createdAt: 'DESC' }]
+    );
+  }
 }
