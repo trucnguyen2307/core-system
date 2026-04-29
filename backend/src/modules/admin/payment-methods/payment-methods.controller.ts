@@ -19,6 +19,6 @@ export class PaymentMethodController extends BaseController<
   number
 > {
   constructor(private readonly paymentMethodService: PaymentMethodService) {
-    super(paymentMethodService, 'Delivery Method');
+    super(paymentMethodService, 'Payment Method');
   }
 }

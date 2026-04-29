@@ -2,9 +2,11 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { PaymentMethod } from 'src/common/enums/payment-method.enum';
+import { PaymentMethod } from '../payment-methods/payment-methods.entity';
 import { PaymentStatus } from 'src/common/enums/payment-status.enum';
 
 @Entity('payments')
@@ -15,7 +17,11 @@ export class Payment {
   @Column({ type: 'bigint' })
   order_id: number;
 
-  @Column({ type: 'enum', enum: PaymentMethod })
+  @Column({ name: 'payment_method_id', type: 'int' })
+  payment_method_id: number;
+
+  @ManyToOne(() => PaymentMethod)
+  @JoinColumn({ name: 'payment_method_id' })
   payment_method: PaymentMethod;
 
   @Column({ type: 'enum', enum: PaymentStatus, nullable: false })
