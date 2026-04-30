@@ -1,5 +1,13 @@
-import { Component, ElementRef, ViewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { ClientFeedbackService } from '@client/services/feedback.service';
+
+interface TestimonialItem {
+  text: string;
+  name: string;
+  role: string;
+  rating: number;
+}
 
 @Component({
   selector: 'app-testimonial',
@@ -8,31 +16,47 @@ import { CommonModule } from '@angular/common';
   templateUrl: './testimonial.component.html',
   styleUrls: ['./testimonial.component.css'],
 })
-export class TestimonialComponent {
-  @ViewChild('testimonialSlider') sliderContainer!: ElementRef;
+export class TestimonialComponent implements OnInit {
+  @ViewChild('testimonialSlider') sliderContainer!: ElementRef<HTMLElement>;
 
-  // Quản lý vị trí của Bullet
+  private feedbackService = inject(ClientFeedbackService);
+  private readonly itemsPerPage = 4;
+
   activeIndex = signal(0);
+  testimonials = signal<TestimonialItem[]>([]);
+  testimonialPages = signal<TestimonialItem[][]>([]);
 
-  testimonials = signal([
-    {
-      text: 'Phasellus lacinia fermentum bibendum. Interdum et malesuada fames ac ante ipsum primis in faucibus. Sed lacus, eu posuere odio luctus non. Nulla lacinia, eros vel fermentum consectetur,',
-      name: 'John Smith',
-      role: 'Themeforest',
-    },
-    {
-      text: 'Tuyệt vời! Hệ thống quản trị cực kỳ dễ sử dụng. Giao diện frontend chạy vô cùng mượt mà và tối ưu SEO tốt. Phasellus lacinia fermentum bibendum.',
-      name: 'Anna Taylor',
-      role: 'Marketing Manager',
-    },
-    {
-      text: 'Tốc độ tải trang nhanh khủng khiếp nhờ việc loại bỏ jQuery và dùng CSS thuần. Một bước đi rất đúng đắn cho dự án nâng cấp hệ thống lần này!',
-      name: 'Michael Chen',
-      role: 'Tech Lead',
-    },
-  ]);
+  ngOnInit() {
+    this.feedbackService.paginate({ limit: 16 }).subscribe({
+      next: (res) => {
+        const items = res.data
+          .filter((feedback) => !!feedback.comment)
+          .map((feedback) => ({
+            text: feedback.comment || '',
+            name: feedback.user?.fullName || 'Customer',
+            role: feedback.product?.name || `${feedback.rating}/5 star`,
+            rating: feedback.rating,
+          }));
 
-  // Hàm chuyển slide khi click vào Bullet
+        this.testimonials.set(items);
+        this.testimonialPages.set(this.chunkItems(items));
+        this.activeIndex.set(0);
+      },
+      error: () => {
+        this.testimonials.set([]);
+        this.testimonialPages.set([]);
+      },
+    });
+  }
+
+  private chunkItems(items: TestimonialItem[]): TestimonialItem[][] {
+    const pages: TestimonialItem[][] = [];
+    for (let i = 0; i < items.length; i += this.itemsPerPage) {
+      pages.push(items.slice(i, i + this.itemsPerPage));
+    }
+    return pages;
+  }
+
   scrollToIndex(index: number) {
     this.activeIndex.set(index);
     if (this.sliderContainer) {
@@ -42,9 +66,8 @@ export class TestimonialComponent {
     }
   }
 
-  // Hàm tự cập nhật Bullet khi dùng ngón tay vuốt (Swipe) trên màn hình
-  onScroll(event: any) {
-    const container = event.target;
+  onScroll(event: Event) {
+    const container = event.target as HTMLElement;
     const scrollLeft = container.scrollLeft;
     const slideWidth = container.offsetWidth;
     const newIndex = Math.round(scrollLeft / slideWidth);

@@ -16,6 +16,8 @@ import { OrderItemsController } from 'src/modules/admin/order-item/order-items.c
 import { DeliveryMethodController } from 'src/modules/admin/delivery-methods/delivery-method.controller';
 import { OrderRefundController } from 'src/modules/admin/order-refunds/order-refund.controller';
 import { FeedbackController } from 'src/modules/admin/feedbacks/feedback.controller';
+import { ArticlesController } from 'src/modules/admin/articles/article.controller';
+import { ProductImagesController } from 'src/modules/admin/product-images/product-images.controller';
 
 const PERMISSIONS_METADATA_KEY = 'permissions';
 const ENTITY_METADATA_KEY = 'entity';
@@ -47,6 +49,8 @@ export class PermissionSeed {
       DeliveryMethodController,
       OrderRefundController,
       FeedbackController,
+      ArticlesController,
+      ProductImagesController,
     ];
 
     const actionLabels: Record<string, string> = {
@@ -79,6 +83,8 @@ export class PermissionSeed {
       DELIVERY_METHOD: 'Delivery Method',
       ORDER_REFUND: 'Order Refund',
       FEEDBACK: 'Feedback',
+      ARTICLE: 'Article',
+      PRODUCT_IMAGE: 'Product Image',
     };
 
     const permissionsToInsert: Partial<Permission>[] = [];

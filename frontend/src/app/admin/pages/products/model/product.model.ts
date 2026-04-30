@@ -10,6 +10,14 @@ export interface Category {
   description?: string;
 }
 
+export interface ProductImage {
+  id: number;
+  product_id: number;
+  image_url: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
 /**
  * Interface Product chính
  * Dùng để hiển thị dữ liệu từ API (có đầy đủ timestamp và relation)
@@ -35,6 +43,8 @@ export interface Product {
 
   // Relation (Dùng khi hiển thị: item.category?.name)
   category?: Category;
+
+  product_images?: ProductImage[];
 
   created_at: Date;
   updated_at: Date;

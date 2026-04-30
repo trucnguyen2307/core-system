@@ -17,6 +17,8 @@ import { DeliveryMethodModule } from './delivery-methods/delivery-method.module'
 import { PaymentMethodModule } from './payment-methods/payment-methods.module';
 import { NotificationModule } from './notifications/notification.module';
 import { FeedbackModule } from './feedbacks/feedback.module';
+import { ArticlesModule } from './articles/article.module';
+import { ProductImagesModule } from './product-images/product-images.module';
 
 @Module({
   imports: [
@@ -36,6 +38,8 @@ import { FeedbackModule } from './feedbacks/feedback.module';
     PaymentMethodModule,
     NotificationModule,
     FeedbackModule,
+    ArticlesModule,
+    ProductImagesModule,
   ],
   exports: [
     AuthModule,

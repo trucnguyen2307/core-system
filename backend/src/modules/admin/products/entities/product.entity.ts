@@ -13,6 +13,7 @@ import { OrderItem } from '../../order-item/order-items.entity';
 import { BaseEntity } from 'src/common/base/base.entity';
 import { CartItem } from 'src/modules/client/cart-item/cart-item.entity';
 import { Feedback } from '../../feedbacks/feedback.entity';
+import { ProductImage } from '../../product-images/entities/product-image.entity';
 
 @Entity('products')
 export class Product extends BaseEntity {
@@ -75,6 +76,9 @@ export class Product extends BaseEntity {
 
   @OneToOne(() => Feedback, (feedback) => feedback.orderItem)
   feedbacks: Feedback[];
+
+  @OneToMany(() => ProductImage, (productImage) => productImage.product)
+  product_images: ProductImage[];
 
   @DeleteDateColumn({
     name: 'deleted_at',

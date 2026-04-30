@@ -15,6 +15,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       const status = error.status;
       const message = error.error?.message;
+
+      if (status === 404 && req.url.includes('/client/cart/my-cart')) {
+        return throwError(() => error);
+      }
+
       switch (status) {
         case 401:
           toast.error('Unauthorized. Please login again.');

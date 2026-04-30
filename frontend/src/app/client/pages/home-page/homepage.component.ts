@@ -5,6 +5,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { BrandCarouselComponent } from '@client/components/brands-carousel/brand-carousel.component';
 import { ProductCardComponent } from '@client/components/product-card/product-card.component';
 import { QuickViewService } from '@client/components/quickview/quickview.service';
+import { SliderComponent } from '@client/components/slider/slider.component';
 import { TestimonialComponent } from '@client/components/testimonial/testimonial.component';
 import { ClientCategoryService } from '@client/services/categoryproduct.service';
 import { ClientProductService } from '@client/services/product.service';
@@ -19,6 +20,7 @@ import { ClientProductService } from '@client/services/product.service';
     ProductCardComponent,
     CommonModule,
     PopularProductsComponent,
+    SliderComponent,
   ],
 })
 export class HomepageComponent implements OnInit {

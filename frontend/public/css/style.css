@@ -218,30 +218,42 @@ a:hover, a:focus {
       BTN STYLE
 ========================================================*/
 .btn {
-	border: none;
-	color: #fff;
-	display: inline-block;
-	padding: 15px 40px;
-	text-transform: uppercase;
-	font-weight: 600;
-	font-size: 14px;
-	border-radius: 0px;
-	font-family: 'Poppins', sans-serif;
-	background: #2d3a4b;
-	position: relative;
-	z-index: 1;
+    border: none;
+    color: #fff;
+    display: inline-block;
+    padding: 15px 40px;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 10px;
+    font-family: 'Poppins', sans-serif;
+    background: #2d3a4b;
+    position: relative;
+    z-index: 1;
+    transition: all 0.2s ease-in-out !important; 
 }
+
 .btn:hover {
-	background: #ffe115;
-	color: #2d3a4b;
+    background: #ffe115;
+    color: #2d3a4b;
 }
+
+.btn:active {
+    transform: scale(0.95);
+}
+
+.btn.wished {
+    background: #ffe115
+    color: #e53935;
+}
+
 .btn-inverse {
-	background: #ffe115;
-	color: #2d3a4b;
+    background: #ffe115;
+    color: #2d3a4b;
 }
 .btn-inverse:hover {
-	background: #2d3a4b;
-	color: #fff;
+    background: #2d3a4b;
+    color: #fff;
 }
 .btn-white {
 	background: #fff;
@@ -1425,7 +1437,7 @@ header .is-sticky .sticky .user-basket .dropdown-menu {
 .simple-head {
 	position: relative;
 	min-height: 800px;
-	background: #f1eff4 url(../images/slide-bg-1.png) bottom right no-repeat;
+	/* background: #f1eff4 url(/images/slider-1.png) bottom right no-repeat; */
 }
 .simple-head .position-center-center {
 	width: 100%;

@@ -40,6 +40,12 @@ export class SidebarComponent {
         { icon: 'heroArchiveBox', label: 'Products', route: '/admin/products', module: 'products' },
       ],
     },
+    {
+      icon: 'heroCube',
+      label: 'Articles',
+      route: '/admin/articles',
+      module: 'articles',
+    },
     { icon: 'heroUsers', label: 'Staff', route: '/admin/staffs', module: 'staffs' },
     { icon: 'heroShieldCheck', label: 'Permissions', route: '/admin/roles', module: 'roles' },
     { icon: 'heroUser', label: 'Users', route: '/admin/users', module: 'users' },

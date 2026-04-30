@@ -7,6 +7,8 @@ import { ContactModule } from '../admin/contact/contact.module';
 import { ClientCartModule } from './cart/client-cart.module';
 import { ClientCartItemModule } from './cart-item/client-cart-item.module';
 import { ClientCheckoutModule } from './checkout/checkout.module';
+import { ClientArticlesModule } from './articles/article.module';
+import { ClientFeedbackModule } from './feedbacks/feedback.module';
 
 import { OrderRefundModule } from './order-refunds/order-refund.module';
 @Module({
@@ -20,6 +22,8 @@ import { OrderRefundModule } from './order-refunds/order-refund.module';
     ClientCartItemModule,
     OrderRefundModule,
     ClientCheckoutModule,
+    ClientArticlesModule,
+    ClientFeedbackModule,
   ],
   exports: [AuthModule],
 })

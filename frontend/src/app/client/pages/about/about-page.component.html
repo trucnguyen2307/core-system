@@ -11,18 +11,51 @@
 </section>
 
 <div id="content">
-<app-section-history></app-section-history>
-<app-section-team></app-section-team>
-<app-section-facts></app-section-facts>
+<!-- KHI ADMIN TẠO BÀI VIẾT TYPE = "ABOUT" THÌ KHU VỰC NÀY MỚI HIỆN -->
+  <section *ngIf="aboutArticle() as about" class="history-block padding-top-100 padding-bottom-100">
+    <div class="container">
+      <div class="row">
+        <!-- Nếu có ảnh thì chia cột 50/50, không có thì chữ chiếm 100% -->
+        <div [class]="about.image ? 'col-xs-12 col-md-6' : 'col-xs-12'">
+          <div class="heading-block">
+            <!-- Đổ Tên bài viết (Ví dụ: A Brief History of the BoShop) -->
+            <h2>{{ about.name }}</h2> 
+          </div>
+          <!-- Đổ Nội dung bài viết (Dùng innerHTML để giữ nguyên thẻ <p>, <b> từ editor) -->
+          <div [innerHTML]="about.description"></div>
+        </div>
+
+        <!-- Render ảnh nếu admin có up ảnh -->
+        <div *ngIf="about.image" class="col-xs-12 col-md-6">
+          <img [src]="about.image" alt="{{ about.name }}" class="img-responsive">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KHI ADMIN TẠO CÁC BÀI VIẾT TYPE = "TIMELINE" THÌ KHU VỰC NÀY SẼ HIỆN -->
+  <section *ngIf="timelineArticles().length > 0" class="timeline-block padding-bottom-100">
+    <div class="container">
+      <!-- Lặp qua từng bài viết timeline để vẽ các cột mốc -->
+      <div *ngFor="let timeline of timelineArticles()" class="timeline-item">
+        <h4 class="timeline-title">{{ timeline.name }}</h4> <!-- Ví dụ: 1950 - 1999 -->
+        <div [innerHTML]="timeline.description"></div> <!-- Mô tả của cột mốc đó -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Các section tĩnh cũ của bạn -->
+  <app-section-team></app-section-team>
+  <app-section-facts></app-section-facts>
 
 
   <section class="clients-img padding-top-100 padding-bottom-100">
     <div class="container">
       <ul class="row">
-        <li> <img src="assets/images/c-img-1.png" alt="" ></li>
-        <li> <img src="assets/images/c-img-2.png" alt="" ></li>
-        <li> <img src="assets/images/c-img-3.png" alt="" ></li>
-        <li> <img src="assets/images/c-img-4.png" alt="" ></li>
+        <li> <img src="/images/c-img-1.jpg" alt="" ></li>
+        <li> <img src="/images/c-img-2.jpg" alt="" ></li>
+        <li> <img src="/images/c-img-3.jpg" alt="" ></li>
+        <li> <img src="/images/c-img-4.jpg" alt="" ></li>
       </ul>
     </div>
   </section>

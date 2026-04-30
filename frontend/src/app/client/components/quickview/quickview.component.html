@@ -38,12 +38,12 @@
             </div>
             <a
               href="javascript:void(0);"
-              class="btn btn-inverse me-2"
+              class="btn me-2"
               (click)="onToggleWishlist($event)"
-              [ngClass]="{ 'active-heart': checkIsWished() }"
+              [ngClass]="{ 'wished': checkIsWished() }"
               [title]="checkIsWished() ? 'Xóa khỏi yêu thích' : 'Thêm vào yêu thích'"
             >
-              <i [class]="checkIsWished() ? 'fa fa-heart' : 'icon-heart'"></i>
+              <i [ngClass]="checkIsWished() ? 'fa fa-heart' : 'icon-heart'"></i>
             </a>
             <a href="javascript:void(0);" class="btn btn-primary">ADD TO CART </a>
           </div>

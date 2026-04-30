@@ -1,0 +1,67 @@
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { BaseService } from 'src/common/base/base.service';
+import { Feedback } from 'src/modules/admin/feedbacks/feedback.entity';
+import { OrderItem } from 'src/modules/admin/order-item/order-items.entity';
+import { Repository } from 'typeorm';
+
+@Injectable()
+export class ClientFeedbackService extends BaseService<Feedback, number> {
+  constructor(
+    @InjectRepository(Feedback)
+    protected readonly feedbackRepository: Repository<Feedback>,
+
+    @InjectRepository(OrderItem)
+    private readonly orderItemRepository: Repository<OrderItem>,
+  ) {
+    super(feedbackRepository);
+  }
+
+  async createForUser(
+    userId: string,
+    dto: {
+      product_id: number;
+      rating: number;
+      comment?: string;
+      images?: string[];
+    },
+  ): Promise<Feedback> {
+    const productId = Number(dto.product_id);
+    const rating = Number(dto.rating);
+
+    if (!Number.isInteger(productId)) {
+      throw new BadRequestException('Product is required');
+    }
+
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new BadRequestException('Rating must be between 1 and 5');
+    }
+
+    const orderItem = await this.orderItemRepository
+      .createQueryBuilder('orderItem')
+      .innerJoin('orderItem.order', 'customerOrder')
+      .leftJoin('orderItem.feedbacks', 'feedback')
+      .where('customerOrder.user_id = :userId', { userId })
+      .andWhere('orderItem.product_id = :productId', { productId })
+      .andWhere('feedback.id IS NULL')
+      .orderBy('customerOrder.createdAt', 'DESC')
+      .getOne();
+
+    if (!orderItem) {
+      throw new BadRequestException(
+        'You need to buy this product before reviewing it',
+      );
+    }
+
+    const feedback = this.feedbackRepository.create({
+      product_id: productId,
+      order_item_id: orderItem.id,
+      user_id: userId as any,
+      rating,
+      comment: dto.comment,
+      images: dto.images || [],
+    });
+
+    return this.feedbackRepository.save(feedback);
+  }
+}

@@ -1,0 +1,10 @@
+<app-table-list
+  [breadcrumbs]="[{ label: 'Dashboard', link: '/admin' }, { label: 'Articles' }]"
+  [title]="'Article Management'"
+  [searchPlaceholder]="'Search by article name ...'"
+  [subtitle]="'Manage your pages, news, and timeline content'"
+  [columns]="articleColumns"
+  [fetch]="listArticles"
+  (actionClick)="handleTableAction($event)"
+>
+</app-table-list>

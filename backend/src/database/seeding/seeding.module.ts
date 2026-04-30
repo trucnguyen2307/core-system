@@ -34,6 +34,8 @@ import { CartSeed } from './seeds/cart.seed';
 import { Payment } from 'src/modules/admin/payment/payment.entity';
 import { OrderRefund } from 'src/modules/admin/order-refunds/order-refund.entity';
 import { Feedback } from 'src/modules/admin/feedbacks/feedback.entity';
+import { Article } from 'src/modules/admin/articles/entities/article.entity';
+import { ArticleSeed } from './seeds/article.seed';
 
 @Module({
   imports: [
@@ -55,6 +57,7 @@ import { Feedback } from 'src/modules/admin/feedbacks/feedback.entity';
       Payment,
       OrderRefund,
       Feedback,
+      Article,
     ]),
     DiscoveryModule,
     RolesModule,
@@ -76,6 +79,7 @@ import { Feedback } from 'src/modules/admin/feedbacks/feedback.entity';
     PaymentMethodsSeed,
     CartSeed,
     CartItemSeed,
+    ArticleSeed,
   ],
 })
 export class SeedingModule {}

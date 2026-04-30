@@ -1,13 +1,20 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GenericFormComponent } from '@admin/components/generic-form/generic-form';
 import { GenericFormField } from '@admin/components/generic-form/model/generic-form.interface';
 import Swal from 'sweetalert2';
 import { ProductService } from '../service/product.service';
-import { Product } from '../model/product.model';
+import { Product, ProductImage } from '../model/product.model';
 import { CategoryService } from '@admin/pages/categories/service/category.service';
+import { ProductImageService } from '../service/product-image.service';
+import { finalize, forkJoin, of, switchMap } from 'rxjs';
+
+interface PendingProductImage {
+  file: File;
+  previewUrl: string;
+}
 
 @Component({
   selector: 'app-product-detail',
@@ -15,9 +22,10 @@ import { CategoryService } from '@admin/pages/categories/service/category.servic
   imports: [CommonModule, ReactiveFormsModule, GenericFormComponent],
   templateUrl: './product_detail.html',
 })
-export class ProductDetail {
+export class ProductDetail implements OnDestroy {
   private fb = inject(FormBuilder);
   private productService = inject(ProductService);
+  private productImageService = inject(ProductImageService);
   private categoryService = inject(CategoryService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -27,6 +35,8 @@ export class ProductDetail {
   productId = signal<number | null>(null);
 
   categories = signal<any[]>([]);
+  existingProductImages = signal<ProductImage[]>([]);
+  pendingProductImages = signal<PendingProductImage[]>([]);
 
   private readonly formModelDefaults = {
     product_code: '',
@@ -118,6 +128,7 @@ export class ProductDetail {
       this.isEdit.set(true);
       this.productId.set(Number(id));
       this.loadProductData(Number(id));
+      this.loadProductImages(Number(id));
     }
   }
 
@@ -142,6 +153,74 @@ export class ProductDetail {
           category_id: res.category_id ?? null,
         });
       },
+    });
+  }
+
+  private loadProductImages(productId: number) {
+    this.productImageService.paginate({ page: 1, limit: 100, product_id: productId }).subscribe({
+      next: (res) => {
+        this.existingProductImages.set(res.data || []);
+      },
+    });
+  }
+
+  onGalleryFilesChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files || []);
+
+    if (!files.length) return;
+
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const maxSize = 4 * 1024 * 1024;
+
+    const invalidFile = files.find(
+      (file) => !allowedTypes.includes(file.type) || file.size > maxSize,
+    );
+
+    if (invalidFile) {
+      Swal.fire('Error', 'Gallery images must be JPG, JPEG, PNG, WEBP and less than 4MB', 'error');
+      input.value = '';
+      return;
+    }
+
+    const nextImages = files.map((file) => ({
+      file,
+      previewUrl: URL.createObjectURL(file),
+    }));
+
+    this.pendingProductImages.update((current) => [...current, ...nextImages]);
+    input.value = '';
+  }
+
+  removePendingImage(index: number) {
+    const image = this.pendingProductImages()[index];
+    if (image) URL.revokeObjectURL(image.previewUrl);
+
+    this.pendingProductImages.update((current) => current.filter((_, i) => i !== index));
+  }
+
+  removeExistingImage(image: ProductImage) {
+    Swal.fire({
+      title: 'Delete image?',
+      text: 'This product gallery image will be removed.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Delete',
+      cancelButtonText: 'Cancel',
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+
+      this.productImageService.remove(image.id).subscribe({
+        next: () => {
+          this.existingProductImages.update((current) =>
+            current.filter((item) => item.id !== image.id),
+          );
+          Swal.fire('Deleted', 'Product image removed successfully', 'success');
+        },
+        error: (err) => {
+          Swal.fire('Error', err.error?.message || 'Could not delete image', 'error');
+        },
+      });
     });
   }
 
@@ -181,20 +260,48 @@ export class ProductDetail {
       ? this.productService.edit(this.productId()!, body)
       : this.productService.add(body);
 
-    request$.subscribe({
-      next: () => {
-        this.loading.set(false);
-        Swal.fire('Success', 'Product saved successfully', 'success');
-        this.router.navigate(['/admin/products']);
-      },
-      error: (err) => {
-        this.loading.set(false);
-        Swal.fire('Error', err.error?.message || 'Something went wrong', 'error');
-      },
+    request$
+      .pipe(
+        switchMap((res: any) => {
+          const savedProduct = res?.data ?? res;
+          const productId = this.productId() ?? savedProduct?.id;
+          return this.uploadPendingProductImages(productId);
+        }),
+        finalize(() => this.loading.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          Swal.fire('Success', 'Product saved successfully', 'success');
+          this.router.navigate(['/admin/products']);
+        },
+        error: (err) => {
+          Swal.fire('Error', err.error?.message || 'Something went wrong', 'error');
+        },
+      });
+  }
+
+  private uploadPendingProductImages(productId: number | null | undefined) {
+    const images = this.pendingProductImages();
+
+    if (!productId || images.length === 0) {
+      return of([]);
+    }
+
+    const requests = images.map((image) => {
+      const formData = new FormData();
+      formData.append('product_id', String(productId));
+      formData.append('image_url', image.file);
+      return this.productImageService.add(formData);
     });
+
+    return forkJoin(requests);
   }
 
   onCancel() {
     this.router.navigate(['/admin/products']);
+  }
+
+  ngOnDestroy() {
+    this.pendingProductImages().forEach((image) => URL.revokeObjectURL(image.previewUrl));
   }
 }

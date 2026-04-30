@@ -12,6 +12,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { Product } from '@admin/pages/products/model/product.model';
 import { WishlistService } from '@client/services/wishtlist.service';
+import { toast } from 'ngx-sonner';
 
 @Component({
   selector: 'app-quickview',
@@ -54,7 +55,17 @@ export class QuickViewComponent implements OnInit, OnDestroy {
   onToggleWishlist(event: Event) {
     event.preventDefault();
     if (this.product) {
+      const isAlreadyWished = this.checkIsWished();
       this.wishlistService.toggleWishlist(this.product);
+      if (isAlreadyWished) {
+        toast.info('Đã xóa khỏi danh sách yêu thích', {
+          description: this.product.name,
+        });
+      } else {
+        toast.success('Đã thêm vào danh sách yêu thích!', {
+          description: this.product.name,
+        });
+      }
     }
   }
 
