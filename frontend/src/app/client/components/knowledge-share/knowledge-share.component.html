@@ -1,0 +1,51 @@
+<section class="light-gray-bg padding-top-100 padding-bottom-80 knowledge-slider-section">
+  <div class="container-full">
+    <div class="heading text-center">
+      <h4>Knowledge Share</h4>
+      <span>Insights, care notes, and stories selected for our community.</span>
+    </div>
+
+    <div class="knowledge-share">
+      @if (blogs().length > 3) {
+        <button class="knowledge-slider-btn prev-btn" type="button" (click)="scrollLeft()" aria-label="Previous blogs">
+          &#10094;
+        </button>
+        <button class="knowledge-slider-btn next-btn" type="button" (click)="scrollRight()" aria-label="Next blogs">
+          &#10095;
+        </button>
+      }
+
+      <ul class="knowledge-slider-container" #sliderContainer>
+        @for (blog of blogs(); track blog.id) {
+          <li class="knowledge-slider-item">
+            <div class="img-por">
+              <img [src]="getImageUrl(blog)" [alt]="blog.title" />
+            </div>
+            <article>
+              <div class="date">
+                <span class="huge">{{ getDay(blog) }}</span>
+                <span>{{ getMonth(blog) }}</span>
+              </div>
+              <div class="com-sec">
+                <span>
+                  By:
+                  <strong><a href="#." (click)="$event.preventDefault()">{{ getAuthorName(blog) }}</a></strong>
+                </span>
+              </div>
+              <div class="clearfix"></div>
+              <a href="#." class="b-tittle" (click)="$event.preventDefault()">{{ blog.title }}</a>
+              <p>
+                {{ blog.description }}
+                <a href="#." (click)="$event.preventDefault()">Read more</a>
+              </p>
+            </article>
+          </li>
+        } @empty {
+          <li class="knowledge-slider-empty text-center py-5">
+            <p>{{ isLoading() ? 'Loading knowledge share...' : 'No blog posts available.' }}</p>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

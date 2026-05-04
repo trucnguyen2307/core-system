@@ -19,6 +19,7 @@ import { NotificationModule } from './notifications/notification.module';
 import { FeedbackModule } from './feedbacks/feedback.module';
 import { ArticlesModule } from './articles/article.module';
 import { ProductImagesModule } from './product-images/product-images.module';
+import { BlogsModule } from './blogs/blog.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { ProductImagesModule } from './product-images/product-images.module';
     NotificationModule,
     FeedbackModule,
     ArticlesModule,
+    BlogsModule,
     ProductImagesModule,
   ],
   exports: [

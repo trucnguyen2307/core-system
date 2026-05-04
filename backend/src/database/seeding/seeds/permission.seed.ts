@@ -18,6 +18,7 @@ import { OrderRefundController } from 'src/modules/admin/order-refunds/order-ref
 import { FeedbackController } from 'src/modules/admin/feedbacks/feedback.controller';
 import { ArticlesController } from 'src/modules/admin/articles/article.controller';
 import { ProductImagesController } from 'src/modules/admin/product-images/product-images.controller';
+import { BlogsController } from 'src/modules/admin/blogs/blog.controller';
 
 const PERMISSIONS_METADATA_KEY = 'permissions';
 const ENTITY_METADATA_KEY = 'entity';
@@ -50,6 +51,7 @@ export class PermissionSeed {
       OrderRefundController,
       FeedbackController,
       ArticlesController,
+      BlogsController,
       ProductImagesController,
     ];
 
@@ -84,6 +86,7 @@ export class PermissionSeed {
       ORDER_REFUND: 'Order Refund',
       FEEDBACK: 'Feedback',
       ARTICLE: 'Article',
+      BLOG: 'Blog',
       PRODUCT_IMAGE: 'Product Image',
     };
 

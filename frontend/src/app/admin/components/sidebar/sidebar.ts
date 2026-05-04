@@ -46,6 +46,12 @@ export class SidebarComponent {
       route: '/admin/articles',
       module: 'articles',
     },
+    {
+      icon: 'heroPencilSquare',
+      label: 'Blogs',
+      route: '/admin/blogs',
+      module: 'blogs',
+    },
     { icon: 'heroUsers', label: 'Staff', route: '/admin/staffs', module: 'staffs' },
     { icon: 'heroShieldCheck', label: 'Permissions', route: '/admin/roles', module: 'roles' },
     { icon: 'heroUser', label: 'Users', route: '/admin/users', module: 'users' },

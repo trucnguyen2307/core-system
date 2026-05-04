@@ -6,15 +6,29 @@
       <h3 class="text-danger">Sản phẩm không tồn tại.</h3>
     </div>
 
-    <div *ngIf="product" class="row">
+    <div *ngIf="selectedProduct() as product" class="row">
       <div class="col-md-6">
-        <div class="images-slider">
+        <div class="images-slider quickview-gallery">
           <img
-            [src]="product.image_url"
+            [src]="mainImage()"
             [alt]="product.name"
-            class="img-fluid"
-            style="width: 100%; object-fit: cover"
+            class="img-fluid quickview-main-image"
           />
+
+          @if (galleryImages().length > 1) {
+            <div class="quickview-thumbnails">
+              @for (image of galleryImages(); track image) {
+                <button
+                  type="button"
+                  class="quickview-thumb"
+                  [class.active]="mainImage() === image"
+                  (click)="changeMainImage(image)"
+                >
+                  <img [src]="image" [alt]="product.name" />
+                </button>
+              }
+            </div>
+          }
         </div>
       </div>
 
@@ -24,28 +38,34 @@
           <h4 class="price mb-4">{{ product.price || 0 | currency: 'VND' }}</h4>
           <p>{{ product.description }}</p>
 
-          <div class="add-info d-flex align-items-center mt-4">
-            <div class="quantity d-flex me-3">
-              <button class="btn btn-outline-secondary" (click)="decreaseQty()">-</button>
+          <div class="quickview-actions">
+            <div class="quickview-quantity">
+              <button type="button" class="quickview-qty-btn" (click)="decreaseQty()">-</button>
               <input
                 type="number"
                 [value]="quantity()"
                 readonly
-                class="form-control qty text-center mx-1"
-                style="width: 70px"
+                class="quickview-qty-input"
               />
-              <button class="btn btn-outline-secondary" (click)="increaseQty()">+</button>
+              <button type="button" class="quickview-qty-btn" (click)="increaseQty()">+</button>
             </div>
             <a
               href="javascript:void(0);"
-              class="btn me-2"
+              class="btn quickview-wishlist-btn"
               (click)="onToggleWishlist($event)"
               [ngClass]="{ 'wished': checkIsWished() }"
               [title]="checkIsWished() ? 'Xóa khỏi yêu thích' : 'Thêm vào yêu thích'"
             >
               <i [ngClass]="checkIsWished() ? 'fa fa-heart' : 'icon-heart'"></i>
             </a>
-            <a href="javascript:void(0);" class="btn btn-primary">ADD TO CART </a>
+            <button
+              type="button"
+              class="btn quickview-add-btn"
+              [disabled]="isAddingToCart()"
+              (click)="addToCart()"
+            >
+              {{ isAddingToCart() ? 'ADDING...' : 'ADD TO CART' }}
+            </button>
           </div>
         </div>
       </div>

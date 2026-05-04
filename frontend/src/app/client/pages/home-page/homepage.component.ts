@@ -7,6 +7,7 @@ import { ProductCardComponent } from '@client/components/product-card/product-ca
 import { QuickViewService } from '@client/components/quickview/quickview.service';
 import { SliderComponent } from '@client/components/slider/slider.component';
 import { TestimonialComponent } from '@client/components/testimonial/testimonial.component';
+import { KnowledgeShareComponent } from '@client/components/knowledge-share/knowledge-share.component';
 import { ClientCategoryService } from '@client/services/categoryproduct.service';
 import { ClientProductService } from '@client/services/product.service';
 
@@ -21,6 +22,7 @@ import { ClientProductService } from '@client/services/product.service';
     CommonModule,
     PopularProductsComponent,
     SliderComponent,
+    KnowledgeShareComponent,
   ],
 })
 export class HomepageComponent implements OnInit {
