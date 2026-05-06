@@ -166,8 +166,8 @@ export class DeliveryList implements OnInit, OnDestroy {
         { value: DeliveryStatus.PICKED, label: 'Picked', class: 'text-indigo-500' },
         { value: DeliveryStatus.SHIPPING, label: 'Shipping', class: 'text-purple-500' },
         { value: DeliveryStatus.DELIVERED, label: 'Delivered', class: 'text-green-500' },
-        { value: DeliveryStatus.FAILED, label: 'Failed', class: 'text-red-500' },
-        { value: DeliveryStatus.CANCELLED, label: 'Cancelled', class: 'text-gray-500' },
+        { value: DeliveryStatus.FAILED, label: 'Failed', class: 'text-pink-500' },
+        { value: DeliveryStatus.CANCELLED, label: 'Cancelled', class: 'text-red-500' },
       ],
     },
     {
@@ -197,7 +197,8 @@ export class DeliveryList implements OnInit, OnDestroy {
           label: 'Delivered',
           color: 'bg-emerald-500',
         },
-        { key: 'failedAt', label: 'Failed', color: 'bg-red-500' },
+        { key: 'failedAt', label: 'Failed', color: 'bg-pink-500' },
+        { key: 'cancelledAt', label: 'Cancelled', color: 'bg-red-500' },
       ],
     },
     {

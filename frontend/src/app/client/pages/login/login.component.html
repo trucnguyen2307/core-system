@@ -9,7 +9,9 @@
               ? 'Verify OTP'
               : mode === 'forgot'
                 ? 'Recovery'
-                : 'Welcome'
+                : mode === 'reset'
+                  ? 'Security'
+                  : 'Welcome'
         }}
       </h3>
 
@@ -20,43 +22,32 @@
       <button
         type="button"
         (click)="mode = 'login'; forgotSent = false"
-        *ngIf="mode === 'otp' || mode === 'forgot'"
+        *ngIf="mode === 'otp' || mode === 'forgot' || mode === 'reset'"
       >
         Cancel & Login
       </button>
     </div>
 
     <div class="auth-form-panel">
-      <form
-        *ngIf="mode === 'login' || mode === 'signup'"
-        (ngSubmit)="mode === 'signup' ? signup() : login()"
-        autocomplete="on"
-      >
-        <h2>{{ mode === 'signup' ? 'Create Account' : 'Welcome Back' }}</h2>
-
-        <div class="auth-input-group" *ngIf="mode === 'signup'">
-          <input type="text" [(ngModel)]="fullName" name="fullName" placeholder="Full Name" />
-        </div>
-
+      <form *ngIf="mode === 'login'" (ngSubmit)="login()">
+        <h2>Welcome Back</h2>
         <div class="auth-input-group">
-          <input type="email" [(ngModel)]="email" name="email" placeholder="Email Address" />
+          <input
+            type="email"
+            [(ngModel)]="email"
+            name="loginEmail"
+            placeholder="Email Address"
+            autocomplete="email"
+          />
         </div>
-
-        <div class="auth-input-group" *ngIf="mode === 'signup'">
-          <input type="text" [(ngModel)]="phone" name="phone" placeholder="Phone Number" />
-        </div>
-
-        <div class="auth-input-group" *ngIf="mode === 'signup'">
-          <input type="text" [(ngModel)]="address" name="address" placeholder="Address" />
-        </div>
-
         <div class="auth-input-group" style="position: relative">
           <input
             [type]="showPassword ? 'text' : 'password'"
             [(ngModel)]="password"
-            name="password"
+            name="loginPass"
             placeholder="Password"
-            style="padding-right: 40px; width: 100%"
+            autocomplete="current-password"
+            style="width: 100%; padding-right: 40px"
           />
           <i
             class="fa"
@@ -72,10 +63,8 @@
             "
           ></i>
         </div>
-
         <div
-          *ngIf="mode === 'login'"
-          (click)="mode = 'forgot'; forgotSent = false"
+          (click)="mode = 'forgot'"
           style="
             text-align: right;
             font-size: 12px;
@@ -88,119 +77,154 @@
         >
           Forgot password?
         </div>
-
-        <div class="auth-input-group" *ngIf="mode === 'signup'" style="position: relative">
-          <input
-            [type]="showPassword ? 'text' : 'password'"
-            [(ngModel)]="confirmPassword"
-            name="confirmPassword"
-            placeholder="Confirm Password"
-            style="padding-right: 40px; width: 100%"
-          />
-          <i
-            class="fa"
-            [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"
-            (click)="showPassword = !showPassword"
-            style="
-              position: absolute;
-              right: 15px;
-              top: 50%;
-              transform: translateY(-50%);
-              cursor: pointer;
-              color: #64748b;
-            "
-          ></i>
-        </div>
-
         <button type="submit" class="auth-btn-primary" [disabled]="loading">
-          {{ loading ? 'Processing...' : mode === 'signup' ? 'REGISTER NOW' : 'LOGIN' }}
+          {{ loading ? 'Processing...' : 'LOGIN' }}
         </button>
       </form>
 
-      <form *ngIf="mode === 'forgot'" (ngSubmit)="forgotPassword()">
-        <h2>Reset Password</h2>
-
-        <ng-container *ngIf="forgotSent; else forgotForm">
-          <div style="text-align: center; padding: 20px 0">
-            <div style="font-size: 48px; margin-bottom: 16px">📧</div>
-            <p style="font-size: 14px; color: #111827; font-weight: 600; margin-bottom: 8px">
-              Check your inbox
-            </p>
-            <p style="font-size: 13px; color: #64748b; line-height: 1.6; margin-bottom: 24px">
-              A password reset link has been sent to <b>{{ email }}</b
-              >.<br />
-              The link is valid for <b>15 minutes</b>.
-            </p>
-            <p
-              (click)="mode = 'login'; forgotSent = false"
-              style="cursor: pointer; font-size: 12px; text-decoration: underline; color: #64748b"
-            >
-              Back to Login
-            </p>
-          </div>
-        </ng-container>
-
-        <ng-template #forgotForm>
-          <p style="font-size: 12px; color: #64748b; margin-bottom: 20px">
-            Enter your email and we'll send you a reset link.
-          </p>
-
-          <div class="auth-input-group">
-            <input type="email" [(ngModel)]="email" name="email" placeholder="Email Address" />
-          </div>
-
-          <button type="submit" class="auth-btn-primary" [disabled]="loading">
-            {{ loading ? 'Sending...' : 'SEND RESET LINK' }}
-          </button>
-
-          <p
-            (click)="mode = 'login'"
-            style="
-              cursor: pointer;
-              font-size: 12px;
-              margin-top: 15px;
-              text-decoration: underline;
-              text-align: center;
-            "
-          >
-            Back to Login
-          </p>
-        </ng-template>
+      <form *ngIf="mode === 'signup'" (ngSubmit)="signup()">
+        <h2>Create Account</h2>
+        <div class="auth-input-group">
+          <input
+            type="text"
+            [(ngModel)]="fullName"
+            name="regFullName"
+            placeholder="Full Name"
+            autocomplete="name"
+          />
+        </div>
+        <div class="auth-input-group">
+          <input
+            type="email"
+            [(ngModel)]="email"
+            name="regEmail"
+            placeholder="Email Address"
+            autocomplete="email"
+          />
+        </div>
+        <div class="auth-input-group">
+          <input
+            type="text"
+            [(ngModel)]="phone"
+            name="regPhone"
+            placeholder="Phone Number"
+            autocomplete="tel"
+          />
+        </div>
+        <div class="auth-input-group">
+          <input
+            type="text"
+            [(ngModel)]="address"
+            name="regAddress"
+            placeholder="Address"
+            autocomplete="street-address"
+          />
+        </div>
+        <div class="auth-input-group">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="password"
+            name="regPass"
+            placeholder="Password"
+            autocomplete="new-password"
+          />
+        </div>
+        <div class="auth-input-group">
+          <input
+            type="password"
+            [(ngModel)]="confirmPassword"
+            name="regConfirm"
+            placeholder="Confirm Password"
+            autocomplete="new-password"
+          />
+        </div>
+        <button type="submit" class="auth-btn-primary" [disabled]="loading">
+          {{ loading ? 'Processing...' : 'REGISTER NOW' }}
+        </button>
       </form>
 
-      <form *ngIf="mode === 'otp'" (ngSubmit)="verifyOtp()" class="otp-box">
+      <form *ngIf="mode === 'otp'" (ngSubmit)="verifyOtp()">
         <h2>Verify OTP</h2>
         <p style="font-size: 12px; color: #64748b; margin-bottom: 20px">
-          OTP has been sent to: <b>{{ pendingEmail || email }}</b>
+          Code sent to: <b>{{ pendingEmail || email }}</b>
         </p>
-
         <div class="auth-input-group">
           <input
             type="text"
             [(ngModel)]="otp"
-            name="otp"
-            placeholder="Enter OTP"
+            name="otpCode"
+            placeholder="000000"
             maxlength="6"
-            style="text-align: center; font-size: 22px; letter-spacing: 5px"
+            autocomplete="one-time-code"
+            style="text-align: center; font-size: 24px; letter-spacing: 6px"
           />
         </div>
-
-        <button type="submit" class="auth-btn-primary" [disabled]="loading">
-          {{ loading ? 'Verifying...' : 'VERIFY NOW' }}
-        </button>
-
+        <button type="submit" class="auth-btn-primary" [disabled]="loading">VERIFY NOW</button>
         <p
+          (click)="resendOtp()"
           style="
             cursor: pointer;
+            text-align: center;
+            text-decoration: underline;
             font-size: 12px;
             margin-top: 15px;
-            text-decoration: underline;
-            text-align: center;
+            color: #64748b;
           "
-          (click)="resendOtp()"
         >
           Resend OTP
         </p>
+      </form>
+
+      <form *ngIf="mode === 'forgot'" (ngSubmit)="forgotPassword()">
+        <h2>Recovery</h2>
+        <ng-container *ngIf="!forgotSent; else sentMessage">
+          <p style="font-size: 12px; color: #64748b; margin-bottom: 20px">
+            Enter email to receive reset link.
+          </p>
+          <div class="auth-input-group">
+            <input
+              type="email"
+              [(ngModel)]="email"
+              name="forgotEmail"
+              placeholder="Email Address"
+              autocomplete="email"
+            />
+          </div>
+          <button type="submit" class="auth-btn-primary" [disabled]="loading">SEND LINK</button>
+        </ng-container>
+        <ng-template #sentMessage>
+          <div style="text-align: center; padding: 20px 0">
+            <p style="font-size: 13px; color: #64748b; line-height: 1.6">
+              Check <b>{{ email }}</b> for the reset link.
+            </p>
+          </div>
+        </ng-template>
+      </form>
+
+      <form *ngIf="mode === 'reset'" (ngSubmit)="resetPassword()">
+        <h2>New Password</h2>
+        <p style="font-size: 12px; color: #64748b; margin-bottom: 20px">
+          Resetting for: <b>{{ email }}</b>
+        </p>
+        <div class="auth-input-group">
+          <input
+            type="password"
+            [(ngModel)]="password"
+            name="resetPass"
+            placeholder="New Password"
+            autocomplete="new-password"
+          />
+        </div>
+        <div class="auth-input-group">
+          <input
+            type="password"
+            [(ngModel)]="confirmPassword"
+            name="resetConfirm"
+            placeholder="Confirm Password"
+            autocomplete="new-password"
+          />
+        </div>
+        <button type="submit" class="auth-btn-primary" [disabled]="loading">UPDATE PASSWORD</button>
       </form>
     </div>
   </div>

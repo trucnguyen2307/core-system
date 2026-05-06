@@ -1,32 +1,5 @@
 <div class="profile-page-container" *ngIf="authService.currentUser() as user">
   <div class="profile-wrapper">
-    <!-- Sidebar -->
-    <aside class="profile-sidebar">
-      <div class="sidebar-avatar-block">
-        <div class="sidebar-avatar">
-          <img
-            *ngIf="avatarPreview() || user.avatar"
-            [src]="avatarPreview() || 'http://localhost:3000' + '/' + user.avatar"
-            alt="avatar"
-          />
-          <div *ngIf="!avatarPreview() && !user.avatar" class="sidebar-initials">
-            {{ authService.getInitials(user.fullName || user.name) }}
-          </div>
-        </div>
-        <p class="sidebar-name">{{ user.fullName || user.name }}</p>
-        <p class="sidebar-email">{{ user.email }}</p>
-      </div>
-
-      <nav class="side-nav">
-        <a class="nav-item active">My Profile</a>
-        <a class="nav-item">Order History</a>
-        <a class="nav-item">Addresses</a>
-      </nav>
-
-      <button (click)="logout()" class="logout-btn">Sign Out</button>
-    </aside>
-
-    <!-- Main -->
     <main class="profile-main">
       <div class="content-card">
         <div class="card-header">
@@ -34,7 +7,6 @@
           <p>Manage your personal information and account security</p>
         </div>
 
-        <!-- Avatar upload section -->
         <div class="avatar-upload-section">
           <div class="avatar-frame" (click)="fileInput.click()">
             <img
@@ -54,7 +26,6 @@
           <p class="avatar-hint">Click to upload &bull; Max 4MB</p>
         </div>
 
-        <!-- Info form -->
         <form class="profile-form" (ngSubmit)="saveProfile()">
           <div class="form-grid">
             <div class="field-group full-width">
@@ -93,7 +64,6 @@
             </div>
           </div>
 
-          <!-- Password change toggle -->
           <div class="password-section">
             <button
               type="button"
