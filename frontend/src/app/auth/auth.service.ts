@@ -162,6 +162,11 @@ export class AuthService {
 
   getInitials(name: string | undefined): string {
     if (!name) return 'U';
-    return name.split(' ').map((n) => n[0]).join('').toUpperCase().substring(0, 2);
+    return name
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .substring(0, 2);
   }
 }

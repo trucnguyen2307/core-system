@@ -47,6 +47,7 @@ export class ClientProductsController {
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.clientProductsService.findOne({
       where: { id: id },
+      relations: ['category', 'product_images'],
     });
   }
 }

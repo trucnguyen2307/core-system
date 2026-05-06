@@ -1,0 +1,21 @@
+<app-generic-form
+  [title]="
+    isEdit() ? (isViewMode() ? 'Article Detail' : 'Update Article') : 'Create New Article'
+  "
+  [subtitle]="
+    isEdit()
+      ? 'View or update information for this article'
+      : 'Fill in the information to publish a new article'
+  "
+  [fields]="fields()"
+  [form]="form"
+  [loading]="loading()"
+  [breadcrumbs]="[
+    { label: 'Dashboard', link: '/admin/dashboard' },
+    { label: 'Articles', link: '/admin/articles' },
+    { label: isEdit() ? (isViewMode() ? 'Detail' : 'Edit') : 'Create' }
+  ]"
+  (submitted)="onSubmit($event)"
+  (canceled)="onCancel()"
+>
+</app-generic-form>

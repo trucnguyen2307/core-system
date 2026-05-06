@@ -1,0 +1,26 @@
+<div class="slider-wrapper">
+  @for (slide of slides; track slide.id; let i = $index) {
+    <section 
+      class="simple-head" 
+      [style.display]="i === currentIndex ? 'block' : 'none'"
+      data-stellar-background-ratio="0.5" 
+      [style.background]="'#f1eff4 url(' + slide.image + ') bottom right no-repeat'"
+    >
+      <div class="position-center-center">
+        <div class="container-full">
+          <div class="text-left col-lg-8 no-padding">
+            <span class="price"><small>$</small>{{ slide.price }}</span>
+            <h4>{{ slide.subtitle }}</h4>
+            <h1 class="extra-huge-text">{{ slide.title }}</h1>
+            <div class="text-btn">
+              <a href="#." class="btn btn-inverse margin-top-40">SHOP NOW</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  <button class="slider-arrow prev-arrow" (click)="prevSlide()">&#10094;</button>
+  <button class="slider-arrow next-arrow" (click)="nextSlide()">&#10095;</button>
+</div>

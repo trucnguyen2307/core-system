@@ -1,90 +1,197 @@
 <app-breadcrumb [title]="product()?.name || 'Loading...'" [items]="breadcrumbData()"></app-breadcrumb>
 
-<div id="content"> 
-  
+<div id="content">
   @if (isLoading()) {
     <div class="container text-center padding-top-100 padding-bottom-100">
-      <h3>Đang tải dữ liệu sản phẩm...</h3>
+      <h3>Loading product...</h3>
     </div>
   } @else if (product()) {
     <section class="padding-top-100 padding-bottom-100">
-      <div class="container"> 
-        
+      <div class="container">
         <div class="shop-detail">
-          <div class="row"> 
-            
-            <div class="col-md-7"> 
+          <div class="row">
+            <div class="col-md-7">
               <div class="main-img text-center margin-bottom-20">
-                <img class="img-responsive" [src]="mainImage()" [alt]="product()?.name" style="width: 100%; max-height: 500px; object-fit: contain;">
+                <img
+                  class="img-responsive"
+                  [src]="mainImage()"
+                  [alt]="product()?.name"
+                  style="width: 100%; max-height: 500px; object-fit: contain;">
               </div>
-              
+
               <div class="thumbnails row">
-                <div class="col-xs-3 col-md-3 cursor-pointer" (click)="changeMainImage(product()?.image_url || '')">
-                  <img class="img-responsive thumbnail" [src]="product()?.image_url" alt="">
-                </div>
-                </div>
+                @for (image of galleryImages(); track image) {
+                  <div class="col-xs-3 col-md-3 cursor-pointer" (click)="changeMainImage(image)">
+                    <img
+                      class="img-responsive thumbnail"
+                      [class.active]="mainImage() === image"
+                      [src]="image"
+                      [alt]="product()?.name || 'Product image'"
+                      style="height: 105px; width: 100%; object-fit: cover;">
+                  </div>
+                }
+              </div>
             </div>
-            
+
             <div class="col-md-5">
               <h4>{{ product()?.name }}</h4>
               <div class="rating-strs">
                 <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-half-o"></i>
               </div>
-              <span class="price"><small>VNĐ </small>{{ product()?.price | number:'1.0-0' }}</span>
-              
+              <span class="price"><small>VND </small>{{ product()?.price | number:'1.0-0' }}</span>
+
               <ul class="item-owner">
                 <li>Category:<span> <a href="javascript:void(0);">{{ product()?.category_id || 'N/A' }}</a></span></li>
               </ul>
-              
-              <p>Đây là mô tả ngắn của sản phẩm. Bạn có thể gọi trường short_description từ DB ra đây.</p>
-              
+
+              <p>This is short description for products.</p>
+
               <div class="some-info">
                 <ul class="row margin-top-30">
-                  <li class="col-sm-6"> 
+                  <li class="col-sm-6">
                     <div class="quinty">
                       <button type="button" class="quantity-left-minus" (click)="decreaseQty()"> <span>-</span> </button>
                       <input type="number" class="form-control input-number" [value]="quantity()" readonly>
                       <button type="button" class="quantity-right-plus" (click)="increaseQty()"> <span>+</span> </button>
                     </div>
                   </li>
-                  
+
                   <li class="col-sm-6">
-                    <a href="javascript:void(0);" class="btn">THÊM VÀO GIỎ HÀNG</a>
+                    <button
+                      type="button"
+                      class="btn"
+                      [disabled]="isAddingToCart()"
+                      (click)="addToCart()">
+                      {{ isAddingToCart() ? 'ADDING...' : 'ADD TO CART' }}
+                    </button>
                   </li>
-                  
-                  <li class="col-sm-12"> 
-                    <a href="javascript:void(0);" class="like-us"><i class="icon-heart"></i> YÊU THÍCH</a> 
+
+                  <li class="col-sm-12">
+                    <button
+                      type="button"
+                      class="like-us"
+                      [class.wished]="isInWishlist()"
+                      (click)="toggleWishlist()">
+                      <i [class]="isInWishlist() ? 'fa fa-heart' : 'icon-heart'"></i>
+                      {{ isInWishlist() ? 'REMOVE FROM WISHLIST' : 'WISHLIST' }}
+                    </button>
                   </li>
                 </ul>
               </div>
             </div>
           </div>
         </div>
-        
-        <div class="item-decribe margin-top-50"> 
+
+        <div class="item-decribe margin-top-50">
           <ul class="nav nav-pills" role="tablist">
-            <li class="nav-item"> <a class="active nav-link" href="#descr" role="tab" data-toggle="pill">MÔ TẢ CHI TIẾT</a></li>
-            <li class="nav-item"><a class="nav-link" href="#review" role="tab" data-toggle="pill">ĐÁNH GIÁ (0)</a></li>
+            <li class="nav-item">
+              <button
+                type="button"
+                class="nav-link"
+                [class.active]="activeTab() === 'description'"
+                (click)="setActiveTab('description')">
+                DESCRIPTION
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                type="button"
+                class="nav-link"
+                [class.active]="activeTab() === 'review'"
+                (click)="setActiveTab('review')">
+                REVIEW ({{ reviews().length }})
+              </button>
+            </li>
           </ul>
-          
-          <div class="tab-content"> 
-            <div role="tabpanel" class="tab-pane active" id="descr">
-              <div [innerHTML]="product()?.description || 'Chưa có bài viết mô tả chi tiết cho sản phẩm này.'"></div>
+
+          <div class="tab-content">
+            <div
+              role="tabpanel"
+              class="tab-pane"
+              [class.active]="activeTab() === 'description'"
+              [class.fade]="activeTab() !== 'description'"
+              id="descr">
+              <div [innerHTML]="product()?.description || 'No product description yet.'"></div>
             </div>
-            
-            <div role="tabpanel" class="tab-pane fade" id="review">
-              <h6>CHƯA CÓ ĐÁNH GIÁ NÀO</h6>
-              <p>Hãy là người đầu tiên đánh giá sản phẩm này.</p>
+
+            <div
+              role="tabpanel"
+              class="tab-pane"
+              [class.active]="activeTab() === 'review'"
+              [class.fade]="activeTab() !== 'review'"
+              id="review">
+              <div class="review-list margin-bottom-30">
+                @if (reviews().length > 0) {
+                  @for (review of reviews(); track review.id) {
+                    <div class="review-item margin-bottom-20">
+                      <div class="rating-strs">
+                        @for (star of [1, 2, 3, 4, 5]; track star) {
+                          <i class="fa" [class.fa-star]="star <= review.rating" [class.fa-star-o]="star > review.rating"></i>
+                        }
+                      </div>
+                      <h6>{{ review.user?.fullName || 'Customer' }}</h6>
+                      <p>{{ review.comment || 'No review content.' }}</p>
+                    </div>
+                  }
+                } @else {
+                  <h6>No reviews yet</h6>
+                  <p>Be the first customer to review this product.</p>
+                }
+              </div>
+
+              <div class="review-form margin-top-30">
+                @if (authService.currentUser()) {
+                  <h6>Your Review</h6>
+
+                  <div class="rating-strs margin-bottom-15">
+                    @for (star of [1, 2, 3, 4, 5]; track star) {
+                      <button
+                        type="button"
+                        class="btn-link"
+                        style="border: 0; background: transparent; padding: 0 3px;"
+                        (click)="setReviewRating(star)">
+                        <i class="fa" [class.fa-star]="star <= reviewRating()" [class.fa-star-o]="star > reviewRating()"></i>
+                      </button>
+                    }
+                  </div>
+
+                  <textarea
+                    class="form-control"
+                    rows="4"
+                    placeholder="Input review"
+                    [ngModel]="reviewComment()"
+                    (ngModelChange)="reviewComment.set($event)">
+                  </textarea>
+
+                  @if (reviewMessage()) {
+                    <p class="text-success margin-top-10">{{ reviewMessage() }}</p>
+                  }
+
+                  @if (reviewError()) {
+                    <p class="text-danger margin-top-10">{{ reviewError() }}</p>
+                  }
+
+                  <button
+                    type="button"
+                    class="btn margin-top-20"
+                    [disabled]="isSubmittingReview()"
+                    (click)="submitReview()">
+                    {{ isSubmittingReview() ? 'Sending...' : 'Submit Review' }}
+                  </button>
+                } @else {
+                  <p>You must have to login in to rate product .</p>
+                  <a routerLink="/login" class="btn">LOGIN</a>
+                }
+              </div>
             </div>
           </div>
         </div>
-
       </div>
     </section>
   } @else {
     <div class="container text-center padding-top-100 padding-bottom-100">
-      <h3>Sản phẩm không tồn tại hoặc đã bị xóa.</h3>
-      <a routerLink="/product-category" class="btn margin-top-20">Quay lại Cửa hàng</a>
+      <h3>Your product not exist or delete.</h3>
+      <a routerLink="/product-category" class="btn margin-top-20">Return Shop</a>
     </div>
   }
 </div>

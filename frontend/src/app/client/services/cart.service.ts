@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { Observable, map, throwError } from 'rxjs';
+import { Observable, catchError, map, of, throwError } from 'rxjs';
 import { Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { BaseService } from '@core/services/base.service';
@@ -27,7 +27,15 @@ export class CartService extends BaseService {
   cartCount = signal<number>(0);
 
   getMyCart(): Observable<Cart> {
-    return this.http.get<Cart>(`${this.baseUrl}${this.cartBase}/my-cart`);
+    return this.http.get<Cart>(`${this.baseUrl}${this.cartBase}/my-cart`).pipe(
+      catchError((err) => {
+        if (err.status === 404) {
+          return of({ cart_items: [] } as unknown as Cart);
+        }
+
+        return throwError(() => err);
+      }),
+    );
   }
 
   addToCart(product_id: number, quantity: number): Observable<Cart> {

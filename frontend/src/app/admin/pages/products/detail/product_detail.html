@@ -16,4 +16,76 @@
   (submitted)="onSubmit($event)"
   (canceled)="onCancel()"
 >
+  <section class="pt-6">
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h3 class="text-sm font-bold text-gray-900 tracking-tight">Product Gallery</h3>
+          <p class="mt-1 text-xs text-gray-400">
+            Add extra product images for detail and gallery views.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="galleryInput.click()"
+          class="cursor-pointer px-4 py-2 rounded-md border border-gray-200 bg-white text-xs font-bold text-gray-700 transition-all hover:border-black hover:text-black"
+        >
+          Add Images
+        </button>
+
+        <input
+          #galleryInput
+          type="file"
+          multiple
+          accept="image/jpeg,image/jpg,image/png,image/webp"
+          class="hidden"
+          (change)="onGalleryFilesChange($event)"
+        />
+      </div>
+
+      @if (existingProductImages().length || pendingProductImages().length) {
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          @for (image of existingProductImages(); track image.id) {
+            <div class="group relative aspect-square overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+              <img [src]="image.image_url" [alt]="'Product image ' + image.id" class="h-full w-full object-cover" />
+              <button
+                type="button"
+                (click)="removeExistingImage(image)"
+                class="absolute right-2 top-2 hidden h-8 w-8 items-center justify-center rounded-full bg-white text-red-500 shadow-sm transition-all group-hover:flex hover:scale-105"
+                aria-label="Remove product image"
+              >
+                x
+              </button>
+            </div>
+          }
+
+          @for (image of pendingProductImages(); track image.previewUrl; let i = $index) {
+            <div class="group relative aspect-square overflow-hidden rounded-lg border border-dashed border-blue-300 bg-blue-50">
+              <img [src]="image.previewUrl" [alt]="'New product image ' + (i + 1)" class="h-full w-full object-cover" />
+              <span
+                class="absolute left-2 top-2 rounded bg-blue-600 px-2 py-1 text-[10px] font-bold uppercase text-white"
+              >
+                New
+              </span>
+              <button
+                type="button"
+                (click)="removePendingImage(i)"
+                class="absolute right-2 top-2 hidden h-8 w-8 items-center justify-center rounded-full bg-white text-red-500 shadow-sm transition-all group-hover:flex hover:scale-105"
+                aria-label="Remove pending product image"
+              >
+                x
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <div
+          class="flex min-h-32 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50 text-xs font-medium text-gray-400"
+        >
+          No gallery images yet
+        </div>
+      }
+    </div>
+  </section>
 </app-generic-form>
