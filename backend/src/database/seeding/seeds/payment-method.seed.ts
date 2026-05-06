@@ -22,18 +22,8 @@ export class PaymentMethodsSeed {
         is_active: true,
       },
       {
-        code: 'BANK',
-        name: 'Chuyển khoản ngân hàng',
-        is_active: true,
-      },
-      {
-        code: 'MOMO',
-        name: 'Ví MoMo',
-        is_active: true,
-      },
-      {
-        code: 'VNPAY',
-        name: 'VNPay QR',
+        code: 'PAYPAL',
+        name: 'Cổng thanh toán online PayPal',
         is_active: true,
       },
     ];

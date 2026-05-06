@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
-import { PaymentMethod } from 'src/common/enums/payment-method.enum';
 import { PaymentStatus } from 'src/common/enums/payment-status.enum';
 import { Type } from 'class-transformer';
 
@@ -10,9 +9,10 @@ export class CreatePaymentDto {
   @IsNumber()
   order_id: number;
 
-  @ApiProperty({ enum: PaymentMethod })
-  @IsEnum(PaymentMethod)
-  payment_method: PaymentMethod;
+  @ApiProperty({ example: 1 })
+  @Type(() => Number)
+  @IsNumber()
+  payment_method_id: number;
 
   @ApiProperty({ enum: PaymentStatus, required: false })
   @IsEnum(PaymentStatus)
