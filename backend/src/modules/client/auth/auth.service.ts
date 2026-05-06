@@ -99,16 +99,21 @@ export class AuthService {
       const ip = req.ip;
       const ua = new UAParser(userAgent).getResult();
 
-      const user = await this.userRepository.findOne({ where: { email: dto.email } });
+      const user = await this.userRepository.findOne({
+        where: { email: dto.email },
+      });
 
       if (!user) throw new UnauthorizedException('Invalid email or password');
 
       if (user.status === AccountStatus.INACTIVE) {
-        throw new UnauthorizedException('Account not activated. Please verify OTP first.');
+        throw new UnauthorizedException(
+          'Account not activated. Please verify OTP first.',
+        );
       }
 
       const isMatch = await bcrypt.compare(dto.password, user.password);
-      if (!isMatch) throw new UnauthorizedException('Invalid email or password');
+      if (!isMatch)
+        throw new UnauthorizedException('Invalid email or password');
 
       user.lastLoginAt = new Date();
       await this.userRepository.save(user);
@@ -131,8 +136,16 @@ export class AuthService {
         os: ua.os.name,
       });
 
-      res.cookie('user_access_token', accessToken, this.getCookieOptions(accessMaxAge));
-      res.cookie('user_refresh_token', refreshToken, this.getCookieOptions(refreshMaxAge));
+      res.cookie(
+        'user_access_token',
+        accessToken,
+        this.getCookieOptions(accessMaxAge),
+      );
+      res.cookie(
+        'user_refresh_token',
+        refreshToken,
+        this.getCookieOptions(refreshMaxAge),
+      );
 
       return { user: payload };
     } catch (error) {
@@ -157,7 +170,9 @@ export class AuthService {
         secret: jwt.refreshTokenSecret,
       });
 
-      const storedTokens = await this.refreshTokenRepo.find({ where: { userId: payload.id } });
+      const storedTokens = await this.refreshTokenRepo.find({
+        where: { userId: payload.id },
+      });
       let currentToken = null;
 
       for (const t of storedTokens) {
@@ -168,18 +183,25 @@ export class AuthService {
         }
       }
 
-      if (!currentToken || currentToken.isRevoked || currentToken.expiresAt < new Date()) {
+      if (
+        !currentToken ||
+        currentToken.isRevoked ||
+        currentToken.expiresAt < new Date()
+      ) {
         throw new UnauthorizedException('Invalid or expired session');
       }
 
-      const user = await this.userRepository.findOne({ where: { id: payload.id } });
+      const user = await this.userRepository.findOne({
+        where: { id: payload.id },
+      });
 
       if (!user || user.status !== AccountStatus.ACTIVE) {
         throw new UnauthorizedException('User is inactive or not found');
       }
 
       const newPayload = this.buildPayload(user);
-      const { accessToken, refreshToken: newRefreshToken } = await this.generateTokens(newPayload);
+      const { accessToken, refreshToken: newRefreshToken } =
+        await this.generateTokens(newPayload);
 
       currentToken.tokenHash = await bcrypt.hash(newRefreshToken, 10);
       currentToken.expiresAt = new Date(
@@ -191,8 +213,16 @@ export class AuthService {
       const accessMaxAge = this.parseExpiresIn(jwt.accessTokenExpiresIn);
       const refreshMaxAge = this.parseExpiresIn(jwt.refreshTokenExpiresIn);
 
-      res.cookie('user_access_token', accessToken, this.getCookieOptions(accessMaxAge));
-      res.cookie('user_refresh_token', newRefreshToken, this.getCookieOptions(refreshMaxAge));
+      res.cookie(
+        'user_access_token',
+        accessToken,
+        this.getCookieOptions(accessMaxAge),
+      );
+      res.cookie(
+        'user_refresh_token',
+        newRefreshToken,
+        this.getCookieOptions(refreshMaxAge),
+      );
 
       return { message: 'Token refreshed successfully' };
     } catch (err) {
@@ -278,7 +308,9 @@ export class AuthService {
       user.otp = null;
       user.otpExpires = null;
       await this.userRepository.save(user);
-      throw new BadRequestException('OTP has expired. Please request a new one.');
+      throw new BadRequestException(
+        'OTP has expired. Please request a new one.',
+      );
     }
 
     user.status = AccountStatus.ACTIVE;
@@ -311,7 +343,8 @@ export class AuthService {
   async forgotPassword(email: string) {
     const user = await this.userRepository.findOne({ where: { email } });
 
-    if (!user) throw new BadRequestException('No account found with this email');
+    if (!user)
+      throw new BadRequestException('No account found with this email');
 
     const token = randomBytes(32).toString('hex');
     user.otp = token;
@@ -321,7 +354,9 @@ export class AuthService {
     const resetLink = `http://localhost:4200/reset-password?token=${token}&email=${encodeURIComponent(email)}`;
     await this.mailService.sendPasswordResetEmail(user.email, resetLink);
 
-    return { message: 'Password reset link sent to your email. Valid for 15 minutes.' };
+    return {
+      message: 'Password reset link sent to your email. Valid for 15 minutes.',
+    };
   }
 
   /** Validate the reset token from the email link and set the new password */
@@ -329,14 +364,18 @@ export class AuthService {
     const user = await this.userRepository.findOne({ where: { email } });
 
     if (!user || !user.otp || user.otp !== token) {
-      throw new BadRequestException('Reset link is invalid or has already been used');
+      throw new BadRequestException(
+        'Reset link is invalid or has already been used',
+      );
     }
 
     if (user.otpExpires < new Date()) {
       user.otp = null;
       user.otpExpires = null;
       await this.userRepository.save(user);
-      throw new BadRequestException('Reset link has expired. Please request a new one.');
+      throw new BadRequestException(
+        'Reset link has expired. Please request a new one.',
+      );
     }
 
     user.password = await bcrypt.hash(password, 10);
@@ -353,7 +392,15 @@ export class AuthService {
   async getProfile(userId: string) {
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      select: ['id', 'fullName', 'email', 'phone', 'address', 'avatar', 'status'],
+      select: [
+        'id',
+        'fullName',
+        'email',
+        'phone',
+        'address',
+        'avatar',
+        'status',
+      ],
     });
 
     if (!user) throw new BadRequestException('User not found');
@@ -367,7 +414,15 @@ export class AuthService {
 
     const updated = await this.userRepository.findOne({
       where: { id: userId },
-      select: ['id', 'fullName', 'email', 'phone', 'address', 'avatar', 'status'],
+      select: [
+        'id',
+        'fullName',
+        'email',
+        'phone',
+        'address',
+        'avatar',
+        'status',
+      ],
     });
 
     return { message: 'Avatar updated successfully', user: updated };
@@ -385,7 +440,9 @@ export class AuthService {
 
     if (dto.newPassword) {
       if (!dto.currentPassword) {
-        throw new BadRequestException('Current password is required to change password');
+        throw new BadRequestException(
+          'Current password is required to change password',
+        );
       }
 
       const isMatch = await bcrypt.compare(dto.currentPassword, user.password);
@@ -394,11 +451,15 @@ export class AuthService {
       }
 
       if (dto.newPassword !== dto.confirmPassword) {
-        throw new BadRequestException('New password and confirmation do not match');
+        throw new BadRequestException(
+          'New password and confirmation do not match',
+        );
       }
 
       if (dto.newPassword.length < 6) {
-        throw new BadRequestException('New password must be at least 6 characters');
+        throw new BadRequestException(
+          'New password must be at least 6 characters',
+        );
       }
 
       user.password = await bcrypt.hash(dto.newPassword, 10);
@@ -408,7 +469,15 @@ export class AuthService {
 
     const updated = await this.userRepository.findOne({
       where: { id: userId },
-      select: ['id', 'fullName', 'email', 'phone', 'address', 'avatar', 'status'],
+      select: [
+        'id',
+        'fullName',
+        'email',
+        'phone',
+        'address',
+        'avatar',
+        'status',
+      ],
     });
 
     return { message: 'Profile updated successfully', user: updated };

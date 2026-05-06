@@ -75,7 +75,7 @@ export class User {
   @DeleteDateColumn({ name: 'deleted_at', nullable: true })
   deletedAt: Date;
 
-  @Column({ name: 'otp', nullable: true, length: 10 })
+  @Column({ name: 'otp', nullable: true, length: 64 })
   @Exclude() 
   otp: string;
 

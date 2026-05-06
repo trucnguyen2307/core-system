@@ -26,14 +26,15 @@ export class ProfileComponent implements OnInit {
   loading = false;
   avatarPreview = signal<string | null>(null);
 
+  /** Initialize component and load user profile data */
   ngOnInit() {
-    /** Load latest profile data from server, then populate local form */
     this.authService.fetchClientProfile().subscribe({
       next: () => this.populateForm(),
       error: () => this.authService.redirectToLogin(),
     });
   }
 
+  /** Map current user data to the form model */
   private populateForm() {
     const user = this.authService.currentUser();
     if (!user) return;
@@ -42,7 +43,7 @@ export class ProfileComponent implements OnInit {
     this.form.address = user.address || '';
   }
 
-  /** Validate and submit profile + optional password change in one request */
+  /** Process profile updates and password changes */
   saveProfile() {
     if (!this.form.fullName.trim()) {
       toast.error('Full name is required');
@@ -84,7 +85,7 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  /** Show local preview immediately, then upload to server */
+  /** Handle avatar file selection and upload */
   onFileSelected(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
@@ -98,12 +99,8 @@ export class ProfileComponent implements OnInit {
     reader.readAsDataURL(file);
 
     this.authService.updateAvatar(file).subscribe({
-      next: () => toast.success('Avatar updated'),
+      next: () => toast.success('Avatar updated successfully'),
       error: () => toast.error('Failed to upload avatar'),
     });
-  }
-
-  logout() {
-    this.authService.logout('/auth/logout', '/login').subscribe();
   }
 }
