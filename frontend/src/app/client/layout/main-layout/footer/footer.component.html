@@ -3,38 +3,81 @@
   <div class="clearfix"></div>
   <div class="container">
     <div class="row">
+
+      <!-- Shop Info -->
       <div class="col-md-4">
         <div class="about-footer">
-          <img class="margin-bottom-30" src="images/logo-foot.png" alt="" />
-          <p>
-            <i class="icon-pointer"></i> Street No. 12, Newyork 12, <br />
-            MD - 123, USA.
-          </p>
-          <p>
-            <i class="icon-call-end"></i> 1.800.123.456789 <br />
-            1.800.123.456789
-          </p>
-          <p>
-            <i class="icon-envelope"></i> info@BoShop.com <br />
-            contact@BoShop.com
-          </p>
+          <img class="margin-bottom-30" src="images/logo-foot.png" alt="BoShop Logo" />
+          <p><i class="icon-pointer"></i> Street No. 12, New York, USA.</p>
+          <p><i class="icon-call-end"></i> 1.800.123.456</p>
+          <p><i class="icon-envelope"></i> info@BoShop.com</p>
         </div>
       </div>
-      <div class="col-md-5">
-        <h6>Links</h6>
+
+      <!-- General Links -->
+      <div class="col-md-4">
+        <h6 class="text-white font-bold mb-6 uppercase tracking-wider">Quick Links</h6>
+        <ul class="space-y-3">
+          <li>
+            <a routerLink="/" class="flex items-center gap-3 hover:text-white transition-all">
+              <i class="icon-home text-m"></i> Home
+            </a>
+          </li>
+          <li>
+            <a routerLink="/product-category" class="flex items-center gap-3 hover:text-white transition-all">
+              <i class="icon-handbag text-m"></i> Products
+            </a>
+          </li>
+          <li>
+            <a routerLink="/about" class="flex items-center gap-3 hover:text-white transition-all">
+              <i class="icon-bubble text-m"></i> About Us
+            </a>
+          </li>
+
+          <li>
+            <a routerLink="/contact" class="flex items-center gap-3 hover:text-white transition-all">
+              <i class="icon-earphones-alt text-m"></i> Contact
+            </a>
+          </li>
+        </ul>
       </div>
-      <div class="col-md-3">
+      <!-- Account Management -->
+      <div class="col-md-4">
         <h6>Account Info</h6>
+        <ul class="footer-links">
+
+          <!-- GUEST VIEW -->
+          <ng-container *ngIf="!isLoggedIn()">
+            <li><a routerLink="/login"><i class="icon-user"></i> Login / Sign Up</a></li>
+          </ng-container>
+
+          <!-- AUTHORIZED VIEW -->
+          <ng-container *ngIf="isLoggedIn()">
+            <li><a routerLink="/profile"><i class="icon-user-following"></i> My Profile</a></li>
+            <li><a routerLink="/cart"><i class="icon-basket"></i> Shopping Cart</a></li>
+            <li><a routerLink="/checkout"><i class="icon-check"></i> Checkout</a></li>
+            <li>
+              <a href="javascript:void(0)" (click)="logout()" class="text-danger">
+                <i class="icon-logout"></i> <strong> Logout</strong>
+              </a>
+            </li>
+          </ng-container>
+
+        </ul>
       </div>
     </div>
   </div>
+
+  <!-- Copyright & Payment -->
   <div class="rights">
     <div class="container">
       <div class="row">
         <div class="col-md-6">
-          <p>© 2018 BoShop All right reserved. <a href="https://webicode.com/">webicode</a></p>
+          <p>© 2026 BoShop. All rights reserved.</p>
         </div>
-        <div class="col-md-6 text-right"><img src="images/card-icon.png" alt="" /></div>
+        <div class="col-md-6 text-right">
+          <img src="images/card-icon.png" alt="Payment Methods" />
+        </div>
       </div>
     </div>
   </div>

@@ -1,39 +1,35 @@
-/* Khung bọc ngoài cùng: Ẩn thanh cuộn, bật chế độ snap */
 .custom-slider-container {
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
-  gap: 30px; /* Khoảng cách giữa các thẻ */
+  gap: 30px;
   padding-bottom: 20px;
-  
-  /* Ẩn thanh cuộn xấu xí trên các trình duyệt */
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 .custom-slider-container::-webkit-scrollbar {
-  display: none; /* Chrome, Safari and Opera */
+  display: none;
 }
 
-/* Các phần tử bên trong: Tự động hít vào mép trái */
 .custom-slider-item {
   scroll-snap-align: start;
-  /* Mặc định trên PC (Màn lớn): Hiển thị 4 cột */
-  flex: 0 0 calc(25% - 22.5px); 
+  background: #26313f !important;
+  flex: 0 0 calc(25% - 22.5px);
 }
 
-/* --- Responsive (Thay thế chức năng responsive của jQuery cũ) --- */
+
 @media (max-width: 991px) {
-  .custom-slider-item { flex: 0 0 calc(33.333% - 20px); } /* 3 cột cho Tablet ngang */
+  .custom-slider-item { flex: 0 0 calc(33.333% - 20px); }
 }
 @media (max-width: 767px) {
-  .custom-slider-item { flex: 0 0 calc(50% - 15px); } /* 2 cột cho Tablet dọc */
+  .custom-slider-item { flex: 0 0 calc(50% - 15px); }
 }
 @media (max-width: 575px) {
-  .custom-slider-item { flex: 0 0 100%; } /* 1 cột cho Mobile */
+  .custom-slider-item { flex: 0 0 100%; }
 }
 
-/* --- Style cho 2 nút bấm mũi tên --- */
+
 .custom-slider-btn {
   position: absolute;
   top: 55%;

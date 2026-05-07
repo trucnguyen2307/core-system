@@ -19,6 +19,7 @@ import { toast } from 'ngx-sonner';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, BreadcrumbComponent],
   templateUrl: './product-detail.component.html',
+  styleUrl: './product-detail.component.css',
 })
 export class ProductDetailComponent implements OnInit {
   product = signal<Product | null>(null);

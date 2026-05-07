@@ -65,7 +65,11 @@
       </button>
       <div class="navbar-collapse" id="navbarNav">
         <ul class="nav">
-          <li><a href="index.html"> Home</a></li>
+          <li>
+            <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+              Home
+            </a>
+          </li>
           <li><a routerLink="/about" routerLinkActive="active">About </a></li>
 
           <!-- Two Link Option -->
@@ -229,4 +233,3 @@
   [isOpen]="isWishlistSidebarOpen"
   (close)="isWishlistSidebarOpen = false"
 ></app-wishlist-sidebar>
-
