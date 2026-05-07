@@ -33,6 +33,7 @@
             <i class="icon-check" style="font-size: 60px; color: #4caf50;"></i>
             <h3 style="margin-top: 20px;">Đặt hàng thành công!</h3>
             <p style="color: #777;">Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đang được xử lý.</p>
+            <p style="color: #777; font-size: 13px;">Thông tin xác nhận đã được gửi đến email của bạn.</p>
 
             <div class="grand-total" style="margin-top: 30px;">
               <div class="order-detail">
@@ -52,18 +53,105 @@
               </div>
             </div>
 
-            @if (isPaypal()) {
-              <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 4px;">
-                <p style="margin: 0; color: #856404;">
-                  <strong>Lưu ý:</strong> Bạn đã chọn thanh toán qua PayPal.
-                  Vui lòng hoàn tất thanh toán để đơn hàng được xác nhận.
-                </p>
-              </div>
-            }
-
             <a href="javascript:void(0);" class="btn margin-top-20" (click)="continueShopping()">
               Tiếp tục mua sắm
             </a>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- BƯỚC XÁC NHẬN OTP (thanh toán online) -->
+  @else if (showOtpStep()) {
+    <section class="padding-top-100 padding-bottom-100">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-6 col-md-offset-3 text-center">
+
+            <i class="icon-lock" style="font-size: 50px; color: #374151;"></i>
+            <h4 style="margin-top: 16px;">Xác nhận thanh toán</h4>
+            <p style="color: #555; margin-top: 10px;">{{ otpPendingMessage() }}</p>
+
+            <div style="margin-top: 30px; text-align: left;">
+
+              <div class="form-group" style="margin-bottom: 16px;">
+                <label style="font-weight: 600; font-size: 14px;">
+                  Tên ngân hàng <span style="color: red;">*</span>
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="bankName"
+                  placeholder="VD: Vietcombank, Techcombank, MB Bank..."
+                  style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-top: 6px;"
+                />
+              </div>
+
+              <div class="form-group" style="margin-bottom: 16px;">
+                <label style="font-weight: 600; font-size: 14px;">
+                  Số tài khoản <span style="color: red;">*</span>
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="bankAccount"
+                  placeholder="Nhập số tài khoản ngân hàng"
+                  style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-top: 6px;"
+                />
+              </div>
+
+              <div class="form-group">
+                <label style="font-weight: 600; font-size: 14px;">
+                  Mã OTP <span style="color: red;">*</span>
+                  <small style="font-weight: 400; color: #888; margin-left: 6px;">(nhận qua email)</small>
+                </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="otpValue"
+                  maxlength="6"
+                  placeholder="_ _ _ _ _ _"
+                  style="
+                    text-align: center;
+                    font-size: 24px;
+                    letter-spacing: 10px;
+                    font-weight: bold;
+                    padding: 14px;
+                    border: 2px solid #ddd;
+                    border-radius: 8px;
+                    width: 100%;
+                    margin-top: 6px;
+                  "
+                />
+                @if (otpError()) {
+                  <small style="color: red; display: block; margin-top: 6px;">{{ otpError() }}</small>
+                }
+              </div>
+
+              <button
+                class="btn margin-top-20"
+                style="width: 100%;"
+                [disabled]="isVerifyingOtp()"
+                (click)="confirmOtp()"
+              >
+                {{ isVerifyingOtp() ? 'Đang xác nhận...' : 'XÁC NHẬN THANH TOÁN' }}
+              </button>
+
+              <a
+                href="javascript:void(0);"
+                class="btn margin-top-10"
+                style="width: 100%; background: #fff; color: #333; border: 1px solid #ddd;"
+                (click)="cancelOtp()"
+              >
+                Quay lại
+              </a>
+            </div>
+
+            <p style="margin-top: 20px; font-size: 12px; color: #999;">
+              Mã OTP có hiệu lực trong 5 phút. Không nhận được mã? Vui lòng quay lại và đặt hàng lại.
+            </p>
 
           </div>
         </div>
@@ -185,16 +273,16 @@
                     />
                     @if (method.code.toLowerCase() === 'cash') {
                       <i class="icon-wallet" style="font-size: 20px;"></i>
-                    } @else if (method.code.toLowerCase() === 'paypal') {
-                      <i class="fa fa-paypal" style="font-size: 20px; color: #003087;"></i>
+                    } @else {
+                      <i class="fa fa-credit-card" style="font-size: 20px; color: #374151;"></i>
                     }
                     <span style="font-weight: 500;">{{ method.name }}</span>
                   </div>
                 }
               </div>
-              @if (isPaypal()) {
-                <small style="color: #856404; background: #fff3cd; padding: 8px 12px; border-radius: 4px; display: block;">
-                  Bạn sẽ được chuyển đến PayPal để hoàn tất thanh toán sau khi đặt hàng.
+              @if (!isCash()) {
+                <small style="color: #374151; background: #e8f4fd; padding: 8px 12px; border-radius: 4px; display: block;">
+                  Bạn sẽ nhận được mã OTP qua email để xác nhận thanh toán.
                 </small>
               }
             </div>
@@ -265,7 +353,7 @@
                 [disabled]="isSubmitting() || form.invalid || !selectedPayment() || !selectedDelivery()"
                 (click)="placeOrder()"
               >
-                {{ isSubmitting() ? 'Đang xử lý...' : 'ĐẶT HÀNG' }}
+                {{ isSubmitting() ? 'Đang xử lý...' : (isCash() ? 'ĐẶT HÀNG' : 'TIẾN HÀNH THANH TOÁN') }}
               </button>
 
               <a

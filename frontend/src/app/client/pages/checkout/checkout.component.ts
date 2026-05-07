@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, Validators, FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CartService } from '@client/services/cart.service';
 import { Cart, PaymentMethod, DeliveryMethod, OrderResult } from '@client/model/cart.model';
@@ -8,7 +8,7 @@ import { Cart, PaymentMethod, DeliveryMethod, OrderResult } from '@client/model/
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink],
   templateUrl: './checkout.component.html',
 })
 export class CheckoutComponent implements OnInit {
@@ -25,6 +25,15 @@ export class CheckoutComponent implements OnInit {
   isLoading = signal(true);
   isSubmitting = signal(false);
   orderResult = signal<OrderResult | null>(null);
+
+  // Payment form (online)
+  showOtpStep = signal(false);
+  otpPendingMessage = signal('');
+  otpValue = '';
+  bankAccount = '';
+  bankName = '';
+  otpError = signal('');
+  isVerifyingOtp = signal(false);
 
   form = this.fb.group({
     shipping_address: ['', Validators.required],
@@ -91,8 +100,8 @@ export class CheckoutComponent implements OnInit {
     this.selectedDelivery.set(method);
   }
 
-  isPaypal(): boolean {
-    return this.selectedPayment()?.code?.toLowerCase() === 'paypal';
+  isCash(): boolean {
+    return this.selectedPayment()?.code?.toUpperCase() === 'CASH';
   }
 
   placeOrder(): void {
@@ -115,13 +124,56 @@ export class CheckoutComponent implements OnInit {
         selected_item_ids: this.selectedItemIds().length ? this.selectedItemIds() : undefined,
       })
       .subscribe({
-        next: (order) => {
+        next: (res) => {
           this.isSubmitting.set(false);
-          this.orderResult.set(order);
-          this.cartService.cartCount.set(0);
+          if (res.pending) {
+            this.otpPendingMessage.set(res.message ?? 'OTP đã được gửi đến email của bạn.');
+            this.otpValue = '';
+            this.otpError.set('');
+            this.showOtpStep.set(true);
+          } else {
+            this.orderResult.set(res.order!);
+            this.cartService.cartCount.set(0);
+          }
         },
         error: () => this.isSubmitting.set(false),
       });
+  }
+
+  confirmOtp(): void {
+    const otp = this.otpValue?.trim();
+    const account = this.bankAccount?.trim();
+    const bank = this.bankName?.trim();
+
+    if (!account) { this.otpError.set('Vui lòng nhập số tài khoản.'); return; }
+    if (!bank) { this.otpError.set('Vui lòng nhập tên ngân hàng.'); return; }
+    if (!otp || otp.length !== 6) { this.otpError.set('Vui lòng nhập đủ 6 chữ số OTP.'); return; }
+
+    this.isVerifyingOtp.set(true);
+    this.otpError.set('');
+
+    this.cartService.verifyPaymentOtp(otp, account, bank).subscribe({
+      next: (res) => {
+        this.isVerifyingOtp.set(false);
+        this.showOtpStep.set(false);
+        this.orderResult.set(res.order!);
+        this.cartService.cartCount.set(0);
+      },
+      error: (err) => {
+        this.isVerifyingOtp.set(false);
+        this.otpError.set(
+          err?.error?.message ?? 'Mã OTP không hợp lệ. Vui lòng thử lại.',
+        );
+      },
+    });
+  }
+
+  cancelOtp(): void {
+    this.showOtpStep.set(false);
+    this.otpValue = '';
+    this.bankAccount = '';
+    this.bankName = '';
+    this.otpError.set('');
   }
 
   backToCart(): void {
