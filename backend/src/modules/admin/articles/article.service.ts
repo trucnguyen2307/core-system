@@ -21,14 +21,14 @@ export class ArticlesService extends BaseService<Article> {
   }
 
   async createArticle(dto: any, folder: string): Promise<Article> {
-    let imagePath: string | undefined;
+    let imagePath = dto.image;
     if (dto.image && typeof dto.image === 'object' && 'buffer' in dto.image) {
       imagePath = await this.uploadImageService.upload(dto.image, folder);
     }
 
     const entity: DeepPartial<Article> = {
       ...dto,
-      image: imagePath,
+      image: imagePath || undefined,
     };
 
     return this.articleRepository.save(this.articleRepository.create(entity));
@@ -42,6 +42,8 @@ export class ArticlesService extends BaseService<Article> {
     let oldImagePath = existing.image;
     if (dto.image && typeof dto.image === 'object' && 'buffer' in dto.image) {
       newImagePath = await this.uploadImageService.upload(dto.image, folder);
+    } else if (dto.image !== undefined) {
+      newImagePath = dto.image;
     }
 
     const saved = await this.articleRepository.save({

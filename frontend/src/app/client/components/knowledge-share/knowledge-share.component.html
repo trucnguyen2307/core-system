@@ -19,7 +19,7 @@
         @for (blog of blogs(); track blog.id) {
           <li class="knowledge-slider-item">
             <div class="img-por">
-              <img [src]="getImageUrl(blog)" [alt]="blog.title" />
+              <img [src]="getImageUrl(blog)" [alt]="blog.name" />
             </div>
             <article>
               <div class="date">
@@ -33,10 +33,10 @@
                 </span>
               </div>
               <div class="clearfix"></div>
-              <a href="#." class="b-tittle" (click)="$event.preventDefault()">{{ blog.title }}</a>
+              <a [routerLink]="['/articles', blog.id]" class="b-tittle">{{ blog.name }}</a>
               <p>
                 {{ blog.description }}
-                <a href="#." (click)="$event.preventDefault()">Read more</a>
+                <a [routerLink]="['/articles', blog.id]">Read more</a>
               </p>
             </article>
           </li>

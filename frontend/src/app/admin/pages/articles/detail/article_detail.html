@@ -1,11 +1,11 @@
 <app-generic-form
   [title]="
-    isEdit() ? (isViewMode() ? 'Article Detail' : 'Update Article') : 'Create New Article'
+    isEdit() ? (isViewMode() ? 'Content Detail' : 'Update Content') : 'Create New Content'
   "
   [subtitle]="
     isEdit()
-      ? 'View or update information for this article'
-      : 'Fill in the information to publish a new article'
+      ? 'View or update this content item'
+      : 'Fill in the information to publish Blog, Article, or Timeline content'
   "
   [fields]="fields()"
   [form]="form"

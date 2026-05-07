@@ -28,24 +28,24 @@ export class ArticleDetail {
   readonly fields = computed<GenericFormField<any>[]>(() => [
     {
       key: 'image',
-      label: 'Article Cover Image',
+      label: 'Cover Image',
       type: 'image',
     },
     {
       key: 'name',
-      label: 'Article Title',
+      label: 'Title',
       type: 'text',
       required: true,
       placeholder: 'Enter article title',
     },
     {
       key: 'type',
-      label: 'Article Type',
+      label: 'Content Type',
       type: 'select',
       required: true,
       options: [
-        { label: 'About Us', value: ArticleType.ABOUT },
-        { label: 'Introduce', value: ArticleType.INTRODUCE },
+        { label: 'Blog', value: ArticleType.BLOG },
+        { label: 'Article', value: ArticleType.ARTICLE },
         { label: 'Timeline', value: ArticleType.TIMELINE },
       ],
     },
@@ -59,7 +59,7 @@ export class ArticleDetail {
 
   form = this.fb.group({
     name: ['', [Validators.required]],
-    type: [ArticleType.ABOUT, [Validators.required]],
+    type: [ArticleType.ARTICLE, [Validators.required]],
     description: [''],
     image: [''],
   });
@@ -144,7 +144,7 @@ export class ArticleDetail {
     request$.subscribe({
       next: () => {
         this.loading.set(false);
-        Swal.fire('Success', 'Article saved successfully', 'success');
+        Swal.fire('Success', 'Content saved successfully', 'success');
         this.router.navigate(['/admin/articles']);
       },
       error: (err) => {

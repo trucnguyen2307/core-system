@@ -12,6 +12,7 @@ import {
 import { ReactiveFormsModule, FormGroup, AbstractControl } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { GenericFormField } from './model/generic-form.interface';
+import { startWith } from 'rxjs/operators';
 
 @Component({
   selector: 'app-generic-form',
@@ -57,13 +58,19 @@ export class GenericFormComponent<TModel extends Record<string, any> = any> {
       });
     });
 
-    effect(() => {
+    effect((onCleanup) => {
       const imgKey = this.imageField()?.key;
       if (imgKey) {
-        const val = this.form().get(imgKey as string)?.value;
-        if (val && typeof val === 'string') {
-          untracked(() => this.previewUrl.set(val));
-        }
+        const ctrl = this.form().get(imgKey as string);
+        const subscription = ctrl?.valueChanges.pipe(startWith(ctrl.value)).subscribe((val) => {
+          if (val && typeof val === 'string') {
+            this.previewUrl.set(val);
+          } else if (!val) {
+            this.previewUrl.set(null);
+          }
+        });
+
+        onCleanup(() => subscription?.unsubscribe());
       }
     });
   }

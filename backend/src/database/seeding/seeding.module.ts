@@ -36,8 +36,6 @@ import { OrderRefund } from 'src/modules/admin/order-refunds/order-refund.entity
 import { Feedback } from 'src/modules/admin/feedbacks/feedback.entity';
 import { Article } from 'src/modules/admin/articles/entities/article.entity';
 import { ArticleSeed } from './seeds/article.seed';
-import { Blog } from 'src/modules/admin/blogs/entities/blog.entity';
-import { BlogSeed } from './seeds/blog.seed';
 
 @Module({
   imports: [
@@ -60,7 +58,6 @@ import { BlogSeed } from './seeds/blog.seed';
       OrderRefund,
       Feedback,
       Article,
-      Blog,
     ]),
     DiscoveryModule,
     RolesModule,
@@ -83,7 +80,6 @@ import { BlogSeed } from './seeds/blog.seed';
     CartSeed,
     CartItemSeed,
     ArticleSeed,
-    BlogSeed,
   ],
 })
 export class SeedingModule {}

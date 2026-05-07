@@ -19,8 +19,8 @@ export class CreateArticleDto {
 
   @ApiProperty({
     enum: ArticleType,
-    description: 'Loại bài viết',
-    example: ArticleType.ABOUT,
+    description: 'Loại nội dung: blog, article hoặc timeline',
+    example: ArticleType.ARTICLE,
   })
   @IsEnum(ArticleType)
   @IsNotEmpty()

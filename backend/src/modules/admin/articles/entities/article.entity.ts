@@ -1,13 +1,13 @@
 import { BaseEntity } from 'src/common/base/base.entity';
 import { ArticleType } from 'src/common/enums/article-type.enum';
-import { Entity, Column, BeforeInsert, BeforeUpdate, AfterLoad } from 'typeorm';
+import { Entity, Column, AfterLoad } from 'typeorm';
 
 @Entity('articles')
 export class Article extends BaseEntity {
   @Column({ type: 'varchar', length: 255 })
   name: string;
 
-  @Column({ type: 'enum', enum: ArticleType, default: ArticleType.ABOUT })
+  @Column({ type: 'enum', enum: ArticleType, default: ArticleType.ARTICLE })
   type: ArticleType;
 
   @Column({ type: 'varchar', nullable: true })

@@ -9,11 +9,12 @@ import { Product } from '@admin/pages/products/model/product.model';
 import { WishlistService } from '@client/services/wishtlist.service';
 import { AuthService } from '@/auth/auth.service';
 import { CartService } from '@client/services/cart.service';
+import { WishlistSidebarComponent } from '@client/components/wishlist-sidebar/wishlist-sidebar.component';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterLink, FormsModule, CommonModule],
+  imports: [RouterLink, FormsModule, CommonModule, WishlistSidebarComponent],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css'],
 })
@@ -22,11 +23,14 @@ export class HeaderComponent implements OnInit {
   searchQuery: string = '';
   suggestedProducts = signal<Product[]>([]);
   isSearching = signal(false);
+  searchPage = signal(1);
+  searchTotalPages = signal(1);
   isWishlistSidebarOpen: boolean = false;
   authService = inject(AuthService);
   cartService = inject(CartService);
 
   private searchSubject = new Subject<string>();
+  private readonly searchLimit = 5;
   private productService = inject(ClientProductService);
   public wishlistService = inject(WishlistService);
 
@@ -48,20 +52,26 @@ export class HeaderComponent implements OnInit {
 
           if (!cleanQuery) {
             this.suggestedProducts.set([]);
+            this.searchPage.set(1);
+            this.searchTotalPages.set(1);
             return [];
           }
 
           this.isSearching.set(true);
+          this.searchPage.set(1);
           return this.productService.paginate({
             search: cleanQuery,
             searchFields: ['name'],
-            limit: 5,
+            page: 1,
+            limit: this.searchLimit,
           });
         }),
       )
       .subscribe({
         next: (res: any) => {
           this.suggestedProducts.set(res.data || []);
+          this.searchPage.set(res.meta?.page || 1);
+          this.searchTotalPages.set(res.meta?.totalPages || 1);
           this.isSearching.set(false);
         },
         error: (err) => {
@@ -73,6 +83,36 @@ export class HeaderComponent implements OnInit {
 
   onSearchInput(value: string) {
     this.searchSubject.next(value);
+  }
+
+  goToSearchPage(page: number, event?: Event) {
+    if (event) event.stopPropagation();
+    const cleanQuery = String(this.searchQuery)
+      .trim()
+      .replace(/[^\p{L}\p{N}\s]/gu, '');
+
+    if (!cleanQuery || page < 1 || page > this.searchTotalPages()) return;
+
+    this.isSearching.set(true);
+    this.productService
+      .paginate({
+        search: cleanQuery,
+        searchFields: ['name'],
+        page,
+        limit: this.searchLimit,
+      })
+      .subscribe({
+        next: (res: any) => {
+          this.suggestedProducts.set(res.data || []);
+          this.searchPage.set(res.meta?.page || page);
+          this.searchTotalPages.set(res.meta?.totalPages || 1);
+          this.isSearching.set(false);
+        },
+        error: (err) => {
+          console.error('Lá»—i khi táº£i gá»£i Ã½', err);
+          this.isSearching.set(false);
+        },
+      });
   }
 
   goToProduct(id: number) {
@@ -89,6 +129,8 @@ export class HeaderComponent implements OnInit {
     this.isSearchOpen = false;
     this.searchQuery = '';
     this.suggestedProducts.set([]);
+    this.searchPage.set(1);
+    this.searchTotalPages.set(1);
   }
 
   onSubmit(event?: Event) {
@@ -103,14 +145,10 @@ export class HeaderComponent implements OnInit {
     });
     this.closeSearch();
   }
-  removeFromWishlist(product: Product) {
-    this.wishlistService.toggleWishlist(product);
-  }
-
   logout() {
     this.authService.logout('/auth/logout', '/login').subscribe();
   }
   goToProfile() {
-  this.router.navigate(['/profile']);
-}
+    this.router.navigate(['/profile']);
+  }
 }

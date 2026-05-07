@@ -54,13 +54,20 @@ export class ArticleList {
       value: (row: Article) => row.type.toUpperCase(),
     },
     {
+      key: 'sort',
+      label: 'Sort',
+      type: 'sort',
+      align: 'center',
+    },
+    {
       key: 'created_at',
       label: 'Created At',
       type: 'text',
       align: 'center',
       value: (row: Article) => {
-        if (!row.created_at) return 'N/A';
-        return new Date(row.created_at).toLocaleDateString('vi-VN');
+        const createdAt = row.createdAt ?? row.created_at;
+        if (!createdAt) return 'N/A';
+        return new Date(createdAt).toLocaleDateString('vi-VN');
       },
     },
     {
@@ -84,6 +91,17 @@ export class ArticleList {
         this.router.navigate(['/admin/articles/create']);
         break;
 
+      case 'sort': {
+        const id = item?.id;
+        const sort = event.value;
+        if (!id || sort === undefined) break;
+
+        this.articleService.sort(id, sort).subscribe(() => {
+          this.table?.refresh();
+        });
+        break;
+      }
+
       case 'edit':
         if (item?.id) {
           this.router.navigate(['/admin/articles/edit', item.id]);
@@ -94,7 +112,7 @@ export class ArticleList {
         if (item?.id) {
           ActionHelper.confirm(
             {
-              title: 'Delete Article?',
+              title: 'Delete Content?',
               text: `This action cannot be undone. Delete "${item.name}"?`,
               confirmButtonText: 'Delete',
               confirmButtonColor: '#ef4444',

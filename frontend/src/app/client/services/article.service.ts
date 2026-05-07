@@ -15,9 +15,13 @@ export class ClientArticleService extends BaseService {
   }): Observable<PaginatedResponse<Article>> {
     const finalParams = {
       ...params,
-      orderBy: JSON.stringify([{ id: 'DESC' }]),
+      orderBy: params?.['orderBy'] ?? JSON.stringify([{ sort: 'ASC' }, { createdAt: 'DESC' }]),
     };
 
     return this.getPaginated<Article>(this.endpoint, finalParams);
+  }
+
+  getById(id: number): Observable<Article> {
+    return this.getOne<Article>(this.endpoint, id);
   }
 }

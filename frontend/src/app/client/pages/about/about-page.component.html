@@ -11,40 +11,73 @@
 </section>
 
 <div id="content">
-<!-- KHI ADMIN TẠO BÀI VIẾT TYPE = "ABOUT" THÌ KHU VỰC NÀY MỚI HIỆN -->
-  <section *ngIf="aboutArticle() as about" class="history-block padding-top-100 padding-bottom-100">
+  <section *ngIf="aboutArticle() as about" class="about-story-section padding-top-100 padding-bottom-100">
     <div class="container">
-      <div class="row">
-        <!-- Nếu có ảnh thì chia cột 50/50, không có thì chữ chiếm 100% -->
-        <div [class]="about.image ? 'col-xs-12 col-md-6' : 'col-xs-12'">
-          <div class="heading-block">
-            <!-- Đổ Tên bài viết (Ví dụ: A Brief History of the BoShop) -->
-            <h2>{{ about.name }}</h2> 
+      <div class="about-story-grid" [class.no-image]="!about.image">
+        <div class="about-story-copy">
+          <span class="about-eyebrow">About Us</span>
+          <div class="heading-block about-heading">
+            <h2>{{ about.name }}</h2>
           </div>
-          <!-- Đổ Nội dung bài viết (Dùng innerHTML để giữ nguyên thẻ <p>, <b> từ editor) -->
-          <div [innerHTML]="about.description"></div>
+          <div class="about-rich-text" [innerHTML]="about.description"></div>
         </div>
 
-        <!-- Render ảnh nếu admin có up ảnh -->
-        <div *ngIf="about.image" class="col-xs-12 col-md-6">
+        <div *ngIf="about.image" class="about-story-media">
           <img [src]="about.image" alt="{{ about.name }}" class="img-responsive">
         </div>
       </div>
     </div>
   </section>
 
-  <!-- KHI ADMIN TẠO CÁC BÀI VIẾT TYPE = "TIMELINE" THÌ KHU VỰC NÀY SẼ HIỆN -->
-  <section *ngIf="timelineArticles().length > 0" class="timeline-block padding-bottom-100">
+  <section *ngIf="introduceArticles().length > 0" class="about-feature-section padding-bottom-100">
     <div class="container">
-      <!-- Lặp qua từng bài viết timeline để vẽ các cột mốc -->
-      <div *ngFor="let timeline of timelineArticles()" class="timeline-item">
-        <h4 class="timeline-title">{{ timeline.name }}</h4> <!-- Ví dụ: 1950 - 1999 -->
-        <div [innerHTML]="timeline.description"></div> <!-- Mô tả của cột mốc đó -->
+      <div class="about-section-heading">
+        <span class="about-eyebrow">Introduce</span>
+        <h3>What We Bring To You</h3>
+      </div>
+      <div class="about-feature-list">
+        <article *ngFor="let item of introduceArticles()" class="about-feature-card">
+          <div class="about-feature-media" *ngIf="item.image">
+            <img [src]="item.image" [alt]="item.name" />
+          </div>
+          <div class="about-feature-content">
+            <h3>{{ item.name }}</h3>
+            <div class="about-rich-text" [innerHTML]="item.description"></div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- Các section tĩnh cũ của bạn -->
+  <section *ngIf="timelineArticles().length > 0" class="about-timeline-section padding-bottom-100">
+    <div class="container">
+      <div class="about-section-heading">
+        <span class="about-eyebrow">Timeline</span>
+        <h3>Our Milestones</h3>
+      </div>
+
+      <div *ngFor="let timeline of timelineArticles()" class="about-milestone-group">
+        <h4 class="about-milestone-title">{{ timeline.name }}</h4>
+
+        <div class="about-milestone-rail">
+          <article
+            *ngFor="let milestone of getTimelineMilestones(timeline); let i = index"
+            class="about-milestone-item"
+          >
+            <div class="about-milestone-marker">
+              <span>{{ i + 1 }}</span>
+            </div>
+
+            <div class="about-milestone-card">
+              <span class="about-milestone-step">{{ milestone.marker }}</span>
+              <p>{{ milestone.content }}</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <app-section-team></app-section-team>
   <app-section-facts></app-section-facts>
 

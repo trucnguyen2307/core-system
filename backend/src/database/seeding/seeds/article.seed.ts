@@ -15,9 +15,33 @@ export class ArticleSeed {
     const count = await this.articleRepository.count();
     if (count === 0) {
       const articles = [
-        { name: 'Về chúng tôi', type: ArticleType.ABOUT },
-        { name: 'Sản phẩm nổi bật 2026', type: ArticleType.INTRODUCE },
+        { name: 'Về chúng tôi', type: ArticleType.ARTICLE },
+        { name: 'Sản phẩm nổi bật 2026', type: ArticleType.ARTICLE },
         { name: 'Cột mốc lịch sử', type: ArticleType.TIMELINE },
+        {
+          name: 'Donec commo is vulputate',
+          type: ArticleType.BLOG,
+          description:
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec faucibus maximus vehicula. tellus vel tristique posuere.',
+          image: 'images/history-img.jpg',
+          sort: 1,
+        },
+        {
+          name: 'Sed feugiat tellus vel tristique',
+          type: ArticleType.BLOG,
+          description:
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec faucibus maximus. Sed feugiat, tellus vel tristique posuere.',
+          image: 'images/about-img.jpg',
+          sort: 2,
+        },
+        {
+          name: 'Consectetur adipiscing elit',
+          type: ArticleType.BLOG,
+          description:
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec faucibus maximus vehicula. Sed feugiat, tellus vel tristique posuere.',
+          image: 'images/custom-img.jpg',
+          sort: 3,
+        },
       ];
 
       for (const item of articles) {
