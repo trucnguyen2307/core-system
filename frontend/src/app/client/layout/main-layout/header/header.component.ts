@@ -1,6 +1,5 @@
-
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink ,RouterLinkActive} from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
@@ -15,7 +14,7 @@ import { WishlistSidebarComponent } from '@client/components/wishlist-sidebar/wi
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterLink, FormsModule, CommonModule, WishlistSidebarComponent],
+  imports: [RouterLink, FormsModule, CommonModule, WishlistSidebarComponent, RouterLinkActive],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css'],
 })

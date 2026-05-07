@@ -7,23 +7,37 @@
 
     <div class="knowledge-share">
       @if (blogs().length > 3) {
-        <button class="knowledge-slider-btn prev-btn" type="button" (click)="scrollLeft()" aria-label="Previous blogs">
+        <button
+          class="knowledge-slider-btn prev-btn"
+          type="button"
+          (click)="scrollLeft()"
+          aria-label="Previous blogs"
+        >
           &#10094;
         </button>
-        <button class="knowledge-slider-btn next-btn" type="button" (click)="scrollRight()" aria-label="Next blogs">
+        <button
+          class="knowledge-slider-btn next-btn"
+          type="button"
+          (click)="scrollRight()"
+          aria-label="Next blogs"
+        >
           &#10095;
         </button>
       }
 
       <ul class="knowledge-slider-container" #sliderContainer>
         @for (blog of blogs(); track blog.id) {
-          <li class="knowledge-slider-item rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
+          <li
+            class="knowledge-slider-item rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300"
+          >
             <div class="img-por rounded-t-xl overflow-hidden">
-              <img [src]="getImageUrl(blog)" [alt]="blog.title" class="w-full object-cover" />
+              <img [src]="getImageUrl(blog)" [alt]="blog.name" class="w-full object-cover" />
             </div>
 
             <article class="p-4 bg-white rounded-b-xl">
-              <div class="date flex flex-col items-center justify-center bg-gray-100 rounded-lg p-2 min-w-[60px]">
+              <div
+                class="date flex flex-col items-center justify-center bg-gray-100 rounded-lg p-2 min-w-[60px]"
+              >
                 <span class="huge leading-none">{{ getDay(blog) }}</span>
                 <span class="text-xs uppercase tracking-wider">{{ getMonth(blog) }}</span>
               </div>
@@ -32,7 +46,11 @@
                 <span class="text-xs text-gray-500 uppercase tracking-widest">
                   By:
                   <strong>
-                    <a href="#." (click)="$event.preventDefault()" class="text-black hover:text-gray-600">
+                    <a
+                      href="#."
+                      (click)="$event.preventDefault()"
+                      class="text-black hover:text-gray-600"
+                    >
                       {{ getAuthorName(blog) }}
                     </a>
                   </strong>
@@ -41,13 +59,22 @@
 
               <div class="clearfix"></div>
 
-              <a href="#." class="b-tittle block mt-3 text-lg font-bold hover:text-gray-700 transition-colors" (click)="$event.preventDefault()">
-                {{ blog.title }}
+              <a
+                href="#."
+                class="b-tittle block mt-3 text-lg font-bold hover:text-gray-700 transition-colors"
+                (click)="$event.preventDefault()"
+              >
+                {{ blog.name }}
               </a>
 
               <p class="mt-2 text-sm leading-relaxed text-gray-600">
                 {{ blog.description }}
-                <a href="#." class="text-black font-bold underline ml-1 hover:no-underline" (click)="$event.preventDefault()">Read more</a>
+                <a
+                  href="#."
+                  class="text-black font-bold underline ml-1 hover:no-underline"
+                  (click)="$event.preventDefault()"
+                  >Read more</a
+                >
               </p>
             </article>
           </li>
