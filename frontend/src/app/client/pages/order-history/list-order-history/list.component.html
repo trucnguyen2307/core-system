@@ -48,8 +48,10 @@
                   <div *ngFor="let t of timelineConfig" class="step-item">
                     <span
                       class="step-dot"
+                      [class.dot-pending]="getNextPendingStep(order) === t.key"
                       [style.backgroundColor]="
-                        order.delivery?.[t.key] || order.deliveries?.[0]?.[t.key]
+                        (order.delivery?.[t.key] || order.deliveries?.[0]?.[t.key]) ||
+                        getNextPendingStep(order) === t.key
                           ? t.color
                           : '#e5e7eb'
                       "
@@ -71,7 +73,11 @@
                   </div>
                 </div>
                 <div class="progress-bar-bg">
-                  <div class="progress-bar-fill" [style.width.%]="getTimelineProgress(order)"></div>
+                  <div
+                  class="progress-bar-fill"
+                  [style.width.%]="getTimelineProgress(order)"
+                  [style.background]="getProgressGradient(order)"
+                ></div>
                 </div>
               </div>
 

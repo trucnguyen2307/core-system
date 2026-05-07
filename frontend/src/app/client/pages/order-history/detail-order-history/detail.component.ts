@@ -65,7 +65,7 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
     FAILED: 'Delivery Failed',
   };
 
-  readonly refundStatusLabels: Record<string, string> = {
+  readonly refundStatusLabels: Record<string, string | undefined> = {
     PENDING: 'Refund Pending',
     PROCESSING: 'Refund Processing',
     APPROVED: 'Refund Approved',
@@ -92,8 +92,46 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
   timelineProgress = computed(() => {
     const d = this.delivery();
     if (!d) return 0;
-    const completed = this.timelineSteps.filter((s) => d[s.key]).length;
-    return (completed / this.timelineSteps.length) * 100;
+    if (d.deliveredAt || d.failedAt) return 100;
+    const inProgressSteps = ['assignedAt', 'pickedAt', 'shippedAt'];
+    const completed = inProgressSteps.filter((k) => d[k]).length;
+    return (completed / 4) * 100; // 4 milestones total: assigned=25, picked=50, shipped=75, terminal=100
+  });
+
+  progressGradient = computed(() => {
+    const d = this.delivery();
+    if (!d) return 'linear-gradient(90deg, #e5e7eb, #e5e7eb)';
+    if (d.deliveredAt) return 'linear-gradient(90deg, #10b981, #059669)';
+    if (d.failedAt) return 'linear-gradient(90deg, #f97316, #ef4444)';
+    return 'linear-gradient(90deg, #6366f1, #3b82f6)';
+  });
+
+  nextPendingStep = computed(() => {
+    const d = this.delivery();
+    if (!d || d.deliveredAt || d.failedAt) return null;
+    return this.timelineSteps.find((s) => !d[s.key])?.key ?? null;
+  });
+
+  lastActiveStepKey = computed(() => {
+    const d = this.delivery();
+    if (!d || d.deliveredAt || d.failedAt) return null;
+    let last: string | null = null;
+    for (const s of this.timelineSteps) {
+      if (d[s.key]) last = s.key;
+      else break;
+    }
+    return last;
+  });
+
+  nextPendingStepColor = computed(() => {
+    const pending = this.nextPendingStep();
+    return this.timelineSteps.find((s) => s.key === pending)?.color ?? '#6366f1';
+  });
+
+  visibleTimelineSteps = computed(() => {
+    const d = this.delivery();
+    if (d?.failedAt) return this.timelineSteps;
+    return this.timelineSteps.filter((s) => s.key !== 'failedAt');
   });
 
   constructor() {
