@@ -33,6 +33,10 @@ export class OrderRefundService extends BaseService {
     return this.update<OrderRefund>(this.endpoint, id, payload);
   }
 
+  updateStatus(id: string | number, status: string): Observable<any> {
+    return this.patch<any>(`${this.endpoint}/update-status`, id, { status });
+  }
+
   remove(id: number): Observable<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }> {
     return this.delete<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }>(
       this.endpoint,

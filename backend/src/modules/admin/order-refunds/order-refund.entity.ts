@@ -1,5 +1,5 @@
 import { BaseEntity } from 'src/common/base/base.entity';
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { AfterLoad, Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { OrderItem } from '../order-item/order-items.entity';
 import { Order } from '../orders/orders.entity';
 import { Staff } from '../staffs/staffs.entity';
@@ -59,6 +59,20 @@ export class OrderRefund extends BaseEntity {
     nullable: true,
   })
   evidence_image: string;
+
+
+  @AfterLoad()
+  updateImageUrl() {
+    const baseUrl = 'http://localhost:3000';
+    if (!this.evidence_image) {
+      this.evidence_image = `${baseUrl}/assets/images/noimage.png`;
+      return;
+    }
+    if (!this.evidence_image.startsWith('http')) {
+      this.evidence_image = `${baseUrl}/${this.evidence_image}`;
+    }
+  }
+
 
   @Column({
     type: 'enum',

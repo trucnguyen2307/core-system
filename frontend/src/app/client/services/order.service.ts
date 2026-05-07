@@ -15,13 +15,7 @@ export class OrderService {
     return this.http.get(`${this.baseUrl}/orders/${id}`);
   }
 
-  createRefund(payload: {
-    order_id: string;
-    order_item_id: number;
-    quantity: number;
-    reason: string;
-    type: string;
-  }): Observable<any> {
-    return this.http.post(`${this.baseUrl}/create-order-refunds`, payload);
+  createRefund(formData: FormData): Observable<any> {
+    return this.http.post(`${this.baseUrl}/create-order-refunds`, formData);
   }
 }

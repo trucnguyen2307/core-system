@@ -7,12 +7,18 @@
 
 .list-header {
   margin-bottom: 2rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 .list-header h2 {
   font-size: 1.75rem;
   font-weight: 700;
   color: #111827;
   margin-bottom: 0.5rem;
+  text-transform: uppercase;
 }
 .list-header p {
   color: #6b7280;

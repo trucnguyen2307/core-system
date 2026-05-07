@@ -21,9 +21,6 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       switch (status) {
-        case 401:
-          toast.error('Unauthorized. Please login again.');
-          break;
         case 403:
           toast.error('Forbidden. You do not have permission.');
           break;

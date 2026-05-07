@@ -183,15 +183,18 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const payload = {
-      order_id: this.order()?.id,
-      order_item_id: item.id,
-      quantity: item.quantity,
-      reason: item.refundReason,
-      type: item.refundType,
-    };
+    const formData = new FormData();
+    formData.append('order_id', this.order()?.id);
+    formData.append('order_item_id', String(item.id));
+    formData.append('quantity', String(item.quantity));
+    formData.append('reason', item.refundReason);
+    formData.append('type', item.refundType);
 
-    this.orderService.createRefund(payload).subscribe({
+    if (item.refundImages?.length && item.refundImages[0]?.file) {
+      formData.append('evidence_image', item.refundImages[0].file);
+    }
+
+    this.orderService.createRefund(formData).subscribe({
       next: () => {
         toast.success('Refund request submitted successfully');
         item.hasRefund = true;
@@ -229,7 +232,7 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
     input.value = '';
   }
 
-  removeImage(item: any, index: number, type: 'feedback' | 'refund') {
+  removeImage(item: any, _index: number, type: 'feedback' | 'refund') {
     if (type === 'refund' && item.hasRefund && item.refundStatus !== 'REJECTED') return;
 
     const storageKey = type === 'feedback' ? 'feedbackImages' : 'refundImages';

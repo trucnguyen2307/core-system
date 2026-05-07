@@ -70,13 +70,42 @@ export class OrderRefundList {
     },
     {
       key: 'status',
-      label: 'Status',
+      label: 'Order Status',
       type: 'status',
       align: 'center',
+      value: (row: OrderRefund) => row.status,
+
+      statusConfig: [
+        {
+          value: OrderRefundStatus.PENDING,
+          label: 'Pending',
+          class: 'text-amber-600 bg-amber-50',
+        },
+        {
+          value: OrderRefundStatus.PROCESSING,
+          label: 'Processing',
+          class: 'text-blue-600 bg-blue-50',
+        },
+        {
+          value: OrderRefundStatus.APPROVED,
+          label: 'Approved',
+          class: 'text-indigo-600 bg-indigo-50',
+        },
+        {
+          value: OrderRefundStatus.COMPLETED,
+          label: 'Completed',
+          class: 'text-emerald-600 bg-emerald-50',
+        },
+        {
+          value: OrderRefundStatus.REJECTED,
+          label: 'Rejected',
+          class: 'text-rose-600 bg-rose-50',
+        },
+      ],
     },
     {
-      key: 'evidenceImage',
-      label: 'Evidence',
+      key: 'evidence_image',
+      label: 'Evidence Image',
       type: 'image',
       align: 'center',
     },
@@ -108,7 +137,7 @@ export class OrderRefundList {
     switch (event.action) {
       case 'edit':
         if (item?.id) {
-          this.router.navigate(['/admin/orders/refunds/edit', item.id]);
+          this.router.navigate(['/admin/orders-refund/edit', item.id]);
         }
         break;
       case 'delete':

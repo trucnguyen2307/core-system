@@ -134,7 +134,7 @@ export const appConfig: ApplicationConfig = {
 
     provideHttpClient(
       withFetch(),
-      withInterceptors([authInterceptor, transformInterceptor, errorInterceptor]),
+      withInterceptors([errorInterceptor, transformInterceptor, authInterceptor]),
     ),
 
     importProvidersFrom(SocketIoModule.forRoot(socketConfig)),
