@@ -5,6 +5,7 @@ import { Order } from '../orders/orders.entity';
 import { Staff } from '../staffs/staffs.entity';
 import { OrderRefundStatus } from 'src/common/enums/order-refund-status.enum';
 import { User } from '../users/user.entity';
+import { OrderRefundType } from 'src/common/enums/order-refund-type.enum';
 
 @Entity('order_refunds')
 export class OrderRefund extends BaseEntity {
@@ -81,4 +82,10 @@ export class OrderRefund extends BaseEntity {
 
   @Column({ type: 'text', nullable: true })
   staff_note: string;
+
+  @Column({
+    type: 'enum',
+    enum: OrderRefundType,
+  })
+  type: OrderRefundType;
 }

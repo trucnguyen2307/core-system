@@ -18,18 +18,13 @@ export class App implements OnInit {
   private platformId = inject(PLATFORM_ID);
 
   ngOnInit() {
-  
     if (!isPlatformBrowser(this.platformId)) return;
 
-    const userData = localStorage.getItem('user_data');
+    const userData =
+      localStorage.getItem('client_user_data') || localStorage.getItem('admin_user_data');
 
     if (userData) {
       this.socketService.connect();
-
-      setTimeout(() => {
-        console.log('🧪 Sending test ping...');
-        this.socketService.pingServer();
-      }, 1000);
     }
   }
 }

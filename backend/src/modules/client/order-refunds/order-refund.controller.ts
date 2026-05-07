@@ -9,7 +9,7 @@ import { JwtUserAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-client.guar
 @ApiTags('Client Order Refund')
 @ApiBearerAuth()
 @UseGuards(JwtUserAuthGuard)
-@Controller('/order-refunds')
+@Controller('/create-order-refunds')
 export class OrderRefundController {
   constructor(private readonly orderRefundService: OrderRefundService) {}
 

@@ -66,6 +66,16 @@ export const CLIENT_ROUTES: Routes = [
           import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
       },
       {
+        path: 'order-history',
+        loadComponent: () =>
+          import('./pages/order-history/list-order-history/list.component').then((m) => m.OrderListComponent),
+      },
+      {
+        path: 'order-history-detail/:id',
+        loadComponent: () =>
+          import('./pages/order-history/detail-order-history/detail.component').then((m) => m.OrderDetailComponent),
+      },
+      {
         path: 'reset-password',
         loadComponent: () =>
           import('./pages/reset-password/reset-password.component').then(

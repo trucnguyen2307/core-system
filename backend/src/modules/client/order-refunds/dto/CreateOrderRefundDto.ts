@@ -7,6 +7,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { OrderRefundType } from 'src/common/enums/order-refund-type.enum';
 
 export class CreateOrderRefundDto {
   @ApiProperty({
@@ -48,4 +49,11 @@ export class CreateOrderRefundDto {
   @IsString()
   @MaxLength(255)
   evidence_image?: string;
+
+  @ApiProperty({
+    example: OrderRefundType.REFUND,
+    description: 'Type of refund request',
+  })
+  @IsString()
+  type: OrderRefundType;
 }

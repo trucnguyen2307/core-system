@@ -1,0 +1,98 @@
+<div class="order-list-container">
+  <div class="list-header">
+    <h2>Order History</h2>
+    <p>Manage and track your recent orders</p>
+  </div>
+
+  <div *ngIf="loading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading orders...</p>
+  </div>
+
+  <ng-container *ngIf="!loading()">
+    <div *ngIf="orders().length === 0" class="empty-state">
+      <i class="fa fa-box-open"></i>
+      <p>No orders found in your history.</p>
+    </div>
+
+    <div *ngIf="orders().length > 0" class="table-responsive">
+      <table class="order-table">
+        <thead>
+          <tr>
+            <th>Order Code</th>
+            <th>Date</th>
+            <th>Receiver</th>
+            <th>Total Amount</th>
+            <th>Timeline</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of orders()">
+            <td class="font-bold">#{{ order.order_code }}</td>
+            <td>{{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <div class="receiver-info">
+                <span>{{ order.receiver_name || 'N/A' }}</span>
+                <small>{{ order.receiver_phone }}</small>
+              </div>
+            </td>
+            <td class="amount-cell">
+              {{ order.total_amount | currency: 'VND' : 'symbol' : '1.0-0' }}
+            </td>
+
+            <!-- Timeline Column -->
+            <td>
+              <div class="timeline-container">
+                <div class="timeline-steps">
+                  <div *ngFor="let t of timelineConfig" class="step-item">
+                    <span
+                      class="step-dot"
+                      [style.backgroundColor]="
+                        order.delivery?.[t.key] || order.deliveries?.[0]?.[t.key]
+                          ? t.color
+                          : '#e5e7eb'
+                      "
+                    ></span>
+                    <span
+                      class="step-label"
+                      [class.inactive]="
+                        !(order.delivery?.[t.key] || order.deliveries?.[0]?.[t.key])
+                      "
+                    >
+                      {{ t.label }}:
+                      {{
+                        order.delivery?.[t.key] || order.deliveries?.[0]?.[t.key]
+                          ? (order.delivery?.[t.key] || order.deliveries?.[0]?.[t.key]
+                            | date: 'yyyy-MM-dd')
+                          : '-'
+                      }}
+                    </span>
+                  </div>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" [style.width.%]="getTimelineProgress(order)"></div>
+                </div>
+              </div>
+
+              <div class="mt-2">
+                <span class="status-badge" [ngClass]="getStatusClass(order.status)">
+                  {{ order.status }}
+                </span>
+              </div>
+            </td>
+
+            <td class="text-center">
+              <button
+                class="action-icon-btn"
+                (click)="$event.stopPropagation(); viewDetails(order.id)"
+              >
+                <ng-icon name="heroEye"></ng-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+</div>

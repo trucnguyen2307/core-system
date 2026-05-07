@@ -120,17 +120,15 @@
                     <a (click)="goToProfile()"> <i class="lnr lnr-user"></i> Hồ sơ của tôi </a>
                   </li>
 
-                  <li style="padding: 10px 0px">
-                    <a routerLink="/my-orders"> <i class="lnr lnr-layers"></i> Đơn hàng đã mua </a>
-                  </li>
-
-                  <li style="padding: 10px 0px">
-                    <a routerLink="/wishlist"> <i class="lnr lnr-heart"></i> Sản phẩm yêu thích </a>
+                  <li style="padding: 10px 0px; cursor: pointer">
+                    <a (click)="goToOrderHistory()">
+                      <i class="lnr lnr-layers"></i> Đơn hàng đã mua
+                    </a>
                   </li>
 
                   <hr class="menu-divider" />
 
-                  <li style="padding: 10px 0px">
+                  <li style="padding: 10px 0px; cursor: pointer">
                     <a (click)="logout()" class="logout-link">
                       <i class="lnr lnr-exit"></i> Đăng xuất
                     </a>

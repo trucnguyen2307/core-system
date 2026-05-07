@@ -20,9 +20,6 @@ export class OrderRefundService {
     private readonly dataSource: DataSource,
   ) {}
 
-  /**
-   * Main function to handle refund creation with transaction
-   */
   async createRefund(
     dto: CreateOrderRefundDto,
     userId: string,
@@ -54,18 +51,20 @@ export class OrderRefundService {
         dto.quantity,
       );
 
-      return await this.createRefundRecord(
+      const refund = await this.createRefundRecord(
         manager.getRepository(OrderRefund),
         dto,
         userId,
         refundAmount,
       );
+
+      orderItem.refunded_quantity += dto.quantity;
+      await manager.getRepository(OrderItem).save(orderItem);
+
+      return refund;
     });
   }
 
-  /**
-   * Validate order existence and ownership
-   */
   private async validateOrder(
     repo: Repository<Order>,
     orderId: string,
@@ -84,24 +83,24 @@ export class OrderRefundService {
       throw new ForbiddenException('You do not own this order');
     }
 
+    if (order.status !== 'DELIVERED') {
+      throw new BadRequestException('Only delivered orders can be refunded');
+    }
+
     return order;
   }
 
-  /**
-   * Validate refund request is within allowed time window (7 days)
-   */
   private validateRefundPeriod(order: Order): void {
-    const diffDays =
-      (Date.now() - order.createdAt.getTime()) / (1000 * 60 * 60 * 24);
+    const baseDate =
+      (order as any).deliveredAt || order.updatedAt || order.createdAt;
+
+    const diffDays = (Date.now() - baseDate.getTime()) / (1000 * 60 * 60 * 24);
 
     if (diffDays > 7) {
       throw new BadRequestException('Refund period expired (7 days)');
     }
   }
 
-  /**
-   * Validate order item with pessimistic lock to prevent race conditions
-   */
   private async validateOrderItem(
     repo: Repository<OrderItem>,
     orderItemId: number,
@@ -123,9 +122,6 @@ export class OrderRefundService {
     return orderItem;
   }
 
-  /**
-   * Prevent duplicate refund requests for same item
-   */
   private async validateDuplicateRefund(
     repo: Repository<OrderRefund>,
     orderItemId: number,
@@ -135,6 +131,7 @@ export class OrderRefundService {
         order_item_id: orderItemId,
         status: In([OrderRefundStatus.PENDING, OrderRefundStatus.APPROVED]),
       },
+      lock: { mode: 'pessimistic_write' },
     });
 
     if (existing) {
@@ -144,11 +141,12 @@ export class OrderRefundService {
     }
   }
 
-  /**
-   * Validate refund quantity against remaining quantity
-   */
   private validateQuantity(orderItem: OrderItem, requestQty: number): void {
-    const remaining = orderItem.quantity - orderItem.refunded_quantity;
+    if (requestQty <= 0) {
+      throw new BadRequestException('Quantity must be greater than 0');
+    }
+
+    const remaining = orderItem.quantity - (orderItem.refunded_quantity || 0);
 
     if (requestQty > remaining) {
       throw new BadRequestException(
@@ -157,16 +155,13 @@ export class OrderRefundService {
     }
   }
 
-  /**
-   * Calculate refund amount based on price and quantity
-   */
-  private calculateRefundAmount(price: number, quantity: number): number {
-    return price * quantity;
+  private calculateRefundAmount(
+    price: number | string,
+    quantity: number,
+  ): number {
+    return Number(price) * quantity;
   }
 
-  /**
-   * Create and persist refund record
-   */
   private async createRefundRecord(
     repo: Repository<OrderRefund>,
     dto: CreateOrderRefundDto,
@@ -182,6 +177,7 @@ export class OrderRefundService {
       reason: dto.reason,
       evidence_image: dto.evidence_image,
       status: OrderRefundStatus.PENDING,
+      type: dto.type,
     });
 
     return await repo.save(refund);

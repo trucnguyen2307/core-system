@@ -83,18 +83,20 @@ export class DeliveryService extends BaseService<Delivery, number> {
       this.validateTerminalState(delivery);
       this.validateOwnership(delivery, staff, status);
 
+      const now = new Date();
+
       switch (status) {
         case DeliveryStatus.ASSIGNED:
-          this.handleAssigned(delivery, staff);
+          this.handleAssigned(delivery, staff, now);
           break;
         case DeliveryStatus.PICKED:
-          this.handlePicked(delivery);
+          this.handlePicked(delivery, now);
           break;
         case DeliveryStatus.SHIPPING:
-          this.handleShipping(delivery);
+          this.handleShipping(delivery, now);
           break;
         case DeliveryStatus.DELIVERED:
-          this.handleDelivered(delivery);
+          this.handleDelivered(delivery, now);
           break;
         case DeliveryStatus.FAILED:
           this.handleFailed(delivery, fail_reason);
@@ -105,6 +107,8 @@ export class DeliveryService extends BaseService<Delivery, number> {
         default:
           throw new BadRequestException('Invalid delivery status');
       }
+
+      this.backfillPrecedingTimestamps(delivery, now);
 
       await queryRunner.manager.save(Order, delivery.order);
       const saved = await queryRunner.manager.save(Delivery, delivery);
@@ -192,41 +196,66 @@ export class DeliveryService extends BaseService<Delivery, number> {
   }
 
   /**
+   * Fills in any preceding timestamps that are null when a status is skipped.
+   * Ensures no gap in the timeline when jumping (e.g. PENDING → SHIPPING).
+   */
+  private backfillPrecedingTimestamps(delivery: Delivery, now: Date) {
+    const sequence: Array<{
+      key: 'assignedAt' | 'pickedAt' | 'shippedAt' | 'deliveredAt';
+      status: DeliveryStatus;
+    }> = [
+      { key: 'assignedAt', status: DeliveryStatus.ASSIGNED },
+      { key: 'pickedAt', status: DeliveryStatus.PICKED },
+      { key: 'shippedAt', status: DeliveryStatus.SHIPPING },
+      { key: 'deliveredAt', status: DeliveryStatus.DELIVERED },
+    ];
+
+    const currentIdx = sequence.findIndex((s) => s.status === delivery.status);
+    if (currentIdx === -1) return;
+
+    for (let i = 0; i <= currentIdx; i++) {
+      if (!delivery[sequence[i].key]) {
+        delivery[sequence[i].key] = now;
+      }
+    }
+  }
+
+  /**
    * Assigns delivery to a staff
    */
-  private handleAssigned(delivery: Delivery, staff: any) {
+  private handleAssigned(delivery: Delivery, staff: any, now: Date) {
     if (!staff) throw new BadRequestException('Staff is required');
     delivery.staff_id = staff.id;
     delivery.staff_code = staff.staff_code;
     delivery.status = DeliveryStatus.ASSIGNED;
-    delivery.assignedAt = new Date();
+    delivery.assignedAt = now;
     delivery.order.status = OrderStatus.ASSIGNED;
   }
 
   /**
    * Marks delivery as picked up
    */
-  private handlePicked(delivery: Delivery) {
+  private handlePicked(delivery: Delivery, now: Date) {
     delivery.status = DeliveryStatus.PICKED;
-    delivery.pickedAt = new Date();
+    delivery.pickedAt = now;
     delivery.order.status = OrderStatus.SHIPPED;
   }
 
   /**
    * Marks delivery as in shipping
    */
-  private handleShipping(delivery: Delivery) {
+  private handleShipping(delivery: Delivery, now: Date) {
     delivery.status = DeliveryStatus.SHIPPING;
-    delivery.shippedAt = new Date();
+    delivery.shippedAt = now;
     delivery.order.status = OrderStatus.SHIPPED;
   }
 
   /**
    * Marks delivery as delivered
    */
-  private handleDelivered(delivery: Delivery) {
+  private handleDelivered(delivery: Delivery, now: Date) {
     delivery.status = DeliveryStatus.DELIVERED;
-    delivery.deliveredAt = new Date();
+    delivery.deliveredAt = now;
     delivery.order.status = OrderStatus.DELIVERED;
   }
 
@@ -308,7 +337,7 @@ export class DeliveryService extends BaseService<Delivery, number> {
     if (delivery.order.user_id) {
       this.socketService.emitToUser(
         delivery.order.user_id,
-        SocketEvents.ORDER_UPDATED,
+        SocketEvents.DELIVERY_UPDATED,
         payload,
       );
     }

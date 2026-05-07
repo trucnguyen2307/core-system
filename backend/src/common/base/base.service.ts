@@ -159,19 +159,27 @@ export class BaseService<
     const filterCondition = this.applyFilters(filters);
     const searchConditions = this.applySearch(search, searchFields);
 
-    if (searchConditions) {
+    if (options.where) {
+      if (Array.isArray(options.where)) {
+        whereConditions = options.where.map((w) => ({
+          ...w,
+          ...filterCondition,
+        }));
+      } else {
+        whereConditions = [
+          {
+            ...(options.where as any),
+            ...filterCondition,
+          },
+        ];
+      }
+    } else if (searchConditions) {
       whereConditions = searchConditions.map((s) => ({
         ...s,
         ...filterCondition,
-        ...(options.where as any),
       }));
     } else {
-      whereConditions = [
-        {
-          ...filterCondition,
-          ...(options.where as any),
-        },
-      ];
+      whereConditions = [filterCondition];
     }
 
     options.where = whereConditions;

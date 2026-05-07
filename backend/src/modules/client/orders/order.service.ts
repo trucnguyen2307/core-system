@@ -255,7 +255,7 @@ export class OrdersService {
       order,
       skip: (page - 1) * limit,
       take: limit,
-      relations: ['order_items'],
+      relations: ['order_items', 'deliveries'],
     });
 
     return {
@@ -293,19 +293,32 @@ export class OrdersService {
     })) as FindOptionsWhere<Order>[];
   }
 
-  async findMyOrders(
-    userId: string,
-    page = 1,
-    limit = 10,
-    search?: string,
-  ) {
+  async findMyOrders(userId: string, page = 1, limit = 10, search?: string) {
     return this.paginate(
       page,
       limit,
       search,
       ['order_code'],
       { user_id: userId },
-      [{ createdAt: 'DESC' }]
+      [{ createdAt: 'DESC' }],
     );
+  }
+
+  async findMyOrderById(userId: string, orderId: string) {
+    const order = await this.orderRepository.findOne({
+      where: { id: orderId, user_id: userId },
+      relations: [
+        'order_items',
+        'order_items.product',
+        'order_items.refunds',
+        'deliveries',
+      ],
+    });
+
+    if (!order) {
+      throw new BadRequestException('Order not found');
+    }
+
+    return order;
   }
 }

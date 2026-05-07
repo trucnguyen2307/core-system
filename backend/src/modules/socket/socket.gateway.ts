@@ -59,7 +59,7 @@ export class SocketGateway
         secretKey = 'jwt.accessTokenSecret';
       } else if (userToken) {
         token = userToken;
-        secretKey = 'jwt.clientAccessTokenSecret';
+        secretKey = 'jwt.accessTokenSecret';
       }
 
       if (!token || !secretKey) return client.disconnect();
