@@ -1,8 +1,9 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
-import { catchError, switchMap, throwError, BehaviorSubject, filter, take } from 'rxjs';
+import { catchError, switchMap, throwError, BehaviorSubject, filter, take, EMPTY } from 'rxjs';
 import { inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '@/auth/auth.service';
+import { toast } from 'ngx-sonner';
 
 let isRefreshing = false;
 const refreshTokenSubject = new BehaviorSubject<boolean | null>(null);
@@ -40,12 +41,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             refreshTokenSubject.next(true);
             return next(req.clone({ withCredentials: true }));
           }),
-          catchError((refreshErr) => {
+          catchError(() => {
             isRefreshing = false;
             refreshTokenSubject.next(false);
+            toast.error('Your session has expired. Please log in again.');
             authService.clearUser();
             authService.redirectToLogin();
-            return throwError(() => refreshErr);
+            return EMPTY;
           }),
         );
       }
@@ -53,9 +55,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       return refreshTokenSubject.pipe(
         filter((res) => res !== null),
         take(1),
-        switchMap((res) =>
-          res ? next(req.clone({ withCredentials: true })) : throwError(() => err),
-        ),
+        switchMap((res) => (res ? next(req.clone({ withCredentials: true })) : EMPTY)),
       );
     }),
   );

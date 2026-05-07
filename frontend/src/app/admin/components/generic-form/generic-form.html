@@ -1,5 +1,5 @@
 <div
-  class="sticky top-0 z-30 mb-4 py-3 bg-white/80 backdrop-blur-md border-b border-gray-300 transition-all"
+  class="sticky top-0 z-30 mb-4 pt-5 pb-3 bg-white/80 backdrop-blur-md border-b border-gray-300 transition-all"
 >
   <div class="flex items-end justify-between gap-4">
     <div class="flex flex-col gap-2 min-w-0">
@@ -33,23 +33,28 @@
       <button
         type="button"
         (click)="onBack()"
-        class="cursor-pointer px-4 py-2 rounded-md border border-gray-200 bg-white text-gray-600 text-xs font-bold transition-all duration-200 hover:scale-105 active:scale-95"
+        class="cursor-pointer px-4 py-2 rounded-md border border-gray-200 bg-white text-gray-600 text-xs font-bold flex items-center gap-1.5 transition-all duration-200 hover:scale-105 active:scale-95"
       >
+        <ng-icon name="heroArrowUturnLeft"></ng-icon>
         Back
       </button>
-      <button
-        type="submit"
-        form="genericForm"
-        [disabled]="loading() || readonly()"
-        class="cursor-pointer px-4 py-2 rounded-md bg-black text-white text-xs font-bold flex items-center gap-2 shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 disabled:bg-gray-300"
-      >
-        @if (loading()) {
-          <span
-            class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"
-          ></span>
-        }
-        {{ loading() ? 'Saving...' : submitLabel() }}
-      </button>
+      @if (!hideSubmit()) {
+        <button
+          type="submit"
+          form="genericForm"
+          [disabled]="loading() || readonly()"
+          class="cursor-pointer px-4 py-2 rounded-md bg-black text-white text-xs font-bold flex items-center gap-1.5 shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 disabled:bg-gray-300"
+        >
+          @if (loading()) {
+            <span
+              class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"
+            ></span>
+          } @else {
+            <ng-icon name="heroCheck"></ng-icon>
+          }
+          {{ loading() ? 'Saving...' : submitLabel() }}
+        </button>
+      }
     </div>
   </div>
 </div>

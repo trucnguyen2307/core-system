@@ -61,6 +61,11 @@ import {
   heroPaperAirplane,
   heroCheckBadge,
   heroClipboardDocumentCheck,
+  heroChatBubbleLeftRight,
+  heroArrowUturnLeft,
+  heroInboxArrowDown,
+  heroHome,
+  heroXCircle,
 } from '@ng-icons/heroicons/outline';
 import { SocketIoModule } from 'ngx-socket-io';
 import { socketConfig } from '@core/socket/socket.config';
@@ -118,13 +123,18 @@ export const appConfig: ApplicationConfig = {
       heroPaperAirplane,
       heroCheckBadge,
       heroClipboardDocumentCheck,
+      heroChatBubbleLeftRight,
+      heroArrowUturnLeft,
+      heroInboxArrowDown,
+      heroHome,
+      heroXCircle,
     }),
 
     provideCharts(withDefaultRegisterables()),
 
     provideHttpClient(
       withFetch(),
-      withInterceptors([authInterceptor, transformInterceptor, errorInterceptor]),
+      withInterceptors([errorInterceptor, transformInterceptor, authInterceptor]),
     ),
 
     importProvidersFrom(SocketIoModule.forRoot(socketConfig)),

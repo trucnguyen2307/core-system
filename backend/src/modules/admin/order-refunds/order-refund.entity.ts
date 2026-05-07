@@ -1,10 +1,11 @@
 import { BaseEntity } from 'src/common/base/base.entity';
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { AfterLoad, Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { OrderItem } from '../order-item/order-items.entity';
 import { Order } from '../orders/orders.entity';
 import { Staff } from '../staffs/staffs.entity';
 import { OrderRefundStatus } from 'src/common/enums/order-refund-status.enum';
 import { User } from '../users/user.entity';
+import { OrderRefundType } from 'src/common/enums/order-refund-type.enum';
 
 @Entity('order_refunds')
 export class OrderRefund extends BaseEntity {
@@ -59,6 +60,20 @@ export class OrderRefund extends BaseEntity {
   })
   evidence_image: string;
 
+
+  @AfterLoad()
+  updateImageUrl() {
+    const baseUrl = 'http://localhost:3000';
+    if (!this.evidence_image) {
+      this.evidence_image = `${baseUrl}/assets/images/noimage.png`;
+      return;
+    }
+    if (!this.evidence_image.startsWith('http')) {
+      this.evidence_image = `${baseUrl}/${this.evidence_image}`;
+    }
+  }
+
+
   @Column({
     type: 'enum',
     enum: OrderRefundStatus,
@@ -81,4 +96,10 @@ export class OrderRefund extends BaseEntity {
 
   @Column({ type: 'text', nullable: true })
   staff_note: string;
+
+  @Column({
+    type: 'enum',
+    enum: OrderRefundType,
+  })
+  type: OrderRefundType;
 }

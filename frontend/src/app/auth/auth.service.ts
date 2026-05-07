@@ -136,6 +136,14 @@ export class AuthService {
     return this.getMe('/auth/profile');
   }
 
+  fetchMyOrders(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/orders/my-orders`, { withCredentials: true });
+  }
+
+  fetchMyOrderById(id: string): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/orders/my-orders/${id}`, { withCredentials: true });
+  }
+
   updateAvatar(file: File): Observable<any> {
     const formData = new FormData();
     formData.append('avatar', file);

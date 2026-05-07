@@ -6,7 +6,9 @@ import {
   IsOptional,
   MaxLength,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { OrderRefundType } from 'src/common/enums/order-refund-type.enum';
 
 export class CreateOrderRefundDto {
   @ApiProperty({
@@ -20,6 +22,7 @@ export class CreateOrderRefundDto {
     example: 1,
     description: 'ID of the order item to refund',
   })
+  @Transform(({ value }) => parseInt(value, 10))
   @IsInt()
   @Min(1)
   order_item_id: number;
@@ -28,6 +31,7 @@ export class CreateOrderRefundDto {
     example: 2,
     description: 'Quantity of items to refund',
   })
+  @Transform(({ value }) => parseInt(value, 10))
   @IsInt()
   @Min(1)
   quantity: number;
@@ -48,4 +52,11 @@ export class CreateOrderRefundDto {
   @IsString()
   @MaxLength(255)
   evidence_image?: string;
+
+  @ApiProperty({
+    example: OrderRefundType.REFUND,
+    description: 'Type of refund request',
+  })
+  @IsString()
+  type: OrderRefundType;
 }

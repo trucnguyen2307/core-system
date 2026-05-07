@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { BaseController } from 'src/common/base/base.controller';
-import { FindManyOptions, FindOneOptions } from 'typeorm';
+import { FindManyOptions, FindOneOptions, ILike } from 'typeorm';
 import { Delivery } from './deliveries.entity';
 import { CreateDeliveryDto } from './dto/CreateDeliveryDto';
 import { UpdateDeliveryDto } from './dto/UpdateDeliveryDto';
@@ -61,13 +61,24 @@ export class DeliveryController extends BaseController<
     };
   }
 
-  protected getOrderSearchFields(): (keyof Order)[] {
-    return ['order_code', 'shipping_address'];
+  protected override buildSearchWhere(search: string) {
+    return [
+      {
+        shipping_address: ILike(`%${search}%`),
+      },
+      {
+        order: {
+          order_code: ILike(`%${search}%`),
+        },
+      },
+      {
+        staff: {
+          staffCode: ILike(`%${search}%`),
+        },
+      },
+    ];
   }
 
-  /**
-   * Configure relations for fetching multiple orders.
-   */
   protected getOrderFindAllOptions(): FindManyOptions<Order> {
     return {
       relations: {
@@ -78,9 +89,6 @@ export class DeliveryController extends BaseController<
     };
   }
 
-  /**
-   * Update delivery status
-   */
   @Permissions('DELIVERIES_UPDATE_STATUS')
   @Patch('status/:id')
   async updateStatus(
@@ -89,7 +97,6 @@ export class DeliveryController extends BaseController<
     @Req() req: any,
   ) {
     const staff = req.user;
-    console.log(staff);
     const { status, fail_reason } = body;
 
     return this.deliveryService.updateStatus(

@@ -151,4 +151,7 @@ export class HeaderComponent implements OnInit {
   goToProfile() {
     this.router.navigate(['/profile']);
   }
+  goToOrderHistory() {
+    this.router.navigate(['/order-history']);
+  }
 }

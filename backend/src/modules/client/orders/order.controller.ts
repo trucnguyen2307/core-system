@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Param,
   Post,
   Query,
   Req,
@@ -25,6 +26,11 @@ export class OrdersController {
     const userId = req.user.id;
 
     return this.ordersService.create(userId, dto);
+  }
+
+  @Get('my-orders/:id')
+  async getMyOrderById(@Req() req, @Param('id') id: string) {
+    return this.ordersService.findMyOrderById(req.user.id, id);
   }
 
   @Get('my-orders')

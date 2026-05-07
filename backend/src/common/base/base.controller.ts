@@ -24,6 +24,7 @@ export class BaseController<
   delete(id: number) {
     throw new Error('Method not implemented.');
   }
+
   constructor(
     protected readonly service: BaseService<T, IdType>,
     private readonly entityName: string,
@@ -40,6 +41,8 @@ export class BaseController<
   protected getSearchFields(): (keyof T)[] {
     return [];
   }
+
+  protected buildSearchWhere?(search: string): any[] | null;
 
   @Permissions('LIST')
   @Get()
@@ -63,12 +66,21 @@ export class BaseController<
       throw new BadRequestException('orderBy must be valid JSON array');
     }
 
+    const options = this.getFindAllOptions();
+
+    const customWhere =
+      search && this.buildSearchWhere ? this.buildSearchWhere(search) : null;
+
+    if (customWhere) {
+      options.where = customWhere;
+    }
+
     return await this.service.paginate(
-      this.getFindAllOptions(),
+      options,
       page,
       limit,
-      search,
-      this.getSearchFields(),
+      customWhere ? undefined : search,
+      customWhere ? [] : this.getSearchFields(),
       filters,
       parsedOrderBy,
     );

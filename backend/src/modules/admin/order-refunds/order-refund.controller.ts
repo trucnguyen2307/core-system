@@ -3,10 +3,12 @@ import {
   Controller,
   Param,
   Patch,
+  Req,
   SetMetadata,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiParam, ApiTags } from '@nestjs/swagger';
+import { FindOneOptions } from 'typeorm';
 import { BaseController } from 'src/common/base/base.controller';
 import { OrderRefund } from './order-refund.entity';
 import { CreateOrderReufundDto } from './dto/create-order-items.dto';
@@ -30,23 +32,44 @@ export class OrderRefundController extends BaseController<
     super(orderRefundService, 'Order Refund');
   }
 
+  protected getFindOneOptions(id: number): FindOneOptions<OrderRefund> {
+    return {
+      where: { id: id as any },
+      relations: ['orderItem', 'orderItem.product', 'user'],
+    };
+  }
+
   /**
-   * Update the status of an order.
+   * Update the status of a refund request.
+   * - Uses Transaction via QueryRunner in Service
+   * - Updates OrderRefund, OrderItem, and Product Stock
    */
   @Patch('update-status/:id')
-  @ApiParam({ name: 'id', type: Number, description: 'Order ID' })
+  @ApiParam({ name: 'id', type: Number, description: 'Refund ID' })
   @ApiBody({
     schema: {
       type: 'object',
       properties: {
         status: { type: 'string', enum: Object.values(OrderRefundStatus) },
+        staff_note: { type: 'string', description: 'Optional note from staff' },
       },
     },
   })
   async updateStatus(
     @Param('id') id: number,
-    @Body('status') status: OrderRefundStatus,
+    @Body() body: { status: OrderRefundStatus; staff_note?: string },
+    @Req() req: any,
   ) {
-    return await this.orderRefundService.updateStatus(id, status);
+    const staffInfo = {
+      id: req.user?.id || '',
+      code: req.user?.staff_code || 'ADMIN',
+      note: body.staff_note,
+    };
+
+    return await this.orderRefundService.updateStatus(
+      id,
+      body.status,
+      staffInfo,
+    );
   }
 }
