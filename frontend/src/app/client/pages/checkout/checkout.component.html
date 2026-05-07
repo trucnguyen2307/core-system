@@ -1,375 +1,777 @@
-<!-- SUB BANNER -->
 <section class="sub-bnr" data-stellar-background-ratio="0.5">
   <div class="position-center-center">
     <div class="container">
-      <h4>Thanh toán</h4>
+      <h4>Checkout</h4>
       <ol class="breadcrumb">
-        <li><a routerLink="/">Trang chủ</a></li>
-        <li><a routerLink="/cart">Giỏ hàng</a></li>
-        <li class="active">Thanh toán</li>
+        <li><a routerLink="/">Home</a></li>
+        <li><a routerLink="/cart">Cart</a></li>
+        <li class="active">Checkout</li>
       </ol>
     </div>
   </div>
 </section>
 
 <div id="content">
-
-  <!-- LOADING -->
   @if (isLoading()) {
     <section class="padding-top-100 padding-bottom-100">
       <div class="container text-center">
-        <p>Đang tải...</p>
+        <div class="co-spinner"></div>
       </div>
     </section>
-  }
-
-  <!-- ĐẶT HÀNG THÀNH CÔNG -->
-  @else if (orderResult()) {
+  } @else if (orderResult()) {
     <section class="padding-top-100 padding-bottom-100">
       <div class="container">
         <div class="row">
-          <div class="col-md-6 col-md-offset-3 text-center">
+          <div class="col-md-12 col-md-offset-3">
+            <div class="co-success-card">
+              <div class="co-success-icon">
+                <i class="icon-check"></i>
+              </div>
+              <h3 class="co-success-title">Order Placed Successfully!</h3>
+              <p class="co-success-sub">
+                Thank you for your purchase. Your order is being processed.
+              </p>
 
-            <i class="icon-check" style="font-size: 60px; color: #4caf50;"></i>
-            <h3 style="margin-top: 20px;">Đặt hàng thành công!</h3>
-            <p style="color: #777;">Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đang được xử lý.</p>
-            <p style="color: #777; font-size: 13px;">Thông tin xác nhận đã được gửi đến email của bạn.</p>
-
-            <div class="grand-total" style="margin-top: 30px;">
-              <div class="order-detail">
-                <p>Mã đơn hàng <span><strong>{{ orderResult()!.order_code }}</strong></span></p>
-                <p>Phương thức thanh toán <span>{{ orderResult()!.payment_method?.name }}</span></p>
-                <p>Phương thức vận chuyển <span>{{ orderResult()!.delivery_method?.name }}</span></p>
-                <p>Địa chỉ giao hàng <span>{{ orderResult()!.shipping_address }}</span></p>
+              <div class="co-result-rows">
+                <div class="co-result-row">
+                  <span class="co-result-label">Order Code</span>
+                  <strong class="co-result-val">{{ orderResult()!.order_code }}</strong>
+                </div>
+                <div class="co-result-row">
+                  <span class="co-result-label">Payment</span>
+                  <span class="co-result-val">{{ orderResult()!.payment_method?.name }}</span>
+                </div>
+                <div class="co-result-row">
+                  <span class="co-result-label">Shipping</span>
+                  <span class="co-result-val">{{ orderResult()!.delivery_method?.name }}</span>
+                </div>
+                <div class="co-result-row">
+                  <span class="co-result-label">Address</span>
+                  <span class="co-result-val co-result-val--right">{{
+                    orderResult()!.shipping_address
+                  }}</span>
+                </div>
                 @if (orderResult()!.receiver_name) {
-                  <p>Người nhận <span>{{ orderResult()!.receiver_name }}</span></p>
+                  <div class="co-result-row">
+                    <span class="co-result-label">Recipient</span>
+                    <span class="co-result-val">{{ orderResult()!.receiver_name }}</span>
+                  </div>
                 }
                 @if (orderResult()!.receiver_phone) {
-                  <p>Số điện thoại <span>{{ orderResult()!.receiver_phone }}</span></p>
+                  <div class="co-result-row">
+                    <span class="co-result-label">Phone</span>
+                    <span class="co-result-val">{{ orderResult()!.receiver_phone }}</span>
+                  </div>
                 }
-                <p class="all-total">TỔNG THANH TOÁN
-                  <span>₫{{ orderResult()!.total_amount | number: '1.0-0' }}</span>
-                </p>
+                <div class="co-result-row co-result-row--total">
+                  <span>TOTAL</span>
+                  <strong class="co-gold"
+                    >₫{{ orderResult()!.total_amount | number: '1.0-0' }}</strong
+                  >
+                </div>
+              </div>
+
+              <div class="co-success-actions">
+                <button class="btn" (click)="continueShopping()">Continue Shopping</button>
               </div>
             </div>
-
-            <a href="javascript:void(0);" class="btn margin-top-20" (click)="continueShopping()">
-              Tiếp tục mua sắm
-            </a>
-
           </div>
         </div>
       </div>
     </section>
-  }
-
-  <!-- BƯỚC XÁC NHẬN OTP (thanh toán online) -->
-  @else if (showOtpStep()) {
+  } @else if (showPaypalStep()) {
     <section class="padding-top-100 padding-bottom-100">
       <div class="container">
-        <div class="row">
-          <div class="col-md-6 col-md-offset-3 text-center">
-
-            <i class="icon-lock" style="font-size: 50px; color: #374151;"></i>
-            <h4 style="margin-top: 16px;">Xác nhận thanh toán</h4>
-            <p style="color: #555; margin-top: 10px;">{{ otpPendingMessage() }}</p>
-
-            <div style="margin-top: 30px; text-align: left;">
-
-              <div class="form-group" style="margin-bottom: 16px;">
-                <label style="font-weight: 600; font-size: 14px;">
-                  Tên ngân hàng <span style="color: red;">*</span>
-                </label>
-                <input
-                  type="text"
-                  class="form-control"
-                  [(ngModel)]="bankName"
-                  placeholder="VD: Vietcombank, Techcombank, MB Bank..."
-                  style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-top: 6px;"
-                />
-              </div>
-
-              <div class="form-group" style="margin-bottom: 16px;">
-                <label style="font-weight: 600; font-size: 14px;">
-                  Số tài khoản <span style="color: red;">*</span>
-                </label>
-                <input
-                  type="text"
-                  class="form-control"
-                  [(ngModel)]="bankAccount"
-                  placeholder="Nhập số tài khoản ngân hàng"
-                  style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-top: 6px;"
-                />
-              </div>
-
-              <div class="form-group">
-                <label style="font-weight: 600; font-size: 14px;">
-                  Mã OTP <span style="color: red;">*</span>
-                  <small style="font-weight: 400; color: #888; margin-left: 6px;">(nhận qua email)</small>
-                </label>
-                <input
-                  type="text"
-                  class="form-control"
-                  [(ngModel)]="otpValue"
-                  maxlength="6"
-                  placeholder="_ _ _ _ _ _"
-                  style="
-                    text-align: center;
-                    font-size: 24px;
-                    letter-spacing: 10px;
-                    font-weight: bold;
-                    padding: 14px;
-                    border: 2px solid #ddd;
-                    border-radius: 8px;
-                    width: 100%;
-                    margin-top: 6px;
-                  "
-                />
-                @if (otpError()) {
-                  <small style="color: red; display: block; margin-top: 6px;">{{ otpError() }}</small>
-                }
-              </div>
-
-              <button
-                class="btn margin-top-20"
-                style="width: 100%;"
-                [disabled]="isVerifyingOtp()"
-                (click)="confirmOtp()"
-              >
-                {{ isVerifyingOtp() ? 'Đang xác nhận...' : 'XÁC NHẬN THANH TOÁN' }}
-              </button>
-
-              <a
-                href="javascript:void(0);"
-                class="btn margin-top-10"
-                style="width: 100%; background: #fff; color: #333; border: 1px solid #ddd;"
-                (click)="cancelOtp()"
-              >
-                Quay lại
-              </a>
-            </div>
-
-            <p style="margin-top: 20px; font-size: 12px; color: #999;">
-              Mã OTP có hiệu lực trong 5 phút. Không nhận được mã? Vui lòng quay lại và đặt hàng lại.
+        <div class="col-md-12 col-md-offset-3">
+          <div class="co-paypal-card">
+            <img
+              src="https://www.paypalobjects.com/webstatic/mktg/logo/pp_cc_mark_111x69.jpg"
+              alt="PayPal"
+              class="co-paypal-logo"
+            />
+            <h4 class="co-paypal-title">Complete PayPal Payment</h4>
+            <p class="co-paypal-sub">
+              Click the button below to open the PayPal Sandbox payment window.
             </p>
 
+            <div class="co-paypal-btn-wrap">
+              @if (paypalLoading()) {
+                <div class="co-paypal-loading">
+                  <div class="co-spinner-sm"></div>
+                  <span>Loading PayPal...</span>
+                </div>
+              }
+              <div id="paypal-button-container"></div>
+            </div>
+
+            @if (paypalError()) {
+              <div class="co-error-box">{{ paypalError() }}</div>
+            }
+
+            <a href="javascript:void(0);" class="co-back-link" (click)="cancelPaypal()"
+              >← Back to checkout</a
+            >
           </div>
         </div>
       </div>
     </section>
-  }
-
-  <!-- FORM THANH TOÁN -->
-  @else {
-    <section class="padding-top-100 padding-bottom-100 pages-in">
+  } @else {
+    <section class="padding-top-60 padding-bottom-100 pages-in">
       <div class="container">
         <div class="row">
-
-          <!-- CỘT TRÁI: Thông tin giao hàng + tóm tắt đơn hàng -->
+          <!-- Left column: shipping + items -->
           <div class="col-sm-7">
-
-            <!-- THÔNG TIN GIAO HÀNG -->
-            <div class="checkout-form" style="margin-bottom: 40px;">
-              <h5>Thông tin giao hàng</h5>
+            <div class="co-card">
+              <h5 class="co-card-title">
+                <span class="co-step-num">1</span>
+                Shipping Information
+              </h5>
               <form [formGroup]="form">
-
-                <div class="form-group" style="margin-bottom: 15px;">
-                  <label>Địa chỉ giao hàng <span style="color: red;">*</span></label>
+                <div class="co-field">
+                  <label class="co-label"
+                    >Shipping Address <span class="co-required">*</span></label
+                  >
                   <input
                     type="text"
-                    class="form-control"
-                    placeholder="Nhập địa chỉ giao hàng đầy đủ"
+                    class="co-input"
+                    placeholder="House number, street, ward, district, city"
                     formControlName="shipping_address"
-                    style="width: 100%; padding: 10px; border: 1px solid #ddd;"
                   />
-                  @if (form.get('shipping_address')?.invalid && form.get('shipping_address')?.touched) {
-                    <small style="color: red;">Vui lòng nhập địa chỉ giao hàng.</small>
+                  @if (
+                    form.get('shipping_address')?.invalid && form.get('shipping_address')?.touched
+                  ) {
+                    <small class="co-field-err">Please enter a shipping address.</small>
                   }
                 </div>
 
-                <div class="form-group" style="margin-bottom: 15px;">
-                  <label>Tên người nhận</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    placeholder="Để trống nếu giống tên tài khoản"
-                    formControlName="receiver_name"
-                    style="width: 100%; padding: 10px; border: 1px solid #ddd;"
-                  />
+                <div class="co-field-row">
+                  <div class="co-field">
+                    <label class="co-label">Recipient Name</label>
+                    <input
+                      type="text"
+                      class="co-input"
+                      placeholder="Leave blank to use account name"
+                      formControlName="receiver_name"
+                    />
+                  </div>
+                  <div class="co-field">
+                    <label class="co-label">Phone Number</label>
+                    <input
+                      type="text"
+                      class="co-input"
+                      placeholder="Contact for delivery"
+                      formControlName="receiver_phone"
+                    />
+                  </div>
                 </div>
-
-                <div class="form-group" style="margin-bottom: 15px;">
-                  <label>Số điện thoại người nhận</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    placeholder="Số điện thoại liên hệ khi giao hàng"
-                    formControlName="receiver_phone"
-                    style="width: 100%; padding: 10px; border: 1px solid #ddd;"
-                  />
-                </div>
-
               </form>
             </div>
 
-            <!-- TÓM TẮT ĐƠN HÀNG -->
-            <div>
-              <h5>Sản phẩm đặt mua</h5>
-              <div class="shopping-cart">
-                <table class="table" style="margin-top: 10px;">
-                  <thead class="thead-dark">
-                    <tr>
-                      <th class="text-left">Sản phẩm</th>
-                      <th class="text-right">Thành tiền</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of cart()!.cart_items; track item.id) {
-                      @if (selectedItemIds().length === 0 || selectedItemIds().includes(item.id)) {
-                        <tr>
-                          <td class="text-left">
-                            {{ item.product?.name || 'Sản phẩm #' + item.product_id }}
-                            <small style="color: #999;"> x{{ item.quantity }}</small>
-                          </td>
-                          <td class="text-right">
-                            ₫{{ (item.price * item.quantity) | number: '1.0-0' }}
-                          </td>
-                        </tr>
-                      }
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- CỘT PHẢI: Phương thức + Tổng tiền -->
-          <div class="col-sm-5">
-
-            <!-- PHƯƠNG THỨC THANH TOÁN -->
-            <div style="margin-bottom: 30px;">
-              <h5>Phương thức thanh toán</h5>
-              <div style="margin-top: 10px;">
-                @for (method of paymentMethods(); track method.id) {
-                  <div
-                    class="payment-option"
-                    [class.selected]="selectedPayment()?.id === method.id"
-                    (click)="selectPayment(method)"
-                    style="
-                      display: flex; align-items: center; gap: 12px;
-                      padding: 12px 15px; margin-bottom: 10px;
-                      border: 2px solid #ddd; border-radius: 6px;
-                      cursor: pointer; transition: border-color 0.2s;
-                    "
-                    [style.border-color]="selectedPayment()?.id === method.id ? '#333' : '#ddd'"
-                    [style.background]="selectedPayment()?.id === method.id ? '#f9f9f9' : '#fff'"
-                  >
-                    <input
-                      type="radio"
-                      [checked]="selectedPayment()?.id === method.id"
-                      style="margin: 0; cursor: pointer;"
-                      (click)="$event.stopPropagation()"
-                    />
-                    @if (method.code.toLowerCase() === 'cash') {
-                      <i class="icon-wallet" style="font-size: 20px;"></i>
-                    } @else {
-                      <i class="fa fa-credit-card" style="font-size: 20px; color: #374151;"></i>
-                    }
-                    <span style="font-weight: 500;">{{ method.name }}</span>
-                  </div>
+            <div class="co-card">
+              <h5 class="co-card-title">
+                <span class="co-step-num">2</span>
+                Items Ordered
+              </h5>
+              <div class="co-items">
+                @for (item of cart()!.cart_items; track item.id) {
+                  @if (selectedItemIds().length === 0 || selectedItemIds().includes(item.id)) {
+                    <div class="co-item-row">
+                      <div class="co-item-info">
+                        <p class="co-item-name">
+                          {{ item.product?.name || 'Product #' + item.product_id }}
+                        </p>
+                        <p class="co-item-qty">Qty: {{ item.quantity }}</p>
+                      </div>
+                      <span class="co-item-price"
+                        >₫{{ item.price * item.quantity | number: '1.0-0' }}</span
+                      >
+                    </div>
+                  }
                 }
               </div>
-              @if (!isCash()) {
-                <small style="color: #374151; background: #e8f4fd; padding: 8px 12px; border-radius: 4px; display: block;">
-                  Bạn sẽ nhận được mã OTP qua email để xác nhận thanh toán.
-                </small>
+            </div>
+          </div>
+
+          <!-- Right column: payment + delivery + summary -->
+          <div class="col-sm-5">
+            <div class="co-card">
+              <h5 class="co-section-label">Payment Method</h5>
+              @for (method of paymentMethods(); track method.id) {
+                <div
+                  class="co-option-row"
+                  [class.co-option-row--active]="selectedPayment()?.id === method.id"
+                  (click)="selectPayment(method)"
+                >
+                  <div
+                    class="co-radio"
+                    [class.co-radio--checked]="selectedPayment()?.id === method.id"
+                  >
+                    @if (selectedPayment()?.id === method.id) {
+                      <div class="co-radio-dot"></div>
+                    }
+                  </div>
+                  @if (method.code.toUpperCase() === 'CASH') {
+                    <i class="icon-wallet co-method-icon"></i>
+                  } @else if (method.code.toUpperCase() === 'PAYPAL') {
+                    <img
+                      src="https://www.paypalobjects.com/webstatic/mktg/logo/pp_cc_mark_111x69.jpg"
+                      alt="PayPal"
+                      class="co-paypal-badge"
+                    />
+                  } @else {
+                    <i class="fa fa-credit-card co-method-icon"></i>
+                  }
+                  <span class="co-option-name">{{ method.name }}</span>
+                </div>
+              }
+              @if (isPaypal()) {
+                <div class="co-info-box">
+                  <i class="fa fa-info-circle"></i>
+                  You will be redirected to the PayPal Sandbox payment window.
+                </div>
               }
             </div>
 
-            <!-- PHƯƠNG THỨC VẬN CHUYỂN -->
-            <div style="margin-bottom: 30px;">
-              <h5>Phương thức vận chuyển</h5>
-              <div style="margin-top: 10px;">
-                @for (method of deliveryMethods(); track method.id) {
+            <div class="co-card">
+              <h5 class="co-section-label">Delivery Method</h5>
+              @for (method of deliveryMethods(); track method.id) {
+                <div
+                  class="co-option-row"
+                  [class.co-option-row--active]="selectedDelivery()?.id === method.id"
+                  (click)="selectDelivery(method)"
+                >
                   <div
-                    [class.selected]="selectedDelivery()?.id === method.id"
-                    (click)="selectDelivery(method)"
-                    style="
-                      display: flex; align-items: center; gap: 12px;
-                      padding: 12px 15px; margin-bottom: 10px;
-                      border: 2px solid #ddd; border-radius: 6px;
-                      cursor: pointer; transition: border-color 0.2s;
-                    "
-                    [style.border-color]="selectedDelivery()?.id === method.id ? '#333' : '#ddd'"
-                    [style.background]="selectedDelivery()?.id === method.id ? '#f9f9f9' : '#fff'"
+                    class="co-radio"
+                    [class.co-radio--checked]="selectedDelivery()?.id === method.id"
                   >
-                    <input
-                      type="radio"
-                      [checked]="selectedDelivery()?.id === method.id"
-                      style="margin: 0; cursor: pointer;"
-                      (click)="$event.stopPropagation()"
-                    />
-                    <div style="flex: 1;">
-                      <div style="font-weight: 500;">{{ method.name }}</div>
-                      <small style="color: #888;">{{ method.estimated_time }}</small>
-                    </div>
-                    <span style="font-weight: 600; color: #333;">
-                      @if (method.price > 0) {
-                        ₫{{ method.price | number: '1.0-0' }}
-                      } @else {
-                        Miễn phí
-                      }
-                    </span>
+                    @if (selectedDelivery()?.id === method.id) {
+                      <div class="co-radio-dot"></div>
+                    }
                   </div>
-                }
-              </div>
+                  <div class="co-delivery-info">
+                    <p class="co-option-name">{{ method.name }}</p>
+                    <p class="co-delivery-time">{{ method.estimated_time }}</p>
+                  </div>
+                  <span class="co-delivery-price">
+                    @if (method.price > 0) {
+                      ₫{{ method.price | number: '1.0-0' }}
+                    } @else {
+                      <span class="co-free">Free</span>
+                    }
+                  </span>
+                </div>
+              }
             </div>
 
-            <!-- TỔNG TIỀN -->
-            <div class="grand-total">
-              <h5>Tổng đơn hàng</h5>
-              <div class="order-detail" style="margin-top: 10px;">
-                <p>Tạm tính <span>₫{{ subtotal() | number: '1.0-0' }}</span></p>
-                <p>
-                  Phí vận chuyển
-                  <span>
+            <div class="co-card co-summary-card">
+              <h5 class="co-section-label">Order Summary</h5>
+
+              <div class="co-summary-body">
+                <div class="co-summary-row">
+                  <span class="co-summary-label">Subtotal</span>
+                  <span class="co-summary-val">₫{{ subtotal() | number: '1.0-0' }}</span>
+                </div>
+                <div class="co-summary-row">
+                  <span class="co-summary-label">Shipping</span>
+                  <span class="co-summary-val">
                     @if (deliveryPrice() > 0) {
                       ₫{{ deliveryPrice() | number: '1.0-0' }}
                     } @else {
-                      Miễn phí
+                      <span class="co-free co-free--bold">Free</span>
                     }
                   </span>
-                </p>
-                <p class="all-total">
-                  TỔNG THANH TOÁN
-                  <span>₫{{ total() | number: '1.0-0' }}</span>
-                </p>
+                </div>
+              </div>
+
+              <div class="co-summary-total">
+                <span>TOTAL</span>
+                <span class="co-gold co-total-price">₫{{ total() | number: '1.0-0' }}</span>
               </div>
 
               <button
-                class="btn margin-top-20"
-                style="width: 100%;"
-                [disabled]="isSubmitting() || form.invalid || !selectedPayment() || !selectedDelivery()"
+                class="btn co-btn-full co-btn-place"
+                [disabled]="
+                  isSubmitting() || form.invalid || !selectedPayment() || !selectedDelivery()
+                "
                 (click)="placeOrder()"
               >
-                {{ isSubmitting() ? 'Đang xử lý...' : (isCash() ? 'ĐẶT HÀNG' : 'TIẾN HÀNH THANH TOÁN') }}
+                @if (isSubmitting()) {
+                  <span class="co-submitting">
+                    <span class="co-spinner-sm co-spinner-light"></span>
+                    Processing...
+                  </span>
+                } @else if (isCash()) {
+                  PLACE ORDER
+                } @else {
+                  PROCEED TO PAYMENT
+                }
               </button>
 
               <a
                 href="javascript:void(0);"
-                class="btn margin-top-10"
-                style="width: 100%; background: #fff; color: #333; border: 1px solid #ddd;"
+                class="co-back-link co-back-link--center"
                 (click)="backToCart()"
+                >← Back to cart</a
               >
-                Quay lại giỏ hàng
-              </a>
             </div>
-
           </div>
         </div>
       </div>
     </section>
   }
-
 </div>
+
+<style>
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Spinner */
+  .co-spinner {
+    width: 28px;
+    height: 28px;
+    border: 2px solid #e0e0e0;
+    border-top-color: #1a1a1a;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto;
+  }
+  .co-spinner-sm {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(0, 0, 0, 0.15);
+    border-top-color: #1a1a1a;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .co-spinner-light {
+    border-color: rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+  }
+
+  /* Card */
+  .co-card {
+    border: 1.5px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+    animation: fadeIn 0.3s ease;
+  }
+  .co-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 22px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+  .co-step-num {
+    width: 24px;
+    height: 24px;
+    background: #1a1a1a;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .co-section-label {
+    margin: 0 0 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #999;
+  }
+
+  /* Form fields */
+  .co-field {
+    margin-bottom: 16px;
+  }
+  .co-field-row {
+    display: flex;
+    gap: 14px;
+  }
+  .co-field-row .co-field {
+    flex: 1;
+  }
+  .co-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 6px;
+  }
+  .co-required {
+    color: #e53e3e;
+  }
+  .co-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    background: #fff;
+    transition: border-color 0.15s;
+    box-sizing: border-box;
+  }
+  .co-input:focus {
+    border-color: #1a1a1a;
+  }
+  .co-field-err {
+    font-size: 12px;
+    color: #e53e3e;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* Items list */
+  .co-items {
+  }
+  .co-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f4f4f4;
+  }
+  .co-item-row:last-child {
+    border-bottom: none;
+  }
+  .co-item-info {
+    flex: 1;
+  }
+  .co-item-name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1a1a1a;
+    line-height: 1.4;
+  }
+  .co-item-qty {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #aaa;
+  }
+  .co-item-price {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    white-space: nowrap;
+    margin-left: 12px;
+  }
+
+  /* Option rows (payment / delivery) */
+  .co-option-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 1.5px solid #e8e8e8;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .co-option-row:last-of-type {
+    margin-bottom: 0;
+  }
+  .co-option-row--active {
+    border-color: #1a1a1a;
+    background: #fafafa;
+  }
+  .co-option-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1a1a1a;
+  }
+
+  /* Custom radio */
+  .co-radio {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid #ccc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.15s;
+  }
+  .co-radio--checked {
+    border-color: #1a1a1a;
+  }
+  .co-radio-dot {
+    width: 8px;
+    height: 8px;
+    background: #1a1a1a;
+    border-radius: 50%;
+  }
+
+  /* Method icons */
+  .co-method-icon {
+    font-size: 18px;
+    color: #555;
+  }
+  .co-paypal-badge {
+    height: 20px;
+  }
+
+  /* Delivery extras */
+  .co-delivery-info {
+    flex: 1;
+  }
+  .co-delivery-time {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #aaa;
+  }
+  .co-delivery-price {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    white-space: nowrap;
+  }
+
+  /* Free label */
+  .co-free {
+    color: #4caf50;
+    font-weight: 500;
+  }
+  .co-free--bold {
+    font-weight: 700;
+  }
+
+  /* Info box (PayPal hint) */
+  .co-info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #f0f5ff;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #2b5dd1;
+    line-height: 1.5;
+  }
+
+  /* Order summary rows */
+  .co-summary-body {
+    background: #fafafa;
+    border-radius: 8px;
+    padding: 4px 16px;
+    margin-bottom: 0;
+  }
+  .co-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #efefef;
+  }
+  .co-summary-row:last-child {
+    border-bottom: none;
+  }
+  .co-summary-label {
+    font-size: 14px;
+    color: #666;
+  }
+  .co-summary-val {
+    font-size: 14px;
+    color: #1a1a1a;
+  }
+  .co-summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+    margin-top: 4px;
+    border-top: 2px solid #1a1a1a;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+  .co-gold {
+    color: #b8963e;
+  }
+  .co-total-price {
+    font-size: 20px;
+  }
+
+  /* CTA button */
+  .co-btn-full {
+    width: 100%;
+  }
+  .co-btn-place {
+    margin-top: 16px;
+    padding: 14px;
+    letter-spacing: 0.5px;
+  }
+  .co-submitting {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Back link */
+  .co-back-link {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 13px;
+    color: #aaa;
+    text-decoration: none;
+  }
+  .co-back-link:hover {
+    color: #1a1a1a;
+  }
+  .co-back-link--center {
+    display: block;
+    text-align: center;
+  }
+
+  /* Success actions */
+  .co-success-actions {
+    margin-top: 28px;
+  }
+  .co-success-actions .btn {
+    min-width: 180px;
+  }
+
+  /* Success card */
+  .co-success-card {
+    border: 1.5px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    animation: fadeIn 0.4s ease;
+  }
+  .co-success-icon {
+    width: 100px;
+    height: 100px;
+    background: #f0faf0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .co-success-icon i {
+    font-size: 56px;
+    color: #4caf50;
+    padding: 0px;
+  }
+  .co-success-title {
+    margin: 0 0 8px;
+    font-size: 22px;
+    color: #1a1a1a;
+  }
+  .co-success-sub {
+    color: #888;
+    margin: 0 0 28px;
+    font-size: 14px;
+  }
+  .co-result-rows {
+    background: #fafafa;
+    border-radius: 8px;
+    padding: 4px 20px;
+    text-align: left;
+  }
+  .co-result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid #efefef;
+    font-size: 13px;
+  }
+  .co-result-row:last-child {
+    border-bottom: none;
+  }
+  .co-result-row--total {
+    padding-top: 14px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .co-result-label {
+    color: #888;
+    flex-shrink: 0;
+    margin-right: 12px;
+  }
+  .co-result-val {
+    color: #1a1a1a;
+    text-align: right;
+  }
+  .co-result-val--right {
+    max-width: 200px;
+  }
+
+  /* PayPal step card */
+  .co-paypal-card {
+    border: 1.5px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    animation: fadeIn 0.3s ease;
+  }
+  .co-paypal-logo {
+    height: 52px;
+    margin-bottom: 20px;
+  }
+  .co-paypal-title {
+    margin: 0 0 10px;
+    font-size: 18px;
+    color: #1a1a1a;
+  }
+  .co-paypal-sub {
+    color: #888;
+    font-size: 14px;
+    margin: 0 0 28px;
+  }
+  .co-paypal-btn-wrap {
+    min-height: 50px;
+  }
+  .co-paypal-loading {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  #paypal-button-container {
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  /* Error box */
+  .co-error-box {
+    background: #fff5f5;
+    border: 1.5px solid #fed7d7;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: #c53030;
+    text-align: left;
+  }
+</style>

@@ -1,177 +1,129 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Cart } from 'src/modules/client/cart/cart.entity';
 import { CartItem } from 'src/modules/client/cart-item/cart-item.entity';
-import { Order } from 'src/modules/admin/orders/orders.entity';
-import { User } from 'src/modules/admin/users/user.entity';
 import { PaymentMethod } from 'src/modules/admin/payment-methods/payment-methods.entity';
-import { CheckoutDto } from 'src/modules/client/checkout/dto/checkout.dto';
+import { DeliveryMethod } from 'src/modules/admin/delivery-methods/delivery-method.entity';
+import { Order } from 'src/modules/admin/orders/orders.entity';
 import { CartStatus } from 'src/common/enums/cart-status.enum';
 import { OrdersService } from '../orders/order.service';
-import { MailService } from 'src/modules/admin/mail/mail.service';
+import { PaypalService } from './paypal.service';
+import { CheckoutDto } from './dto/checkout.dto';
 
-interface PendingCheckout {
+interface PendingPaypalCheckout {
+  userId: string;
   dto: CheckoutDto;
   expiresAt: Date;
 }
 
-export interface CheckoutResponse {
-  pending: boolean;
-  order?: Order;
-  message?: string;
-}
-
 @Injectable()
 export class CheckoutService {
-  // In-memory store: userId -> pending checkout payload + OTP expiry
-  private pendingCheckouts = new Map<string, PendingCheckout>();
+  private readonly pendingPaypal = new Map<string, PendingPaypalCheckout>();
 
   constructor(
     @InjectRepository(Cart) private readonly cartRepo: Repository<Cart>,
     @InjectRepository(CartItem) private readonly cartItemRepo: Repository<CartItem>,
-    @InjectRepository(User) private readonly userRepo: Repository<User>,
     @InjectRepository(PaymentMethod) private readonly paymentMethodRepo: Repository<PaymentMethod>,
-    private readonly orderService: OrdersService,
-    private readonly mailService: MailService,
+    @InjectRepository(DeliveryMethod) private readonly deliveryMethodRepo: Repository<DeliveryMethod>,
+    private readonly ordersService: OrdersService,
+    private readonly paypalService: PaypalService,
   ) {}
 
-  async checkout(userId: string, dto: CheckoutDto): Promise<CheckoutResponse> {
+  async placeOrder(userId: string, dto: CheckoutDto): Promise<Order> {
     const paymentMethod = await this.paymentMethodRepo.findOne({
       where: { id: dto.payment_method_id },
     });
-    if (!paymentMethod) {
-      throw new BadRequestException('Phương thức thanh toán không hợp lệ.');
+    if (!paymentMethod) throw new BadRequestException('Phương thức thanh toán không hợp lệ.');
+    if (paymentMethod.code.toUpperCase() !== 'CASH')
+      throw new BadRequestException('Endpoint này chỉ dành cho thanh toán tiền mặt.');
+
+    return this.createOrder(userId, dto);
+  }
+
+  async createPaypalOrder(
+    userId: string,
+    dto: CheckoutDto,
+  ): Promise<{ paypalOrderId: string }> {
+    const [cart, deliveryMethod] = await Promise.all([
+      this.cartRepo.findOne({
+        where: { user_id: userId, status: CartStatus.ACTIVE },
+        relations: ['cart_items'],
+      }),
+      this.deliveryMethodRepo.findOne({ where: { id: dto.delivery_method_id } }),
+    ]);
+
+    if (!cart) throw new NotFoundException('Bạn chưa có giỏ hàng.');
+    if (!deliveryMethod) throw new BadRequestException('Phương thức vận chuyển không hợp lệ.');
+
+    let items = cart.cart_items.filter((i) => i.product_id !== null);
+    if (dto.selected_item_ids?.length) {
+      items = items.filter((i) => dto.selected_item_ids!.includes(i.id));
     }
+    if (!items.length) throw new BadRequestException('Không có sản phẩm nào được chọn.');
 
-    const isCash = paymentMethod.code.toUpperCase() === 'CASH';
+    const totalVND =
+      items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0) +
+      Number(deliveryMethod.price);
 
-    if (isCash) {
-      const order = await this.processCheckout(userId, dto);
-      await this.sendConfirmationEmail(userId, order);
-      return { pending: false, order };
-    }
+    const paypalOrderId = await this.paypalService.createOrder(
+      this.paypalService.vndToUsd(totalVND),
+    );
 
-    // Online payment: generate OTP, send to user email, store pending payload
-    const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) throw new NotFoundException('Người dùng không tồn tại.');
-
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otpExpires = new Date(Date.now() + 5 * 60 * 1000); // 5 phút
-
-    user.otp = otp;
-    user.otpExpires = otpExpires;
-    await this.userRepo.save(user);
-
-    this.pendingCheckouts.set(userId, {
+    this.pendingPaypal.set(paypalOrderId, {
+      userId,
       dto,
-      expiresAt: otpExpires,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000),
     });
 
-    await this.mailService.sendPaymentOtpEmail(user.email, otp);
-
-    return {
-      pending: true,
-      message: `Mã OTP đã được gửi đến email ${user.email}. Vui lòng kiểm tra và nhập mã để xác nhận thanh toán.`,
-    };
+    return { paypalOrderId };
   }
 
-  async verifyPaymentOtp(userId: string, otp: string, bank_account: string, bank_name: string): Promise<CheckoutResponse> {
-    const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) throw new NotFoundException('Người dùng không tồn tại.');
-
-    if (!user.otp || !user.otpExpires) {
-      throw new BadRequestException('Không có mã OTP nào đang chờ xác nhận.');
+  async capturePaypalOrder(userId: string, paypalOrderId: string): Promise<Order> {
+    const pending = this.pendingPaypal.get(paypalOrderId);
+    if (!pending)
+      throw new BadRequestException('Không tìm thấy thông tin đơn hàng. Vui lòng thử lại.');
+    if (pending.userId !== userId)
+      throw new BadRequestException('Không có quyền thực hiện thao tác này.');
+    if (new Date() > pending.expiresAt) {
+      this.pendingPaypal.delete(paypalOrderId);
+      throw new BadRequestException('Phiên thanh toán đã hết hạn. Vui lòng đặt hàng lại.');
     }
 
-    if (new Date() > user.otpExpires) {
-      user.otp = null;
-      user.otpExpires = null;
-      await this.userRepo.save(user);
-      this.pendingCheckouts.delete(userId);
-      throw new BadRequestException('Mã OTP đã hết hạn. Vui lòng đặt hàng lại.');
-    }
+    const captured = await this.paypalService.captureOrder(paypalOrderId);
+    if (!captured) throw new BadRequestException('Thanh toán PayPal thất bại. Vui lòng thử lại.');
 
-    if (user.otp !== otp) {
-      throw new BadRequestException('Mã OTP không chính xác.');
-    }
-
-    const pending = this.pendingCheckouts.get(userId);
-    if (!pending) {
-      throw new BadRequestException('Không tìm thấy thông tin đơn hàng. Vui lòng đặt hàng lại.');
-    }
-
-    // Clear OTP and pending store
-    user.otp = null;
-    user.otpExpires = null;
-    await this.userRepo.save(user);
-    this.pendingCheckouts.delete(userId);
-
-    const order = await this.processCheckout(userId, pending.dto);
-    await this.sendConfirmationEmail(userId, order, user.email, { bank_account, bank_name });
-
-    return { pending: false, order };
+    this.pendingPaypal.delete(paypalOrderId);
+    return this.createOrder(pending.userId, pending.dto);
   }
 
-  private async processCheckout(userId: string, dto: CheckoutDto): Promise<Order> {
+  private async createOrder(userId: string, dto: CheckoutDto): Promise<Order> {
     const cart = await this.cartRepo.findOne({
       where: { user_id: userId, status: CartStatus.ACTIVE },
       relations: ['cart_items'],
     });
     if (!cart) throw new NotFoundException('Bạn chưa có giỏ hàng.');
 
-    let validItems = cart.cart_items.filter((item) => item.product_id !== null);
-
+    let validItems = cart.cart_items.filter((i) => i.product_id !== null);
     if (dto.selected_item_ids?.length) {
-      validItems = validItems.filter((item) =>
-        dto.selected_item_ids.includes(item.id),
-      );
+      validItems = validItems.filter((i) => dto.selected_item_ids!.includes(i.id));
     }
+    if (!validItems.length) throw new BadRequestException('Không có sản phẩm nào được chọn.');
 
-    if (!validItems.length) {
-      throw new BadRequestException('Không có sản phẩm nào được chọn để thanh toán.');
-    }
-
-    const order = await this.orderService.create(userId, {
+    const order = await this.ordersService.create(userId, {
       shipping_address: dto.shipping_address,
       payment_method_id: dto.payment_method_id,
       delivery_method_id: dto.delivery_method_id,
       receiver_name: dto.receiver_name,
       receiver_phone: dto.receiver_phone,
-      items: validItems.map((item) => ({
-        product_id: item.product_id,
-        quantity: item.quantity,
-      })),
+      items: validItems.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
     });
 
     await this.cartItemRepo.delete({ id: In(validItems.map((i) => i.id)) });
 
-    const hasRemaining = cart.cart_items.some(
-      (item) => !validItems.some((v) => v.id === item.id),
-    );
-    if (!hasRemaining) {
-      await this.cartRepo.delete({ id: cart.id });
-    }
+    const hasRemaining = cart.cart_items.some((i) => !validItems.find((v) => v.id === i.id));
+    if (!hasRemaining) await this.cartRepo.delete({ id: cart.id });
 
     return order;
-  }
-
-  private async sendConfirmationEmail(
-    userId: string,
-    order: Order,
-    email?: string,
-    bankInfo?: { bank_account: string; bank_name: string },
-  ) {
-    try {
-      const userEmail = email ?? (await this.userRepo.findOne({ where: { id: userId } }))?.email;
-      if (!userEmail) return;
-      await this.mailService.sendOrderConfirmationEmail(userEmail, { ...order, ...bankInfo });
-    } catch {
-      // Email gửi lỗi không ảnh hưởng luồng đặt hàng
-    }
   }
 }

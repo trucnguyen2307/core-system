@@ -1,135 +1,124 @@
-<!-- SUB BANNER -->
 <section class="sub-bnr" data-stellar-background-ratio="0.5">
   <div class="position-center-center">
     <div class="container">
-      <h4>Giỏ hàng</h4>
+      <h4>Shopping Cart</h4>
       <ol class="breadcrumb">
-        <li><a routerLink="/">Trang chủ</a></li>
-        <li><a routerLink="/product-category">Cửa hàng</a></li>
-        <li class="active">Giỏ hàng</li>
+        <li><a routerLink="/">Home</a></li>
+        <li><a routerLink="/product-category">Shop</a></li>
+        <li class="active">Cart</li>
       </ol>
     </div>
   </div>
 </section>
 
-<!-- Content -->
 <div id="content">
-  <!-- LOADING STATE -->
   @if (isLoading()) {
     <section class="padding-top-100 padding-bottom-100">
       <div class="container text-center">
-        <p>Đang tải giỏ hàng...</p>
+        <div class="c-spinner"></div>
       </div>
     </section>
-  }
-
-  <!-- EMPTY CART -->
-  @else if (!cart() || itemCount() === 0) {
+  } @else if (!cart() || itemCount() === 0) {
     <section class="padding-top-100 padding-bottom-100">
       <div class="container text-center">
-        <i class="lnr lnr-cart" style="font-size: 60px; color: #ccc"></i>
-        <h4 style="margin-top: 20px; color: #999">Giỏ hàng trống</h4>
-        <p style="color: #aaa">Bạn chưa có sản phẩm nào trong giỏ hàng.</p>
-        <a routerLink="/product-category" class="btn margin-top-20">Tiếp tục mua sắm</a>
+        <div class="c-empty-state">
+          <i class="lnr lnr-cart c-empty-icon"></i>
+          <h4 class="c-empty-title">Your cart is empty</h4>
+          <p class="c-empty-sub">Looks like you haven't added anything yet.</p>
+          <a routerLink="/product-category" class="btn margin-top-20">Start Shopping</a>
+        </div>
       </div>
     </section>
-  }
-
-  <!-- CART ITEMS TABLE -->
-  @else {
-    <section class="padding-top-100 padding-bottom-100 pages-in chart-page">
+  } @else {
+    <section class="padding-top-60 padding-bottom-0 pages-in chart-page">
       <div class="container">
-        <div class="shopping-cart text-center">
-          <table class="table">
-            <thead class="thead-dark">
+        <div class="c-cart-header">
+          <span class="c-cart-count"
+            >{{ itemCount() }} item{{ itemCount() !== 1 ? 's' : '' }} in your cart</span
+          >
+          <label class="c-select-all">
+            <input type="checkbox" [checked]="allSelected()" (change)="toggleSelectAll()" />
+            <span>Select all</span>
+          </label>
+        </div>
+
+        <div class="c-cart-table-wrap">
+          <table class="table c-cart-table">
+            <thead>
               <tr>
-                <!-- Checkbox chọn tất cả -->
-                <th scope="col" style="width: 40px">
-                  <input
-                    type="checkbox"
-                    [checked]="allSelected()"
-                    (change)="toggleSelectAll()"
-                    style="cursor: pointer"
-                  />
-                </th>
-                <th scope="col" class="text-left">Sản phẩm</th>
-                <th scope="col">Đơn giá</th>
-                <th scope="col">Số lượng</th>
-                <th scope="col">Thành tiền</th>
-                <th scope="col">&nbsp;</th>
+                <th style="width: 36px"></th>
+                <th class="text-left">Product</th>
+                <th>Unit Price</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+                <th style="width: 36px"></th>
               </tr>
             </thead>
             <tbody>
               @for (item of cart()!.cart_items; track item.id) {
-                <tr
-                  [class.updating]="updatingItemId() === item.id || removingItemId() === item.id"
-                  [style.opacity]="isSelected(item) ? '1' : '0.5'"
-                >
-                  <!-- Checkbox chọn từng item -->
+                <tr [class.c-row-dim]="!isSelected(item)">
                   <td>
-                    <input
-                      type="checkbox"
-                      [checked]="isSelected(item)"
-                      (change)="toggleSelect(item)"
-                      style="cursor: pointer"
-                    />
+                    <label class="c-checkbox">
+                      <input
+                        type="checkbox"
+                        [checked]="isSelected(item)"
+                        (change)="toggleSelect(item)"
+                      />
+                      <span class="c-checkmark"></span>
+                    </label>
                   </td>
 
-                  <!-- Tên sản phẩm + ảnh -->
-                  <th class="text-left">
-                    <a [routerLink]="['/product-detail', item.product_id]" class="item-img">
+                  <td class="c-product-cell">
+                    <a
+                      [routerLink]="['/product-detail', item.product_id]"
+                      class="c-product-img-wrap"
+                    >
                       <img
-                        class="media-object"
                         [src]="item.product?.image_url"
                         [alt]="item.product?.name"
+                        class="c-product-img"
                       />
                     </a>
-                    <div class="media-body">
-                      <span>{{ item.product?.name || 'Sản phẩm #' + item.product_id }}</span>
-                    </div>
-                  </th>
-
-                  <!-- Đơn giá -->
-                  <td>
-                    <span class="price"> <small>₫</small>{{ item.price | number: '1.0-0' }} </span>
+                    <span class="c-product-name">{{
+                      item.product?.name || 'Product #' + item.product_id
+                    }}</span>
                   </td>
 
-                  <!-- Số lượng -->
                   <td>
-                    <div class="quantity">
+                    <span class="c-price">₫{{ item.price | number: '1.0-0' }}</span>
+                  </td>
+
+                  <td>
+                    <div class="c-qty-wrap">
                       <input
                         type="number"
                         min="1"
                         [max]="item.product?.stock ?? 99"
                         step="1"
-                        class="form-control qty"
+                        class="c-qty-input"
                         [value]="item.quantity"
                         [disabled]="updatingItemId() === item.id"
                         (change)="onQuantityChange(item, $event)"
                       />
                       @if (stockErrorItemId() === item.id) {
-                        <small style="color: #e74c3c; display: block; margin-top: 4px; white-space: nowrap">
-                          Chỉ còn {{ item.product?.stock }} trong kho
-                        </small>
+                        <small class="c-stock-err">Only {{ item.product?.stock }} left</small>
                       }
                     </div>
                   </td>
 
-                  <!-- Thành tiền -->
                   <td>
-                    <span class="price">
-                      <small>₫</small>{{ getItemTotal(item) | number: '1.0-0' }}
-                    </span>
+                    <span class="c-price c-price-total"
+                      >₫{{ getItemTotal(item) | number: '1.0-0' }}</span
+                    >
                   </td>
 
-                  <!-- Xoá -->
                   <td>
                     @if (removingItemId() === item.id) {
-                      <span style="font-size: 12px; color: #aaa">...</span>
+                      <span class="c-removing">···</span>
                     } @else {
-                      <a href="javascript:void(0);" (click)="removeItem(item)">
+                      <button class="c-remove-btn" (click)="removeItem(item)" title="Remove">
                         <i class="icon-close"></i>
-                      </a>
+                      </button>
                     }
                   </td>
                 </tr>
@@ -140,55 +129,56 @@
       </div>
     </section>
 
-    <!-- BOTTOM SECTION -->
-    <section class="padding-top-100 padding-bottom-100 light-gray-bg shopping-cart small-cart">
+    <section class="padding-top-60 padding-bottom-100 light-gray-bg">
       <div class="container">
-        <div class="cart-ship-info margin-top-0">
-          <div class="row">
-            <!-- CỘT TRÁI -->
-            <div class="col-sm-7">
-              <h6>Tùy chọn</h6>
-              <div class="coupn-btn">
-                <a routerLink="/product-category" class="btn">Tiếp tục mua sắm</a>
-              </div>
-              @if (selectedIds().size > 0) {
-                <p style="margin-top: 10px; color: #666; font-size: 13px">
-                  Đã chọn {{ selectedIds().size }} / {{ itemCount() }} sản phẩm
-                </p>
+        <div class="c-cart-footer">
+          <div class="c-cart-footer-left">
+            <a routerLink="/product-category" class="btn c-btn-outline">← Continue Shopping</a>
+            @if (selectedIds().size > 0) {
+              <span class="c-selected-info"
+                >{{ selectedIds().size }} of {{ itemCount() }} selected</span
+              >
+            }
+          </div>
+
+          <div class="c-cart-footer-right">
+            <div class="c-order-summary">
+              <div class="c-summary-title">Order Summary</div>
+              @for (item of cart()!.cart_items; track item.id) {
+                @if (isSelected(item)) {
+                  <div class="c-summary-row">
+                    <span class="c-summary-item-name">{{
+                      item.product?.name || 'Product #' + item.product_id
+                    }}</span>
+                    <span>₫{{ getItemTotal(item) | number: '1.0-0' }}</span>
+                  </div>
+                }
               }
-            </div>
-
-            <!-- CỘT PHẢI: Tổng tiền các sản phẩm được chọn -->
-            <div class="col-sm-5">
-              <h6>Tổng đơn hàng</h6>
-              <div class="grand-total">
-                <div class="order-detail">
-                  @for (item of cart()!.cart_items; track item.id) {
-                    @if (isSelected(item)) {
-                      <p>
-                        {{ item.product?.name || 'Sản phẩm #' + item.product_id }}
-                        <span>₫{{ getItemTotal(item) | number: '1.0-0' }}</span>
-                      </p>
-                    }
-                  }
-                  <p class="all-total">
-                    TỔNG CỘNG ({{ selectedIds().size }} sản phẩm)
-                    <span>₫{{ subtotal() | number: '1.0-0' }}</span>
-                  </p>
-                </div>
-
-                <a
-                  href="javascript:void(0);"
-                  class="btn margin-top-20"
-                  [class.disabled]="selectedIds().size === 0"
-                  (click)="proceedToCheckout()"
+              <div class="c-summary-total">
+                <span
+                  >TOTAL ({{ selectedIds().size }} item{{
+                    selectedIds().size !== 1 ? 's' : ''
+                  }})</span
                 >
-                  Tiến hành thanh toán
-                  @if (selectedIds().size > 0) {
-                    ({{ selectedIds().size }})
-                  }
-                </a>
+                <span class="c-total-price">₫{{ subtotal() | number: '1.0-0' }}</span>
               </div>
+
+              <a
+                href="javascript:void(0);"
+                class="btn margin-top-20"
+                style="width: 100%"
+                [class.disabled]="selectedIds().size === 0"
+                (click)="proceedToCheckout()"
+              >
+                Proceed to Checkout
+                @if (selectedIds().size > 0) {
+                  ({{ selectedIds().size }})
+                }
+              </a>
+
+              @if (selectedIds().size === 0) {
+                <p class="c-select-hint">Select items to continue</p>
+              }
             </div>
           </div>
         </div>
@@ -196,3 +186,298 @@
     </section>
   }
 </div>
+
+<style>
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .c-spinner {
+    width: 28px;
+    height: 28px;
+    border: 2px solid #e0e0e0;
+    border-top-color: #1a1a1a;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto;
+  }
+
+  /* Empty state */
+  .c-empty-state {
+    animation: fadeIn 0.4s ease;
+  }
+  .c-empty-icon {
+    font-size: 56px;
+    color: #d0d0d0;
+    display: block;
+    margin-bottom: 16px;
+  }
+  .c-empty-title {
+    color: #1a1a1a;
+    font-size: 20px;
+    margin: 0 0 8px;
+  }
+  .c-empty-sub {
+    color: #aaa;
+    font-size: 14px;
+    margin: 0;
+  }
+
+  /* Cart header */
+  .c-cart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #1a1a1a;
+    margin-bottom: 0;
+  }
+  .c-cart-count {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1a1a1a;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .c-select-all {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #666;
+    cursor: pointer;
+    margin: 0;
+  }
+  .c-select-all input {
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  /* Table */
+  .c-cart-table-wrap {
+    animation: fadeIn 0.3s ease;
+  }
+  .c-cart-table {
+    border: none;
+  }
+  .c-cart-table thead tr {
+    border-bottom: 1px solid #eee;
+  }
+  .c-cart-table thead th {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #999;
+    padding: 14px 12px;
+    border: none;
+    background: transparent;
+  }
+  .c-cart-table tbody tr {
+    border-bottom: 1px solid #f4f4f4;
+    transition: background 0.15s;
+  }
+  .c-cart-table tbody tr:hover {
+    background: #fafafa;
+  }
+  .c-cart-table td {
+    padding: 18px 12px;
+    vertical-align: middle;
+    border: none;
+  }
+  .c-row-dim {
+    opacity: 0.4;
+  }
+
+  /* Custom checkbox */
+  .c-checkbox {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .c-checkbox input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .c-checkmark {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #ccc;
+    border-radius: 4px;
+    display: inline-block;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .c-checkbox input:checked ~ .c-checkmark {
+    background: #1a1a1a;
+    border-color: #1a1a1a;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4l3 3 5-6' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-size: 10px;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  /* Product cell */
+  .c-product-cell {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 200px;
+  }
+  .c-product-img-wrap {
+    flex-shrink: 0;
+  }
+  .c-product-img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #f0f0f0;
+  }
+  .c-product-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1a1a1a;
+    line-height: 1.4;
+  }
+
+  /* Price */
+  .c-price {
+    font-size: 14px;
+    color: #1a1a1a;
+    font-weight: 500;
+  }
+  .c-price-total {
+    font-weight: 700;
+    color: #b8963e;
+  }
+
+  /* Qty */
+  .c-qty-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+  .c-qty-input {
+    width: 64px;
+    height: 36px;
+    text-align: center;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.15s;
+    background: #fff;
+  }
+  .c-qty-input:focus {
+    border-color: #1a1a1a;
+  }
+  .c-stock-err {
+    font-size: 11px;
+    color: #e53e3e;
+    margin-top: 4px;
+    white-space: nowrap;
+  }
+
+  /* Remove */
+  .c-remove-btn {
+    background: none;
+    border: none;
+    padding: 6px;
+    cursor: pointer;
+    color: #ccc;
+    transition: color 0.15s;
+    font-size: 13px;
+  }
+  .c-remove-btn:hover {
+    color: #e53e3e;
+  }
+  .c-removing {
+    font-size: 14px;
+    color: #ccc;
+  }
+
+  /* Footer */
+  .c-cart-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .c-cart-footer-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 4px;
+  }
+  .c-btn-outline {
+    background: transparent !important;
+    border: 1.5px solid #1a1a1a !important;
+    color: #1a1a1a !important;
+  }
+  .c-selected-info {
+    font-size: 13px;
+    color: #888;
+  }
+
+  /* Order summary */
+  .c-cart-footer-right {
+    min-width: 320px;
+    flex: 0 0 340px;
+  }
+  .c-order-summary {
+    border: 1.5px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .c-summary-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #1a1a1a;
+    margin-bottom: 16px;
+  }
+  .c-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f4f4f4;
+    font-size: 13px;
+    color: #555;
+  }
+  .c-summary-item-name {
+    flex: 1;
+    margin-right: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+  }
+  .c-summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+  .c-total-price {
+    font-size: 18px;
+    color: #b8963e;
+  }
+  .c-select-hint {
+    font-size: 12px;
+    color: #bbb;
+    text-align: center;
+    margin: 10px 0 0;
+  }
+</style>

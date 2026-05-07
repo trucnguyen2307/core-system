@@ -39,6 +39,7 @@
     "@nestjs/swagger": "^11.4.1",
     "@nestjs/typeorm": "^11.0.0",
     "@nestjs/websockets": "^11.1.19",
+    "@paypal/checkout-server-sdk": "^1.0.3",
     "axios": "^1.15.0",
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
