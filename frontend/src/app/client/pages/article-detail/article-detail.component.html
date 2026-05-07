@@ -1,0 +1,62 @@
+<app-breadcrumb
+  [title]="article()?.name || 'Article Detail'"
+  [items]="breadcrumbData()"
+></app-breadcrumb>
+
+<div id="content">
+  @if (isLoading()) {
+    <div class="article-state container text-center padding-top-100 padding-bottom-100">
+      <div class="article-spinner"></div>
+      <h3>Loading article...</h3>
+    </div>
+  } @else if (article()) {
+    <section class="article-detail-section padding-top-100 padding-bottom-100">
+      <div class="container">
+        <article class="article-detail">
+          <div class="article-kicker">
+            <span>{{ getTypeLabel(article()?.type) }}</span>
+            @if (getCreatedDate(article())) {
+              <span>{{ getCreatedDate(article()) }}</span>
+            }
+            <span>{{ getReadingMinutes(article()) }} min read</span>
+          </div>
+
+          <header class="article-header">
+            <h1>{{ article()?.name }}</h1>
+            @if (article()?.description) {
+              <p>
+                {{ article()?.description | slice: 0 : 160 }}
+                @if ((article()?.description?.length || 0) > 160) {
+                  <span>...</span>
+                }
+              </p>
+            }
+          </header>
+
+          <div class="article-hero">
+            <img [src]="getImageUrl(article())" [alt]="article()?.name" />
+          </div>
+
+          <div class="article-shell">
+            <aside class="article-aside">
+              <span>Published</span>
+              <strong>{{ getCreatedDate(article()) || 'Recently' }}</strong>
+              <span>Category</span>
+              <strong>{{ getTypeLabel(article()?.type) }}</strong>
+            </aside>
+
+            <div class="article-content">
+              <div [innerHTML]="article()?.description || 'No content available.'"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  } @else {
+    <div class="article-state container text-center padding-top-100 padding-bottom-100">
+      <h3>Article not found.</h3>
+      <p>The article may have been removed or is no longer available.</p>
+      <a routerLink="/" class="btn margin-top-20">Return Home</a>
+    </div>
+  }
+</div>

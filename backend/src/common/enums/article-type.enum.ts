@@ -1,5 +1,5 @@
 export enum ArticleType {
-  ABOUT = 'about',
-  INTRODUCE = 'introduce',
+  BLOG = 'blog',
+  ARTICLE = 'article',
   TIMELINE = 'timeline',
 }

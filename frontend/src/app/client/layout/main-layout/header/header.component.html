@@ -71,20 +71,6 @@
           <!-- Two Link Option -->
           <li class="dropdown">
             <a routerLink="/product-category"> Product Category </a>
-            <div class="dropdown-menu two-option">
-              <div class="row">
-                <ul class="col-sm-6">
-                  <li><a href="index-2.html"> Summer Store</a></li>
-                  <li><a href="index-2.html"> Sarees</a></li>
-                  <li><a href="index-2.html"> Kurtas</a></li>
-                </ul>
-                <ul class="col-sm-6">
-                  <li><a href="index-2.html"> Deodornts</a></li>
-                  <li><a href="index-2.html"> Skin care</a></li>
-                  <li><a href="index-2.html"> Make up</a></li>
-                </ul>
-              </div>
-            </div>
           </li>
           <li><a routerLink="/contact" routerLinkActive="active">Contact </a></li>
         </ul>
@@ -180,7 +166,7 @@
                     name="searchQuery"
                     [(ngModel)]="searchQuery"
                     (ngModelChange)="onSearchInput($event)"
-                    placeholder="Tìm kiếm sản phẩm..."
+                    placeholder="Search ..."
                     autocomplete="off"
                   />
                   <button type="submit"><i class="lnr lnr-magnifier"></i></button>
@@ -207,6 +193,25 @@
                         </li>
                       }
                     </ul>
+                    @if (searchTotalPages() > 1) {
+                      <div class="search-pagination">
+                        <button
+                          type="button"
+                          [disabled]="searchPage() === 1"
+                          (click)="goToSearchPage(searchPage() - 1, $event)"
+                        >
+                          &lt;
+                        </button>
+                        <span>{{ searchPage() }} / {{ searchTotalPages() }}</span>
+                        <button
+                          type="button"
+                          [disabled]="searchPage() === searchTotalPages()"
+                          (click)="goToSearchPage(searchPage() + 1, $event)"
+                        >
+                          &gt;
+                        </button>
+                      </div>
+                    }
                     <div class="view-all-btn" (click)="onSubmit()">Xem tất cả kết quả</div>
                   } @else {
                     <div class="search-msg">Không tìm thấy sản phẩm phù hợp.</div>
@@ -222,49 +227,8 @@
   <div class="clearfix"></div>
 </header>
 
-<div
-  class="wishlist-overlay"
-  [class.show]="isWishlistSidebarOpen"
-  (click)="isWishlistSidebarOpen = false"
-></div>
+<app-wishlist-sidebar
+  [isOpen]="isWishlistSidebarOpen"
+  (close)="isWishlistSidebarOpen = false"
+></app-wishlist-sidebar>
 
-<div class="wishlist-sidebar" [class.open]="isWishlistSidebarOpen">
-  <div class="ws-header">
-    <h4>Yêu thích ({{ wishlistCount() }})</h4>
-    <i class="lnr lnr-cross" (click)="isWishlistSidebarOpen = false" title="Đóng"></i>
-  </div>
-
-  <div class="ws-body">
-    @if (wishlistCount() > 0) {
-      <ul class="ws-list">
-        @for (item of wishlistService.wishlistItems(); track item.id) {
-          <li>
-            <div class="ws-img">
-              <img [src]="item.image_url || 'images/item-img-1-1.jpg'" alt="{{ item.name }}" />
-            </div>
-            <div class="ws-info">
-              <h6>{{ item.name }}</h6>
-              <span class="ws-price">{{ item.price | currency: 'USD' }}</span>
-            </div>
-            <a
-              href="javascript:void(0);"
-              class="ws-remove"
-              (click)="removeFromWishlist(item)"
-              title="Xóa"
-            >
-              <i class="lnr lnr-trash"></i>
-            </a>
-          </li>
-        }
-      </ul>
-    } @else {
-      <div class="ws-empty">
-        <i class="lnr lnr-heart"></i>
-        <p>Danh sách yêu thích của bạn đang trống.</p>
-        <a href="javascript:void(0);" class="btn" (click)="isWishlistSidebarOpen = false"
-          >TIẾP TỤC MUA SẮM</a
-        >
-      </div>
-    }
-  </div>
-</div>

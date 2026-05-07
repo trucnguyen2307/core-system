@@ -1,8 +1,8 @@
 <app-table-list
   [breadcrumbs]="[{ label: 'Dashboard', link: '/admin' }, { label: 'Articles' }]"
-  [title]="'Article Management'"
-  [searchPlaceholder]="'Search by article name ...'"
-  [subtitle]="'Manage your pages, news, and timeline content'"
+  [title]="'Content Management'"
+  [searchPlaceholder]="'Search by title ...'"
+  [subtitle]="'Manage Blog, Article, and Timeline content from one place'"
   [columns]="articleColumns"
   [fetch]="listArticles"
   (actionClick)="handleTableAction($event)"

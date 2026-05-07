@@ -1,11 +1,14 @@
 export enum ArticleType {
-  ABOUT = 'about',
-  INTRODUCE = 'introduce',
+  BLOG = 'blog',
+  ARTICLE = 'article',
   TIMELINE = 'timeline',
 }
 
 export interface Article {
   id: number;
+  sort?: number;
+  createdAt?: string | Date;
+  updatedAt?: string | Date;
   created_at?: string | Date;
   updated_at?: string | Date;
   name: string;

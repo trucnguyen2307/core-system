@@ -1,0 +1,47 @@
+<div class="wishlist-overlay" [class.show]="isOpen" (click)="closeSidebar()"></div>
+
+<div class="wishlist-sidebar" [class.open]="isOpen">
+  <div class="ws-header">
+    <h4>Yêu thích ({{ wishlistCount() }})</h4>
+    <i class="lnr lnr-cross" (click)="closeSidebar()" title="Đóng"></i>
+  </div>
+
+  <div class="ws-body">
+    @if (wishlistCount() > 0) {
+      <ul class="ws-list">
+        @for (item of wishlistService.wishlistItems(); track item.id) {
+          <li
+            role="button"
+            tabindex="0"
+            (click)="goToProduct(item.id)"
+            (keydown.enter)="goToProduct(item.id)"
+          >
+            <div class="ws-img">
+              <img [src]="item.image_url || 'images/item-img-1-1.jpg'" alt="{{ item.name }}" />
+            </div>
+            <div class="ws-info">
+              <h6>{{ item.name }}</h6>
+              <span class="ws-price">{{ item.price | currency: 'USD' }}</span>
+            </div>
+            <a
+              href="javascript:void(0);"
+              class="ws-remove"
+              (click)="removeFromWishlist(item, $event)"
+              title="Xóa"
+            >
+              <i class="lnr lnr-trash"></i>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="ws-empty">
+        <i class="lnr lnr-heart"></i>
+        <p>Danh sách yêu thích của bạn đang trống.</p>
+        <a href="javascript:void(0);" class="btn" (click)="closeSidebar()">
+          TIẾP TỤC MUA SẮM
+        </a>
+      </div>
+    }
+  </div>
+</div>

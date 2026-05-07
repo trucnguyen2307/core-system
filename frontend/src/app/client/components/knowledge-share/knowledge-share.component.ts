@@ -1,23 +1,24 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
-import { Blog } from '@client/model/blog.model';
-import { ClientBlogService } from '@client/services/blog.service';
+import { RouterLink } from '@angular/router';
+import { Article, ArticleType } from '@admin/pages/articles/model/article.model';
+import { ClientArticleService } from '@client/services/article.service';
 import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-knowledge-share',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './knowledge-share.component.html',
   styleUrls: ['./knowledge-share.component.css'],
 })
 export class KnowledgeShareComponent implements OnInit {
-  blogs = signal<Blog[]>([]);
+  blogs = signal<Article[]>([]);
   isLoading = signal(true);
 
   @ViewChild('sliderContainer') sliderContainer?: ElementRef<HTMLElement>;
 
-  private readonly blogService = inject(ClientBlogService);
+  private readonly articleService = inject(ClientArticleService);
 
   ngOnInit(): void {
     this.loadBlogs();
@@ -25,7 +26,7 @@ export class KnowledgeShareComponent implements OnInit {
 
   loadBlogs(): void {
     this.isLoading.set(true);
-    this.blogService.paginate({ page: 1, limit: 8 }).subscribe({
+    this.articleService.paginate({ page: 1, limit: 8, type: ArticleType.BLOG }).subscribe({
       next: (res) => this.blogs.set(res.data),
       error: () => this.blogs.set([]),
       complete: () => this.isLoading.set(false),
@@ -40,32 +41,33 @@ export class KnowledgeShareComponent implements OnInit {
     this.scrollSlider(1);
   }
 
-  getAuthorName(blog: Blog): string {
-    return blog.staff?.name || blog.staff?.email || 'Admin';
+  getAuthorName(blog: Article): string {
+    return blog.metadata?.['author'] || 'Admin';
   }
 
-  getImageUrl(blog: Blog): string {
-    if (!blog.image_url) return 'images/no-image.jpg';
-    if (blog.image_url.startsWith('http') || blog.image_url.startsWith('/')) {
-      return blog.image_url;
+  getImageUrl(blog: Article): string {
+    if (!blog.image) return 'images/no-image.jpg';
+    if (blog.image.startsWith('http') || blog.image.startsWith('/')) {
+      return blog.image;
     }
-    if (blog.image_url.startsWith('uploads/')) {
-      return `${environment.apiSocket}/${blog.image_url}`;
+    if (blog.image.startsWith('uploads/')) {
+      return `${environment.apiSocket}/${blog.image}`;
     }
-    return `/${blog.image_url}`;
+    return `/${blog.image}`;
   }
 
-  getDay(blog: Blog): string {
+  getDay(blog: Article): string {
     const date = this.getCreatedDate(blog);
     return date.getDate().toString().padStart(2, '0');
   }
 
-  getMonth(blog: Blog): string {
+  getMonth(blog: Article): string {
     return this.getCreatedDate(blog).toLocaleString('en-US', { month: 'long' });
   }
 
-  private getCreatedDate(blog: Blog): Date {
-    const value = blog.createdAt ? new Date(blog.createdAt) : new Date();
+  private getCreatedDate(blog: Article): Date {
+    const createdAt = blog.createdAt ?? blog.created_at;
+    const value = createdAt ? new Date(createdAt) : new Date();
     return Number.isNaN(value.getTime()) ? new Date() : value;
   }
 

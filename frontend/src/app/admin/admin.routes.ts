@@ -1,4 +1,3 @@
-import { ARTICLE_ROUTES } from './pages/articles/article.routes';
 import { Routes } from '@angular/router';
 import { authGuard } from '../auth/auth.guard';
 
@@ -72,10 +71,6 @@ export const ADMIN_ROUTES: Routes = [
       {
         path: 'articles',
         loadChildren: () => import('./pages/articles/article.routes').then((m) => m.ARTICLE_ROUTES),
-      },
-      {
-        path: 'blogs',
-        loadChildren: () => import('./pages/blogs/blog.routes').then((m) => m.BLOG_ROUTES),
       },
     ],
   },

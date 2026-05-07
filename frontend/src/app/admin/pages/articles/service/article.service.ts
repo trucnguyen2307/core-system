@@ -16,7 +16,7 @@ export class ArticleService extends BaseService {
   }): Observable<PaginatedResponse<Article>> {
     const finalParams = {
       ...params,
-      orderBy: JSON.stringify([{ id: 'DESC' }]),
+      orderBy: params?.['orderBy'] ?? JSON.stringify([{ sort: 'ASC' }, { createdAt: 'DESC' }]),
     };
 
     return this.getPaginated<Article>(this.endpoint, finalParams);
@@ -39,5 +39,9 @@ export class ArticleService extends BaseService {
       this.endpoint,
       id,
     );
+  }
+
+  sort(id: string | number, sort: number): Observable<Article> {
+    return this.updateSort<Article>(this.endpoint, id, sort);
   }
 }
