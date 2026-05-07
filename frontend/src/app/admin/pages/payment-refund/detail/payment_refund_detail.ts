@@ -41,11 +41,31 @@ export class PaymentRefundDetail {
     return [
       { key: 'order_code', label: 'Order Code', type: 'text', readonly: true },
       { key: 'payment_method', label: 'Payment Method', type: 'text', readonly: true },
-      { key: 'original_amount', label: 'Original Payment Amount (VND)', type: 'text', readonly: true },
-      { key: 'payment_transaction_code', label: 'Original Transaction Code', type: 'text', readonly: true },
+      {
+        key: 'original_amount',
+        label: 'Original Payment Amount (VND)',
+        type: 'text',
+        readonly: true,
+      },
+      {
+        key: 'payment_transaction_code',
+        label: 'Original Transaction Code',
+        type: 'text',
+        readonly: true,
+      },
       { key: 'amount', label: 'Refund Amount (VND)', type: 'text', readonly: true },
-      { key: 'transaction_code', label: 'Refund Transaction Code', type: 'text', required: status === RefundStatus.COMPLETED },
-      { key: 'failure_reason', label: 'Failure Reason', type: 'textarea', required: status === RefundStatus.FAILED },
+      {
+        key: 'transaction_code',
+        label: 'Refund Transaction Code',
+        type: 'text',
+        required: status === RefundStatus.COMPLETED,
+      },
+      {
+        key: 'failure_reason',
+        label: 'Failure Reason',
+        type: 'textarea',
+        required: status === RefundStatus.FAILED,
+      },
     ];
   });
 

@@ -18,7 +18,7 @@ import { OrderRefundController } from 'src/modules/admin/order-refunds/order-ref
 import { FeedbackController } from 'src/modules/admin/feedbacks/feedback.controller';
 import { ArticlesController } from 'src/modules/admin/articles/article.controller';
 import { ProductImagesController } from 'src/modules/admin/product-images/product-images.controller';
-import { PaymentRefundsController } from 'src/modules/admin/payment-refunds/paymnet-refund.controller';
+import { PaymentRefundsController } from 'src/modules/admin/payment-refunds/payment-refund.controller';
 
 const PERMISSIONS_METADATA_KEY = 'permissions';
 const ENTITY_METADATA_KEY = 'entity';
@@ -68,7 +68,7 @@ export class PermissionSeed {
       UPDATE_STATUS: 'Update Status',
       EXPORT: 'Export Data',
       IMPORT: 'Import Data',
-      PAYMENT_REFUND: 'Payment Refund'
+      PAYMENT_REFUND: 'Payment Refund',
     };
 
     const entityLabels: Record<string, string> = {

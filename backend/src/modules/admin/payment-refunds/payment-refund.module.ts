@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PaymentRefund } from './payment-refund.entity';
 import { PaymentRefundService } from './payment-refund.service';
-import { PaymentRefundsController } from './paymnet-refund.controller';
+import { PaymentRefundsController } from './payment-refund.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([PaymentRefund])],

@@ -44,10 +44,6 @@ export class NotificationList implements OnInit {
       this.notiService.markAsRead([notification.id]).subscribe();
     }
 
-    console.log('--- Debug Notification Click ---');
-    console.log('ID của Notification (phải là số):', notification.id);
-    console.log('ID của Order (phải là UUID):', notification.metadata?.order_id);
-
     const metadata = notification.metadata;
     const module = notification.module?.toLowerCase();
 

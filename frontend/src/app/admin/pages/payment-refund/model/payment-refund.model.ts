@@ -27,11 +27,21 @@ export interface PaymentRefundOrderRefund {
   quantity: number;
   type: string;
   status: string;
+
   orderItem?: {
     id: number;
     quantity: number;
     price: number;
-    product: { name: string; image_url: string; product_code: string };
+    product: {
+      name: string;
+      image_url: string;
+      product_code: string;
+    };
+
+    order?: {
+      id: string;
+      order_code: string;
+    };
   };
 }
 

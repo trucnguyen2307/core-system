@@ -23,6 +23,22 @@ export class PaymentRefundsController extends BaseController<
   }
 
   protected override getSearchFields(): (keyof PaymentRefund)[] {
-    return ['id'];
+    return ['id', 'transaction_code', 'amount'];
+  }
+
+  protected getFindOneOptions(id: number): FindOneOptions<PaymentRefund> {
+    return {
+      where: { id: id as any },
+      relations: ['orderRefund', 'orderRefund.order', 'staff'],
+    };
+  }
+
+  protected override getFindAllOptions(): FindManyOptions<PaymentRefund> {
+    return {
+      relations: {
+        orderRefund: true,
+        staff: true,
+      },
+    };
   }
 }
