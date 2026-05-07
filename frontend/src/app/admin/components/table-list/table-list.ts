@@ -222,7 +222,10 @@ export class TableListComponent<T extends Record<string, any> = any> {
     return (key && (row as any)?.[key] != null ? (row as any)[key] : index) as unknown;
   };
 
-  handleAction(type: 'edit' | 'delete' | 'add' | 'block' | 'cancel' | 'accept', item?: T) {
+  handleAction(
+    type: 'edit' | 'delete' | 'add' | 'block' | 'cancel' | 'accept' | 'reply',
+    item?: T,
+  ) {
     const allColumns = this.columns();
     const actionCol = allColumns.find((col) => col.type === 'action');
 
@@ -237,6 +240,28 @@ export class TableListComponent<T extends Record<string, any> = any> {
     if (col.value) return col.value(row);
     const key = col.key as string;
     return (row as any)?.[key];
+  }
+
+  getCellImages(col: TableColumn<T>, row: T): string[] {
+    const value = this.getCellValue(col, row);
+
+    if (Array.isArray(value)) {
+      return value.filter((item): item is string => typeof item === 'string' && item.length > 0);
+    }
+
+    if (typeof value === 'string' && value.length > 0) {
+      return [value];
+    }
+
+    return [];
+  }
+
+  getCellLink(col: TableColumn<T>, row: T): string | any[] | null | undefined {
+    return col.link?.(row);
+  }
+
+  getCellQueryParams(col: TableColumn<T>, row: T): Record<string, any> | null | undefined {
+    return col.queryParams?.(row);
   }
 
   getProp(row: T, key: string): any {

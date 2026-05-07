@@ -34,7 +34,15 @@
 
       <div class="col-md-6">
         <div class="contnt-info">
-          <h3 class="mb-3">{{ product.name }}</h3>
+          <h3 class="mb-3">
+            <a
+              class="quickview-title-link"
+              [routerLink]="['/product-detail', product.id]"
+              (click)="close()"
+            >
+              {{ product.name }}
+            </a>
+          </h3>
           <h4 class="price mb-4">{{ product.price || 0 | currency: 'VND' }}</h4>
           <p>{{ product.description }}</p>
 

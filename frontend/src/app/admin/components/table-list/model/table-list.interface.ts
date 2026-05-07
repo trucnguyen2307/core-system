@@ -3,11 +3,23 @@ import { PaginationMeta } from '@models/pagination-model';
 export interface TableColumn<T = any> {
   key: keyof T | string;
   label: string;
-  type: 'text' | 'badge' | 'action' | 'image' | 'custom' | 'info' | 'status' | 'sort' | 'timeline';
+  type:
+    | 'text'
+    | 'badge'
+    | 'action'
+    | 'image'
+    | 'images'
+    | 'custom'
+    | 'info'
+    | 'status'
+    | 'sort'
+    | 'timeline';
   align?: 'left' | 'center' | 'right';
 
   actionGuard?: (item: T) => boolean;
   value?: (row: T) => unknown;
+  link?: (row: T) => string | any[] | null | undefined;
+  queryParams?: (row: T) => Record<string, any> | null | undefined;
 
   statusConfig?: TableStatusConfig[];
   timelineConfig?: TableTimelineConfig[];
@@ -26,7 +38,7 @@ export interface TableColumn<T = any> {
 }
 
 export interface TableActionEvent<T = any> {
-  action: 'edit' | 'delete' | 'add' | 'block' | 'sort' | 'accept' | 'cancel';
+  action: 'edit' | 'delete' | 'add' | 'block' | 'sort' | 'accept' | 'cancel' | 'reply';
   item?: T;
   value?: number;
 }

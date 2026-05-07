@@ -12,6 +12,7 @@ import {
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Product, ProductImage } from '@admin/pages/products/model/product.model';
 import { WishlistService } from '@client/services/wishtlist.service';
 import { ClientProductService } from '@client/services/product.service';
@@ -22,7 +23,7 @@ import { toast } from 'ngx-sonner';
 @Component({
   selector: 'app-quickview',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './quickview.component.html',
   styleUrls: ['./quickview.component.css'],
 })

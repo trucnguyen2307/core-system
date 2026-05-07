@@ -99,7 +99,7 @@
                 class="nav-link"
                 [class.active]="activeTab() === 'review'"
                 (click)="setActiveTab('review')">
-                REVIEW ({{ reviews().length }})
+                REVIEW ({{ reviewThreads().length }})
               </button>
             </li>
           </ul>
@@ -121,66 +121,65 @@
               [class.fade]="activeTab() !== 'review'"
               id="review">
               <div class="review-list margin-bottom-30">
-                @if (reviews().length > 0) {
-                  @for (review of reviews(); track review.id) {
-                    <div class="review-item margin-bottom-20">
-                      <div class="rating-strs">
-                        @for (star of [1, 2, 3, 4, 5]; track star) {
-                          <i class="fa" [class.fa-star]="star <= review.rating" [class.fa-star-o]="star > review.rating"></i>
-                        }
+                @if (reviewThreads().length > 0) {
+                  @for (thread of reviewThreads(); track thread.customer.id) {
+                    <div class="review-thread">
+                      <div class="review-item customer-review">
+                        <div class="review-avatar">
+                          {{ (thread.customer.user?.fullName || 'Customer').charAt(0) }}
+                        </div>
+                        <div class="review-body">
+                          <div class="review-header">
+                            <div>
+                              <h6>{{ thread.customer.user?.fullName || 'Customer' }}</h6>
+                              @if (thread.customer.createdAt) {
+                                <span class="review-date">{{ thread.customer.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                              }
+                            </div>
+                            @if (thread.customer.rating) {
+                              <div class="rating-strs">
+                                @for (star of [1, 2, 3, 4, 5]; track star) {
+                                  <i class="fa" [class.fa-star]="star <= thread.customer.rating!" [class.fa-star-o]="star > thread.customer.rating!"></i>
+                                }
+                              </div>
+                            }
+                          </div>
+
+                          <p>{{ thread.customer.comment || 'No review content.' }}</p>
+
+                          @if (thread.customer.images?.length) {
+                            <div class="review-images">
+                              @for (image of thread.customer.images; track image) {
+                                <a [href]="image" target="_blank" rel="noopener">
+                                  <img [src]="image" alt="Customer feedback image">
+                                </a>
+                              }
+                            </div>
+                          }
+                        </div>
                       </div>
-                      <h6>{{ review.user?.fullName || 'Customer' }}</h6>
-                      <p>{{ review.comment || 'No review content.' }}</p>
+
+                      @if (thread.replies.length) {
+                        <div class="shop-replies">
+                          @for (reply of thread.replies; track reply.id) {
+                            <div class="shop-reply">
+                              <div class="reply-avatar">A</div>
+                              <div class="reply-body">
+                                <div class="reply-header">
+                                  <h6>{{ reply.staff?.name || 'Shop response' }}</h6>
+                                  <span>Official response</span>
+                                </div>
+                                <p>{{ reply.comment || 'No response content.' }}</p>
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      }
                     </div>
                   }
                 } @else {
                   <h6>No reviews yet</h6>
-                  <p>Be the first customer to review this product.</p>
-                }
-              </div>
-
-              <div class="review-form margin-top-30">
-                @if (authService.currentUser()) {
-                  <h6>Your Review</h6>
-
-                  <div class="rating-strs margin-bottom-15">
-                    @for (star of [1, 2, 3, 4, 5]; track star) {
-                      <button
-                        type="button"
-                        class="btn-link"
-                        style="border: 0; background: transparent; padding: 0 3px;"
-                        (click)="setReviewRating(star)">
-                        <i class="fa" [class.fa-star]="star <= reviewRating()" [class.fa-star-o]="star > reviewRating()"></i>
-                      </button>
-                    }
-                  </div>
-
-                  <textarea
-                    class="form-control"
-                    rows="4"
-                    placeholder="Input review"
-                    [ngModel]="reviewComment()"
-                    (ngModelChange)="reviewComment.set($event)">
-                  </textarea>
-
-                  @if (reviewMessage()) {
-                    <p class="text-success margin-top-10">{{ reviewMessage() }}</p>
-                  }
-
-                  @if (reviewError()) {
-                    <p class="text-danger margin-top-10">{{ reviewError() }}</p>
-                  }
-
-                  <button
-                    type="button"
-                    class="btn margin-top-20"
-                    [disabled]="isSubmittingReview()"
-                    (click)="submitReview()">
-                    {{ isSubmittingReview() ? 'Sending...' : 'Submit Review' }}
-                  </button>
-                } @else {
-                  <p>You must have to login in to rate product .</p>
-                  <a routerLink="/login" class="btn">LOGIN</a>
+                  <p>No customer feedback has been submitted for this product yet.</p>
                 }
               </div>
             </div>

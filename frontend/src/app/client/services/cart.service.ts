@@ -1,7 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, throwError } from 'rxjs';
-import { Router } from '@angular/router';
-import { inject } from '@angular/core';
 import { BaseService } from '@core/services/base.service';
 import { PaginatedResponse } from '@models/pagination-model';
 import { AuthService } from '@/auth/auth.service';
@@ -14,15 +12,23 @@ import {
   PaymentMethod,
 } from '@client/model/cart.model';
 
-export type { Cart, CartItem, CartProduct, PaymentMethod, DeliveryMethod, CheckoutPayload, OrderResult } from '@client/model/cart.model';
+export type {
+  Cart,
+  CartItem,
+  CartProduct,
+  PaymentMethod,
+  DeliveryMethod,
+  CheckoutPayload,
+  OrderResult,
+} from '@client/model/cart.model';
 
 @Injectable({ providedIn: 'root' })
 export class CartService extends BaseService {
   private readonly cartBase = '/client/cart';
   private readonly itemBase = '/client/cart-item';
+  private readonly loginRequiredMessage = 'You need login to buy';
 
   private authService = inject(AuthService);
-  private router = inject(Router);
 
   cartCount = signal<number>(0);
 
@@ -40,9 +46,12 @@ export class CartService extends BaseService {
 
   addToCart(product_id: number, quantity: number): Observable<Cart> {
     if (!this.authService.currentUser()) {
-      this.router.navigate(['/login']);
-      return throwError(() => new Error('Vui lòng đăng nhập để thêm vào giỏ hàng.'));
+      return throwError(() => ({
+        message: this.loginRequiredMessage,
+        error: { message: this.loginRequiredMessage },
+      }));
     }
+
     return this.http.post<Cart>(`${this.baseUrl}${this.cartBase}/add`, { product_id, quantity });
   }
 

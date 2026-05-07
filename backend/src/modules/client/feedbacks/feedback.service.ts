@@ -21,12 +21,14 @@ export class ClientFeedbackService extends BaseService<Feedback, number> {
     userId: string,
     dto: {
       product_id: number;
+      order_item_id?: number;
       rating: number;
       comment?: string;
       images?: string[];
     },
   ): Promise<Feedback> {
     const productId = Number(dto.product_id);
+    const orderItemId = dto.order_item_id ? Number(dto.order_item_id) : null;
     const rating = Number(dto.rating);
 
     if (!Number.isInteger(productId)) {
@@ -37,15 +39,24 @@ export class ClientFeedbackService extends BaseService<Feedback, number> {
       throw new BadRequestException('Rating must be between 1 and 5');
     }
 
-    const orderItem = await this.orderItemRepository
+    const query = this.orderItemRepository
       .createQueryBuilder('orderItem')
       .innerJoin('orderItem.order', 'customerOrder')
       .leftJoin('orderItem.feedbacks', 'feedback')
       .where('customerOrder.user_id = :userId', { userId })
       .andWhere('orderItem.product_id = :productId', { productId })
-      .andWhere('feedback.id IS NULL')
-      .orderBy('customerOrder.createdAt', 'DESC')
-      .getOne();
+      .andWhere('feedback.id IS NULL');
+
+    if (orderItemId) {
+      if (!Number.isInteger(orderItemId)) {
+        throw new BadRequestException('Order item is invalid');
+      }
+      query.andWhere('orderItem.id = :orderItemId', { orderItemId });
+    } else {
+      query.orderBy('customerOrder.createdAt', 'DESC');
+    }
+
+    const orderItem = await query.getOne();
 
     if (!orderItem) {
       throw new BadRequestException(

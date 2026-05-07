@@ -30,12 +30,12 @@ export class TestimonialComponent implements OnInit {
     this.feedbackService.paginate({ limit: 16 }).subscribe({
       next: (res) => {
         const items = res.data
-          .filter((feedback) => !!feedback.comment)
+          .filter((feedback) => !!feedback.comment && !feedback.staff_id && !!feedback.rating)
           .map((feedback) => ({
             text: feedback.comment || '',
             name: feedback.user?.fullName || 'Customer',
             role: feedback.product?.name || `${feedback.rating}/5 star`,
-            rating: feedback.rating,
+            rating: feedback.rating!,
           }));
 
         this.testimonials.set(items);

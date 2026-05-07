@@ -4,12 +4,16 @@
       <h4>{{ title }}</h4>
       <ol class="breadcrumb">
         <li><a routerLink="/">Home</a></li>
-        
-        @for (item of items; track item.label; let last = $last) {
-          @if (!last) {
-            <li><a [routerLink]="item.link">{{ item.label }}</a></li>
+
+        @for (item of trail; track $index; let last = $last) {
+          @if (!last && item.link) {
+            <li>
+              <a [routerLink]="item.link" [queryParams]="item.queryParams">{{ item.label }}</a>
+            </li>
+          } @else if (!last) {
+            <li>{{ item.label }}</li>
           } @else {
-            <li class="active">{{ item.label }}</li>
+            <li class="active" aria-current="page">{{ item.label }}</li>
           }
         }
       </ol>

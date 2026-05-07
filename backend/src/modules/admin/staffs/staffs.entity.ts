@@ -17,6 +17,7 @@ import { Exclude } from 'class-transformer';
 import { AccountType } from 'src/common/enums/account-type.enum';
 import { Delivery } from '../deliveries/deliveries.entity';
 import { OrderRefund } from '../order-refunds/order-refund.entity';
+import { Feedback } from '../feedbacks/feedback.entity';
 
 @Entity('staffs')
 export class Staff {
@@ -81,6 +82,9 @@ export class Staff {
 
   @OneToMany(() => OrderRefund, (refund) => refund.staff)
   refunds: OrderRefund[];
+
+  @OneToMany(() => Feedback, (feedback) => feedback.staff)
+  feedbacks: Feedback[];
 
   @Column({ name: 'last_login_at', type: 'timestamp', nullable: true })
   lastLoginAt: Date;

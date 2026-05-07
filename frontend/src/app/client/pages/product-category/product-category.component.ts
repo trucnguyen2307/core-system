@@ -1,6 +1,7 @@
-import { Category, Product } from '@admin/pages/products/model/product.model';
+import { Product } from '@admin/pages/products/model/product.model';
+import { Category } from '@admin/pages/categories/model/category.model';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
@@ -31,7 +32,7 @@ import { PaginatedResponse } from '@models/pagination-model';
 })
 export class ProductCategoryComponent implements OnInit {
   productList = signal<Product[]>([]);
-  categoryList = signal<any[]>([]);
+  categoryList = signal<Category[]>([]);
   currentPage = signal(1);
   totalPages = signal(1);
   currentSort = signal<string>('new');
@@ -50,17 +51,49 @@ export class ProductCategoryComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private quickViewService = inject(QuickViewService);
 
-  breadcrumbData: BreadcrumbItem[] = [
-    { label: 'Pages', link: '#' },
-    { label: 'Shop', link: '/product-category' },
-    { label: 'Pet Shop Collection' },
-  ];
+  selectedCategory = computed(() => {
+    const categoryId = this.currentCategoryId();
+    if (!categoryId) return null;
+
+    return this.categoryList().find((category) => category.id === categoryId) ?? null;
+  });
+
+  breadcrumbTitle = computed(() => {
+    const selectedCategory = this.selectedCategory();
+    const searchKeyword = this.currentSearch();
+
+    if (selectedCategory) return selectedCategory.name;
+    if (searchKeyword) return `Search: ${searchKeyword}`;
+
+    return 'Shop';
+  });
+
+  breadcrumbData = computed<BreadcrumbItem[]>(() => {
+    const selectedCategory = this.selectedCategory();
+    const searchKeyword = this.currentSearch();
+
+    if (selectedCategory) {
+      return [
+        { label: 'Shop', link: '/product-category' },
+        { label: selectedCategory.name },
+      ];
+    }
+
+    if (searchKeyword) {
+      return [
+        { label: 'Shop', link: '/product-category' },
+        { label: `Search: ${searchKeyword}` },
+      ];
+    }
+
+    return [{ label: 'Shop' }];
+  });
 
   constructor() {}
 
   ngOnInit() {
     this.categoriesSevice.getAllCategories().subscribe({
-      next: (res: any) => {
+      next: (res: Category[]) => {
         this.categoryList.set(res);
       },
       error: (err) => {
@@ -69,12 +102,19 @@ export class ProductCategoryComponent implements OnInit {
     });
 
     this.route.queryParams.subscribe((params) => {
-      const categoryId = params['categoryId'] ? Number(params['categoryId']) : null;
-      const keyword = params['search'] ? params['search'] : null;
+      const categoryId = this.parsePositiveNumber(params['categoryId']);
+      const keyword = params['search'] ? String(params['search']).trim() : null;
       this.currentCategoryId.set(categoryId);
-      this.currentSearch.set(keyword);
+      this.currentSearch.set(keyword || null);
       this.loadProducts(1);
     });
+  }
+
+  private parsePositiveNumber(value: unknown): number | null {
+    if (value === undefined || value === null || value === '') return null;
+
+    const parsedValue = Number(value);
+    return Number.isFinite(parsedValue) && parsedValue > 0 ? parsedValue : null;
   }
 
   openQuickView(product: Product) {
