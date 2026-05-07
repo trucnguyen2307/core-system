@@ -22,13 +22,15 @@ export class PaymentsService extends BaseService<Payment, string> {
       query.search,
       ['order_id', 'transaction_code'],
       {
-        ...(query.payment_method_id && { payment_method_id: Number(query.payment_method_id) }),
+        ...(query.payment_method_id && {
+          payment_method_id: Number(query.payment_method_id),
+        }),
         ...(query.status && { status: query.status }),
       },
     );
   }
 
-  async update(id: string, dto: UpdatePaymentDto): Promise<Payment> {
+  async update(id: string, dto: any): Promise<Payment> {
     return super.update(id, dto as any);
   }
 

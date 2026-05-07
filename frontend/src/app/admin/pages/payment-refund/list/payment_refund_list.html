@@ -1,0 +1,12 @@
+<app-table-list
+  [breadcrumbs]="[{ label: 'Dashboard', link: '/admin' }, { label: 'Payment Refunds' }]"
+  title="Payment Refunds"
+  subtitle="Track and process all payment refund transactions."
+  searchPlaceholder="Search by order code or transaction..."
+  [showAdd]="false"
+  [filterConfigs]="refundFilters()"
+  [columns]="tableColumns"
+  [fetch]="fetchData"
+  [enabledActions]="['edit']"
+  (actionClick)="handleTableAction($event)"
+></app-table-list>

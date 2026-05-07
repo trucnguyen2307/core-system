@@ -6,9 +6,8 @@ import { PaginatedResponse } from '@models/pagination-model';
 
 @Injectable({ providedIn: 'root' })
 export class RolesService extends BaseService {
-  private readonly endpoint = '/admin/roles'; // Định nghĩa endpoint duy nhất tại đây
+  private readonly endpoint = '/admin/roles';
 
-  // Hàm paginate cho danh sách
   paginate(params: {
     page?: number;
     limit?: number;
@@ -22,22 +21,18 @@ export class RolesService extends BaseService {
     return this.getPaginated<Role>(this.endpoint, finalParams);
   }
 
-  // Hàm lấy chi tiết
   getById(id: string | number) {
     return this.getOne<Role>(this.endpoint, id);
   }
 
-  // Hàm tạo mới (Chuyển tiếp vào BaseService.create)
   add(payload: any): Observable<Role> {
     return this.create<Role>(this.endpoint, payload);
   }
 
-  // Hàm cập nhật (Chuyển tiếp vào BaseService.update)
   edit(id: string | number, payload: any): Observable<Role> {
     return this.update<Role>(this.endpoint, id, payload);
   }
 
-  // Hàm xóa
   remove(
     id: string | number,
   ): Observable<{ id: string; softDeleted?: boolean; hardDeleted?: boolean }> {
