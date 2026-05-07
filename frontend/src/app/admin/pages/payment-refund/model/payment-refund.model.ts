@@ -28,6 +28,12 @@ export interface PaymentRefundOrderRefund {
   type: string;
   status: string;
 
+  order?: {
+    id: string;
+    order_code: string;
+    user?: { fullName: string; phone?: string };
+  };
+
   orderItem?: {
     id: number;
     quantity: number;
@@ -37,7 +43,6 @@ export interface PaymentRefundOrderRefund {
       image_url: string;
       product_code: string;
     };
-
     order?: {
       id: string;
       order_code: string;
@@ -66,4 +71,9 @@ export interface PaymentRefund {
   staff?: PaymentRefundStaff;
   createdAt: string | Date;
   updatedAt: string | Date;
+  order?: {
+    id: string;
+    order_code: string;
+    user?: { fullName: string; phone?: string };
+  };
 }

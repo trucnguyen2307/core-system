@@ -94,10 +94,11 @@ export class PaymentRefundDetail {
     this.loading.set(true);
     this.service.getById(id).subscribe({
       next: (data) => {
+        console.log(data);
         this.refund.set(data);
         this.selectedStatus.set(data.status);
         this.form.patchValue({
-          order_code: data.payment?.order?.order_code || '-',
+          order_code: data.orderRefund?.order?.order_code || '-',
           payment_method: data.payment?.payment_method?.name || '-',
           original_amount: this.vnd(data.payment?.amount ?? 0),
           payment_transaction_code: data.payment?.transaction_code || '-',

@@ -7,7 +7,7 @@ import {
   TableFilterOption,
 } from '@admin/components/table-list/model/table-list.interface';
 import { PaginatedResponse } from '@models/pagination-model';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { PaymentRefund, RefundStatus } from '../model/payment-refund.model';
 import { PaymentRefundService } from '../service/payment-refund.service';
 
@@ -28,9 +28,12 @@ export class PaymentRefundList {
       options: Object.values(RefundStatus).map((v) => ({ label: v, value: v })),
     },
   ]);
-
   fetchData = (params: any): Observable<PaginatedResponse<PaymentRefund>> =>
-    this.service.paginate(params);
+    this.service.paginate(params).pipe(
+      tap((res) => {
+        console.log('PaymentRefund data:', res);
+      }),
+    );
 
   readonly vnd = (val: number) =>
     new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(val));
@@ -48,7 +51,7 @@ export class PaymentRefundList {
       label: 'Order Code',
       type: 'badge',
       align: 'center',
-      value: (row) => row.payment?.order?.order_code || '-',
+      value: (row) => row.orderRefund?.orderItem?.order?.order_code || '-',
     },
     {
       key: 'payment_method',
