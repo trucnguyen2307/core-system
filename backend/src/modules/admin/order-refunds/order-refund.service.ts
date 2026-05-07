@@ -9,8 +9,10 @@ import { BaseService } from 'src/common/base/base.service';
 import { OrderRefund } from './order-refund.entity';
 import { OrderRefundStatus } from 'src/common/enums/order-refund-status.enum';
 import { OrderItemStatus } from 'src/common/enums/oder-item-status.enum';
-import { OrderItem } from '../order-item/order-items.entity';
-import { Product } from '../products/entities/product.entity';
+import { Payment } from '../payment/payment.entity';
+import { PaymentRefund } from '../payment-refunds/payment-refund.entity';
+import { RefundStatus } from 'src/common/enums/refund-status.enum';
+import { PaymentStatus } from 'src/common/enums/payment-status.enum';
 
 @Injectable()
 export class OrderRefundService extends BaseService<OrderRefund> {
@@ -43,8 +45,8 @@ export class OrderRefundService extends BaseService<OrderRefund> {
         throw new BadRequestException('Order item not found for this refund');
 
       refund.status = status;
-      refund.staff_id = staffInfo.id;
-      refund.staff_code = staffInfo.code;
+      refund.staff_id = staffInfo.id || null;
+      refund.staff_code = staffInfo.code || null;
       refund.staff_note = staffInfo.note || refund.staff_note;
       refund.processed_at = new Date();
       await queryRunner.manager.save(refund);
@@ -70,6 +72,23 @@ export class OrderRefundService extends BaseService<OrderRefund> {
       }
 
       await queryRunner.manager.save(orderItem);
+
+      // Khi APPROVED: tạo PaymentRefund để xử lý hoàn tiền thực tế
+      if (status === OrderRefundStatus.APPROVED) {
+        const payment = await queryRunner.manager.findOne(Payment, {
+          where: { order_id: refund.order_id, status: PaymentStatus.SUCCESS },
+        });
+
+        const paymentRefund = queryRunner.manager.create(PaymentRefund, {
+          payment_id: payment?.id ?? null,
+          order_refund_id: refund.id,
+          staff_id: staffInfo.id || null,
+          amount: refund.refund_amount,
+          status: RefundStatus.PENDING,
+        });
+
+        await queryRunner.manager.save(paymentRefund);
+      }
 
       await queryRunner.commitTransaction();
 
