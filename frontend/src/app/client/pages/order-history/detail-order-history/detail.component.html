@@ -49,20 +49,45 @@
         }
 
         <div class="progress-bar-bg">
-          <div class="progress-bar-fill" [style.width.%]="timelineProgress()"></div>
+          <div
+            class="progress-bar-fill"
+            [style.width.%]="timelineProgress()"
+            [style.background]="progressGradient()"
+          ></div>
         </div>
 
         <div class="timeline-list">
-          @for (step of timelineSteps; track step.key) {
+          @for (step of visibleTimelineSteps(); track step.key; let last = $last) {
             @let isActive = !!delivery()[step.key];
-            <div class="timeline-item" [class.active]="isActive">
-              <div
-                class="timeline-dot"
-                [style.backgroundColor]="isActive ? step.color : '#e5e7eb'"
-              ></div>
+            @let isPending = !isActive && nextPendingStep() === step.key;
+            @let isLastActive = step.key === lastActiveStepKey();
+
+            <div class="timeline-item">
+              <div class="timeline-icon-col">
+                <span
+                  class="step-icon-wrap"
+                  [class.icon-pending]="isPending"
+                  [style.background]="(isActive || isPending) ? step.color + '18' : '#f1f5f9'"
+                  [style.color]="isActive || isPending ? step.color : '#94a3b8'"
+                  [style.boxShadow]="isActive ? '0 0 0 4px ' + step.color + '28' : 'none'"
+                >
+                  <ng-icon [name]="step.ngIcon"></ng-icon>
+                </span>
+                @if (!last) {
+                  <div
+                    class="timeline-connector"
+                    [class.connector-done]="isActive && !isLastActive"
+                    [class.connector-flowing]="isLastActive"
+                    [style.--c]="isLastActive ? nextPendingStepColor() : step.color"
+                  ></div>
+                }
+              </div>
+
               <div class="timeline-content">
-                <p class="timeline-label" [style.color]="isActive ? '#111827' : '#9ca3af'">
-                  <ng-icon [name]="step.ngIcon" class="step-icon"></ng-icon>
+                <p
+                  class="timeline-label"
+                  [style.color]="isActive ? '#0f172a' : isPending ? step.color : '#94a3b8'"
+                >
                   {{ step.label }}
                 </p>
                 @if (isActive) {
@@ -70,8 +95,10 @@
                     {{ delivery()[step.key] | date: 'HH:mm' }} &nbsp;·&nbsp;
                     {{ delivery()[step.key] | date: 'MMM dd, yyyy' }}
                   </p>
+                } @else if (isPending) {
+                  <p class="timeline-time" [style.color]="step.color">In progress...</p>
                 } @else {
-                  <p class="timeline-time inactive">Not updated</p>
+                  <p class="timeline-time inactive">Not yet</p>
                 }
               </div>
             </div>

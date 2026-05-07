@@ -27,11 +27,11 @@ export class OrderListComponent implements OnInit, OnDestroy {
   loading = signal<boolean>(false);
 
   readonly timelineConfig = [
-    { key: 'assignedAt', label: 'Assigned', color: '#0ea5e9' },
+    { key: 'assignedAt', label: 'Assigned', color: '#3b82f6' },
     { key: 'pickedAt', label: 'Picked', color: '#f59e0b' },
     { key: 'shippedAt', label: 'Shipped', color: '#8b5cf6' },
     { key: 'deliveredAt', label: 'Delivered', color: '#10b981' },
-    { key: 'failedAt', label: 'Failed', color: '#ec4899' },
+    { key: 'failedAt', label: 'Failed', color: '#ef4444' },
   ];
 
   constructor() {
@@ -102,9 +102,12 @@ export class OrderListComponent implements OnInit, OnDestroy {
     const statusMap: { [key: string]: string } = {
       [OrderStatus.PENDING]: 'status-pending',
       [OrderStatus.PROCESSING]: 'status-processing',
+      ASSIGNED: 'status-assigned',
       [OrderStatus.SHIPPED]: 'status-shipped',
+      DELIVERED: 'status-delivered',
       [OrderStatus.COMPLETED]: 'status-completed',
       [OrderStatus.CANCELLED]: 'status-cancelled',
+      FAILED: 'status-failed',
     };
     return statusMap[status?.toUpperCase()] || 'status-default';
   }
@@ -112,7 +115,23 @@ export class OrderListComponent implements OnInit, OnDestroy {
   getTimelineProgress(order: any): number {
     const delivery = order.delivery || order.deliveries?.[0];
     if (!delivery) return 0;
-    const completedSteps = this.timelineConfig.filter((c) => delivery[c.key]).length;
-    return (completedSteps / this.timelineConfig.length) * 100;
+    if (delivery.deliveredAt || delivery.failedAt) return 100;
+    const inProgressSteps = ['assignedAt', 'pickedAt', 'shippedAt'];
+    const completed = inProgressSteps.filter((k) => delivery[k]).length;
+    return (completed / 4) * 100;
+  }
+
+  getNextPendingStep(order: any): string | null {
+    const delivery = order.delivery || order.deliveries?.[0];
+    if (!delivery || delivery.deliveredAt || delivery.failedAt) return null;
+    return this.timelineConfig.find((c) => !delivery[c.key])?.key ?? null;
+  }
+
+  getProgressGradient(order: any): string {
+    const delivery = order.delivery || order.deliveries?.[0];
+    if (!delivery) return '#e5e7eb';
+    if (delivery.deliveredAt) return 'linear-gradient(90deg, #10b981, #059669)';
+    if (delivery.failedAt) return 'linear-gradient(90deg, #f97316, #ef4444)';
+    return 'linear-gradient(90deg, #6366f1, #3b82f6)';
   }
 }
