@@ -146,22 +146,32 @@
 
                 <div class="co-field-row">
                   <div class="co-field">
-                    <label class="co-label">Recipient Name</label>
+                    <label class="co-label"
+                      >Recipient Name <span class="co-required">*</span></label
+                    >
                     <input
                       type="text"
                       class="co-input"
-                      placeholder="Leave blank to use account name"
+                      placeholder="Full name of recipient"
                       formControlName="receiver_name"
                     />
+                    @if (form.get('receiver_name')?.invalid && form.get('receiver_name')?.touched) {
+                      <small class="co-field-err">Please enter the recipient's name.</small>
+                    }
                   </div>
                   <div class="co-field">
-                    <label class="co-label">Phone Number</label>
+                    <label class="co-label">Phone Number <span class="co-required">*</span></label>
                     <input
                       type="text"
                       class="co-input"
-                      placeholder="Contact for delivery"
+                      placeholder="Contact number for delivery"
                       formControlName="receiver_phone"
                     />
+                    @if (
+                      form.get('receiver_phone')?.invalid && form.get('receiver_phone')?.touched
+                    ) {
+                      <small class="co-field-err">Please enter a phone number.</small>
+                    }
                   </div>
                 </div>
               </form>

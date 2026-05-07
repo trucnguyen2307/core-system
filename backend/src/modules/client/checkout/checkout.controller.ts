@@ -20,20 +20,20 @@ export class CheckoutController {
   constructor(private readonly checkoutService: CheckoutService) {}
 
   @Post('place-order')
-  @ApiOperation({ summary: 'Đặt hàng tiền mặt' })
+  @ApiOperation({ summary: 'Place a cash order' })
   placeOrder(@CurrentUser() user: any, @Body() dto: CheckoutDto) {
     return this.checkoutService.placeOrder(user.id, dto);
   }
 
   @Post('paypal/create-order')
-  @ApiOperation({ summary: 'Tạo PayPal order, nhận paypalOrderId' })
+  @ApiOperation({ summary: 'Create a PayPal order and receive paypalOrderId' })
   createPaypalOrder(@CurrentUser() user: any, @Body() dto: CheckoutDto) {
     return this.checkoutService.createPaypalOrder(user.id, dto);
   }
 
   @Post('paypal/capture-order')
   @ApiOperation({
-    summary: 'Capture PayPal order sau khi approve và tạo đơn hàng',
+    summary: 'Capture PayPal order after approval and create the order',
   })
   capturePaypalOrder(
     @CurrentUser() user: any,

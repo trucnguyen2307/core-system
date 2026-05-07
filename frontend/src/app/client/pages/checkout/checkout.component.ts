@@ -41,8 +41,8 @@ export class CheckoutComponent implements OnInit {
 
   form = this.fb.group({
     shipping_address: ['', Validators.required],
-    receiver_name: [''],
-    receiver_phone: [''],
+    receiver_name: ['', Validators.required],
+    receiver_phone: ['', Validators.required],
   });
 
   subtotal = computed(() => {
@@ -165,7 +165,7 @@ export class CheckoutComponent implements OnInit {
 
     try {
       const paypal = await loadScript({ clientId: environment.keys.paypalPublicKey });
-      if (!paypal?.Buttons) throw new Error('Không tải được PayPal SDK.');
+      if (!paypal?.Buttons) throw new Error('Failed to load PayPal SDK.');
 
       this.paypalLoading.set(false);
 
@@ -184,9 +184,7 @@ export class CheckoutComponent implements OnInit {
               },
               error: (err) => {
                 this.paypalLoading.set(false);
-                this.paypalError.set(
-                  err?.error?.message || 'Thanh toán thất bại. Vui lòng thử lại.',
-                );
+                this.paypalError.set(err?.error?.message || 'Payment failed. Please try again.');
               },
             });
           },
@@ -196,13 +194,13 @@ export class CheckoutComponent implements OnInit {
           },
 
           onError: () => {
-            this.paypalError.set('Có lỗi xảy ra với PayPal. Vui lòng thử lại.');
+            this.paypalError.set('An error occurred with PayPal. Please try again.');
           },
         })
         .render('#paypal-button-container');
     } catch {
       this.paypalLoading.set(false);
-      this.paypalError.set('Không thể tải PayPal. Vui lòng thử lại.');
+      this.paypalError.set('Unable to load PayPal. Please try again.');
     }
   }
 

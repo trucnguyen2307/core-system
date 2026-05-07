@@ -25,15 +25,15 @@ export class CheckoutDto {
   @IsPositive()
   delivery_method_id: number;
 
-  @ApiPropertyOptional({ example: 'Nguyen Van A' })
-  @IsOptional()
+  @ApiProperty({ example: 'Nguyen Van A' })
   @IsString()
-  receiver_name?: string;
+  @IsNotEmpty()
+  receiver_name: string;
 
-  @ApiPropertyOptional({ example: '0901234567' })
-  @IsOptional()
+  @ApiProperty({ example: '0901234567' })
   @IsString()
-  receiver_phone?: string;
+  @IsNotEmpty()
+  receiver_phone: string;
 
   @ApiPropertyOptional({ example: ['uuid-1', 'uuid-2'] })
   @IsOptional()
