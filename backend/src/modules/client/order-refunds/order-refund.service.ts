@@ -8,6 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, In } from 'typeorm';
 import { OrderRefund } from 'src/modules/admin/order-refunds/order-refund.entity';
 import { CreateOrderRefundDto } from './dto/CreateOrderRefundDto';
+import { CreateBulkOrderRefundDto } from './dto/CreateBulkOrderRefundDto';
 import { Order } from 'src/modules/admin/orders/orders.entity';
 import { OrderItem } from 'src/modules/admin/order-item/order-items.entity';
 import { OrderRefundStatus } from 'src/common/enums/order-refund-status.enum';
@@ -160,6 +161,76 @@ export class OrderRefundService {
     quantity: number,
   ): number {
     return Number(price) * quantity;
+  }
+
+  async createBulkRefund(
+    dto: CreateBulkOrderRefundDto,
+    userId: string,
+  ): Promise<OrderRefund[]> {
+    return this.dataSource.transaction(async (manager) => {
+      const orderRepo = manager.getRepository(Order);
+      const itemRepo = manager.getRepository(OrderItem);
+      const refundRepo = manager.getRepository(OrderRefund);
+
+      const order = await this.validateOrder(orderRepo, dto.order_id, userId);
+      this.validateRefundPeriod(order);
+
+      const items = await itemRepo.find({
+        where: { id: In(dto.order_item_ids), order_id: dto.order_id },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!items.length) {
+        throw new BadRequestException('No valid items found for the selected IDs in this order');
+      }
+
+      const itemIds = items.map((i) => i.id);
+      const existingRefunds = await refundRepo.find({
+        where: {
+          order_item_id: In(itemIds),
+          status: In([OrderRefundStatus.PENDING, OrderRefundStatus.APPROVED]),
+        },
+      });
+      const refundedItemIds = new Set(existingRefunds.map((r) => r.order_item_id));
+
+      const eligibleItems = items.filter(
+        (item) =>
+          !refundedItemIds.has(item.id) &&
+          item.quantity - (item.refunded_quantity || 0) > 0,
+      );
+
+      if (!eligibleItems.length) {
+        throw new BadRequestException(
+          'All items in this order already have active refund requests',
+        );
+      }
+
+      const refunds: OrderRefund[] = [];
+
+      for (const item of eligibleItems) {
+        const remaining = item.quantity - (item.refunded_quantity || 0);
+        const refundAmount = this.calculateRefundAmount(item.price, remaining);
+
+        const refund = refundRepo.create({
+          order_id: dto.order_id,
+          order_item_id: item.id,
+          user_id: userId,
+          quantity: remaining,
+          refund_amount: refundAmount,
+          reason: dto.reason,
+          evidence_image: dto.evidence_image,
+          status: OrderRefundStatus.PENDING,
+          type: dto.type,
+        });
+
+        refunds.push(await refundRepo.save(refund));
+
+        item.refunded_quantity = (item.refunded_quantity || 0) + remaining;
+        await itemRepo.save(item);
+      }
+
+      return refunds;
+    });
   }
 
   private async createRefundRecord(

@@ -7,6 +7,8 @@ import { Staff } from '../staffs/staffs.entity';
 import { DeliveryStatus } from 'src/common/enums/delivery-status';
 import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { Order } from '../orders/orders.entity';
+import { OrderItem } from '../order-item/order-items.entity';
+import { OrderItemStatus } from 'src/common/enums/oder-item-status.enum';
 import { SocketService } from 'src/modules/socket/socket.service';
 import { SocketEvents } from 'src/modules/socket/socket.type';
 import { NotificationService } from '../notifications/notification.service';
@@ -97,6 +99,11 @@ export class DeliveryService extends BaseService<Delivery, number> {
           break;
         case DeliveryStatus.DELIVERED:
           this.handleDelivered(delivery, now);
+          await queryRunner.manager.update(
+            OrderItem,
+            { order_id: delivery.order_id },
+            { status: OrderItemStatus.DELIVERED },
+          );
           break;
         case DeliveryStatus.FAILED:
           this.handleFailed(delivery, fail_reason);

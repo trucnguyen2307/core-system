@@ -9,7 +9,7 @@
   [fields]="fields()"
   [form]="form"
   [loading]="loading()"
-  [readonly]="true"
+  [hideSubmit]="true"
 >
   @if (refund()?.orderItem) {
     @let item = refund()!.orderItem!;
@@ -54,10 +54,14 @@
           </div>
         </div>
 
-        <div class="relative w-48">
+        <div class="flex flex-col items-end gap-1">
+          @if (!form.get('staff_note')?.value?.trim()) {
+            <p class="text-[10px] text-amber-600 font-medium">* Fill in staff note to update</p>
+          }
+          <div class="relative w-48">
           <select
             [value]="selectedStatus()"
-            [disabled]="updating()"
+            [disabled]="updating() || !form.get('staff_note')?.value?.trim()"
             (change)="updateStatus($any($event.target).value)"
             class="w-full appearance-none rounded-full border py-2 pl-4 pr-10 text-xs font-bold uppercase outline-none transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             [ngClass]="getStatusClass(selectedStatus())"
@@ -81,6 +85,7 @@
             } @else {
               <ng-icon name="heroChevronDown" size="14" class="opacity-60"></ng-icon>
             }
+          </div>
           </div>
         </div>
       </div>

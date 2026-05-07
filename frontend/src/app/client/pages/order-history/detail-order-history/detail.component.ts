@@ -39,6 +39,12 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
 
   activeRefundItemId = signal<number | null>(null);
   activeFeedbackItemId = signal<number | null>(null);
+  selectedItemIds = signal<number[]>([]);
+
+  showBulkRefund = signal(false);
+  bulkRefundReason = '';
+  bulkRefundType: 'REFUND' | 'EXCHANGE' = 'REFUND';
+  bulkRefundImages = signal<{ file: File | null; url: string }[]>([]);
 
   readonly timelineSteps = [
     { key: 'assignedAt', label: 'Assigned', color: '#3b82f6', ngIcon: 'heroCheckBadge' },
@@ -58,6 +64,25 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
     CANCELLED: 'Cancelled',
     FAILED: 'Delivery Failed',
   };
+
+  readonly refundStatusLabels: Record<string, string> = {
+    PENDING: 'Refund Pending',
+    PROCESSING: 'Refund Processing',
+    APPROVED: 'Refund Approved',
+    COMPLETED: 'Refund Completed',
+    REJECTED: 'Refund Rejected',
+  };
+
+  getRefundStatusClass(status: string): string {
+    const map: Record<string, string> = {
+      PENDING: 'refund-status-pending',
+      PROCESSING: 'refund-status-processing',
+      APPROVED: 'refund-status-approved',
+      COMPLETED: 'refund-status-completed',
+      REJECTED: 'refund-status-rejected',
+    };
+    return map[status] || '';
+  }
 
   delivery = computed(() => {
     const o = this.order();
@@ -167,6 +192,80 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
     return map[status?.toUpperCase()] || 'status-default';
   }
 
+  toggleBulkRefund() {
+    this.showBulkRefund.update((v) => !v);
+    this.activeRefundItemId.set(null);
+    this.activeFeedbackItemId.set(null);
+  }
+
+  onBulkFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (!input.files?.length) return;
+
+    const file = input.files[0];
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Only JPG, JPEG, and PNG formats are accepted');
+      input.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.bulkRefundImages.set([{ file, url: reader.result as string }]);
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
+  }
+
+  removeBulkImage() {
+    this.bulkRefundImages.set([]);
+  }
+
+  submitBulkRefund() {
+    const delivery = this.delivery();
+    if (!delivery || delivery.status !== 'DELIVERED') {
+      toast.error('Refund is only available after the order has been delivered');
+      return;
+    }
+
+    if (!this.bulkRefundReason.trim()) {
+      toast.error('Please provide a reason for the refund');
+      return;
+    }
+
+    const selectedIds = this.selectedItemIds();
+    if (!selectedIds.length) {
+      toast.error('Please select at least one item to refund');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('order_id', this.order()?.id);
+    formData.append('reason', this.bulkRefundReason);
+    formData.append('type', this.bulkRefundType);
+    selectedIds.forEach((id) => formData.append('order_item_ids', String(id)));
+
+    const images = this.bulkRefundImages();
+    if (images.length && images[0].file) {
+      formData.append('evidence_image', images[0].file);
+    }
+
+    this.orderService.createBulkRefund(formData).subscribe({
+      next: () => {
+        toast.success('Refund request submitted for all items');
+        this.showBulkRefund.set(false);
+        this.bulkRefundReason = '';
+        this.bulkRefundImages.set([]);
+        const orderId = this.order()?.id;
+        if (orderId) this.loadOrder(orderId);
+      },
+      error: (err) => {
+        toast.error(err?.error?.message || 'Failed to submit bulk refund');
+      },
+    });
+  }
+
   toggleRefund(itemId: number) {
     this.activeRefundItemId.set(this.activeRefundItemId() === itemId ? null : itemId);
     this.activeFeedbackItemId.set(null);
@@ -177,8 +276,35 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
     this.activeRefundItemId.set(null);
   }
 
+  toggleSelectItem(itemId: number) {
+    const current = this.selectedItemIds();
+    if (current.includes(itemId)) {
+      this.selectedItemIds.set(current.filter((id) => id !== itemId));
+    } else {
+      this.selectedItemIds.set([...current, itemId]);
+    }
+  }
+
+  toggleSelectAll() {
+    const items = this.order()?.order_items || [];
+    if (this.selectedItemIds().length === items.length) {
+      this.selectedItemIds.set([]);
+    } else {
+      this.selectedItemIds.set(items.map((item: any) => item.id));
+    }
+  }
+
+  isAllSelected = computed(() => {
+    const items = this.order()?.order_items || [];
+    return items.length > 0 && this.selectedItemIds().length === items.length;
+  });
+
   submitRefund(item: any) {
-    if (item.hasRefund && item.refundStatus !== 'REJECTED') {
+    if (item.status !== 'DELIVERED') {
+      toast.error('Refund is only available after the item has been delivered');
+      return;
+    }
+    if (item.hasRefund) {
       toast.error('This item already has a refund request.');
       return;
     }
@@ -233,7 +359,7 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
   }
 
   removeImage(item: any, _index: number, type: 'feedback' | 'refund') {
-    if (type === 'refund' && item.hasRefund && item.refundStatus !== 'REJECTED') return;
+    if (type === 'refund' && item.hasRefund) return;
 
     const storageKey = type === 'feedback' ? 'feedbackImages' : 'refundImages';
     item[storageKey] = [];

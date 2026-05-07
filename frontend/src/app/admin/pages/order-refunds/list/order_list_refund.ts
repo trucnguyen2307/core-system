@@ -40,9 +40,9 @@ export class OrderRefundList {
 
   tableColumns: TableColumn<OrderRefund>[] = [
     {
-      key: 'id',
+      key: 'sort',
       label: '#',
-      type: 'text',
+      type: 'sort',
       align: 'center',
     },
     {

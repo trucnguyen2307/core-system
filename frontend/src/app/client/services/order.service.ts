@@ -18,4 +18,8 @@ export class OrderService {
   createRefund(formData: FormData): Observable<any> {
     return this.http.post(`${this.baseUrl}/create-order-refunds`, formData);
   }
+
+  createBulkRefund(formData: FormData): Observable<any> {
+    return this.http.post(`${this.baseUrl}/create-order-refunds/bulk`, formData);
+  }
 }

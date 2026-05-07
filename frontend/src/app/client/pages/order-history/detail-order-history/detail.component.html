@@ -20,13 +20,15 @@
         </div>
         <p class="order-date">Placed on: {{ order().createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
       </div>
-      <button class="back-btn" (click)="goBack()">
-        <ng-icon name="heroChevronLeft"></ng-icon>
-        Back to List
-      </button>
+      <div class="header-actions">
+        <button class="back-btn" (click)="goBack()">
+          <ng-icon name="heroChevronLeft"></ng-icon>
+          Back to List
+        </button>
+      </div>
     </div>
 
-    <!-- ITEMS -->
+    <!-- SHIPPING STATUS -->
     <div class="section-card">
       <h3 class="section-title">
         <ng-icon name="heroTruck" class="title-icon"></ng-icon>
@@ -34,7 +36,6 @@
       </h3>
 
       @if (delivery()) {
-        <!-- Shipper info -->
         @if (delivery().staff_code) {
           <div class="shipper-info">
             <div class="shipper-avatar">
@@ -47,12 +48,10 @@
           </div>
         }
 
-        <!-- Progress bar -->
         <div class="progress-bar-bg">
           <div class="progress-bar-fill" [style.width.%]="timelineProgress()"></div>
         </div>
 
-        <!-- Timeline steps -->
         <div class="timeline-list">
           @for (step of timelineSteps; track step.key) {
             @let isActive = !!delivery()[step.key];
@@ -79,7 +78,6 @@
           }
         </div>
 
-        <!-- Failed info -->
         @if (delivery().fail_reason) {
           <div class="fail-notice">
             <p class="fail-label">
@@ -94,34 +92,127 @@
       }
     </div>
 
-    <!-- Order Items -->
+    <!-- PURCHASED ITEMS -->
     <div class="section-card">
-      <h3 class="section-title">
-        <ng-icon name="heroArchiveBox" class="title-icon"></ng-icon>
-        Purchased Items
-      </h3>
+      <div class="section-title-wrapper">
+        <h3 class="section-title">
+          <ng-icon name="heroArchiveBox" class="title-icon"></ng-icon>
+          Purchased Items
+        </h3>
+
+        <div class="title-actions">
+          @if (order().status === 'DELIVERED') {
+            <button
+              class="btn bulk-refund-btn"
+              (click)="toggleBulkRefund()"
+              [class.active]="showBulkRefund()"
+            >
+              <ng-icon name="heroArrowUturnLeft"></ng-icon>
+              Refund Selected ({{ selectedItemIds().length }})
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- BULK REFUND FORM -->
+      @if (showBulkRefund()) {
+        <div class="bulk-refund-form-container">
+          <div class="action-content">
+            <div class="form-left">
+              <textarea
+                [(ngModel)]="bulkRefundReason"
+                placeholder="Reason for refunding selected items..."
+                rows="8"
+              ></textarea>
+              <select [(ngModel)]="bulkRefundType">
+                <option value="REFUND">Refund</option>
+                <option value="EXCHANGE">Exchange</option>
+              </select>
+            </div>
+            <div class="form-right">
+              <div class="custom-image-upload">
+                <input
+                  #bulkRefundInput
+                  type="file"
+                  accept="image/jpeg,image/jpg,image/png"
+                  class="hidden-input"
+                  (change)="onBulkFileSelected($event)"
+                />
+                <div class="image-wrapper">
+                  @if (!bulkRefundImages().length) {
+                    <div class="upload-placeholder" (click)="bulkRefundInput.click()">
+                      <div class="plus-icon"><ng-icon name="heroPlus"></ng-icon></div>
+                      <span class="upload-text">Choose Image</span>
+                    </div>
+                  } @else {
+                    @for (img of bulkRefundImages(); track $index) {
+                      <div class="preview-container">
+                        <img [src]="img.url" class="preview-img" />
+                        <div class="image-overlay">
+                          <div class="overlay-actions">
+                            <button class="action-btn edit" (click)="bulkRefundInput.click()">
+                              <ng-icon name="heroPencil"></ng-icon>
+                            </button>
+                            <button class="action-btn delete" (click)="removeBulkImage()">
+                              <ng-icon name="heroTrash"></ng-icon>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+              <button class="submit-btn full" (click)="submitBulkRefund()">
+                Submit Bulk Request
+              </button>
+            </div>
+          </div>
+        </div>
+      }
 
       <div class="items-list">
+        <div class="item-row header-row">
+          <div class="col col-check">
+            <input type="checkbox" [checked]="isAllSelected()" (change)="toggleSelectAll()" />
+          </div>
+          <div class="col col-product text-muted">Product</div>
+          <div class="col col-qty text-muted">Qty</div>
+          <div class="col col-price text-muted">Price</div>
+          <div class="col col-actions text-muted">Actions</div>
+        </div>
+
         @for (item of order().order_items; track item.id) {
-          <div class="item-row">
+          <div class="item-row" [class.selected]="selectedItemIds().includes(item.id)">
             <div class="item-row-top table">
+              <div class="col col-check">
+                <input
+                  type="checkbox"
+                  [checked]="selectedItemIds().includes(item.id)"
+                  (change)="toggleSelectItem(item.id)"
+                />
+              </div>
               <div class="col col-product">
                 <img [src]="item.product?.image_url" class="item-img" />
-
                 <div class="item-info">
                   <p class="item-name">{{ item.product?.name }}</p>
                   <p class="item-code">{{ item.product?.product_code }}</p>
+                  @if (item.hasRefund && item.refundStatus) {
+                    <span
+                      class="refund-status-badge"
+                      [ngClass]="getRefundStatusClass(item.refundStatus)"
+                    >
+                      {{ refundStatusLabels[item.refundStatus] ?? item.refundStatus }}
+                    </span>
+                  }
                 </div>
               </div>
-
               <div class="col col-qty">x{{ item.quantity }}</div>
-
               <div class="col col-price">
                 {{ item.price | currency: 'VND' : 'symbol' : '1.0-0' }}
               </div>
-
               <div class="col col-actions">
-                <button class="btn feedback-btn" (click)="toggleFeedback(item.id)">
+                <button class="btn feedback-btn" (click)="toggleFeedback(item.id)" title="Feedback">
                   <ng-icon name="heroChatBubbleLeftRight"></ng-icon>
                 </button>
                 @if (order().status === 'DELIVERED') {
@@ -129,6 +220,7 @@
                     class="btn refund-btn"
                     (click)="toggleRefund(item.id)"
                     [class.active]="item.hasRefund"
+                    title="Refund"
                   >
                     <ng-icon name="heroArrowUturnLeft"></ng-icon>
                   </button>
@@ -136,28 +228,24 @@
               </div>
             </div>
 
-            <!-- REFUND -->
+            <!-- SINGLE ITEM REFUND FORM -->
             @if (activeRefundItemId() === item.id) {
               <div
                 class="action-box"
-                [class.is-submitted]="item.hasRefund && item.refundStatus !== 'REJECTED'"
+                [class.is-submitted]="item.hasRefund"
               >
                 <div class="action-content">
-                  <!-- LEFT -->
                   <div class="form-left">
                     <textarea
                       [(ngModel)]="item.refundReason"
                       placeholder="Reason"
                       rows="10"
                     ></textarea>
-
                     <select [(ngModel)]="item.refundType">
                       <option value="REFUND">Refund</option>
                       <option value="EXCHANGE">Exchange</option>
                     </select>
                   </div>
-
-                  <!-- RIGHT -->
                   <div class="form-right">
                     <div class="custom-image-upload">
                       <input
@@ -166,41 +254,30 @@
                         accept="image/jpeg,image/jpg,image/png"
                         class="hidden-input"
                         (change)="onFileSelected($event, item, 'refund')"
-                        [disabled]="item.hasRefund && item.refundStatus !== 'REJECTED'"
+                        [disabled]="item.hasRefund"
                       />
-
-                      <div class="image-wrapper">
+                      <div class="image-wrapper-item">
                         @if (!item.refundImages?.length) {
                           <div
                             class="upload-placeholder"
-                            (click)="
-                              (!item.hasRefund || item.refundStatus === 'REJECTED') &&
-                                refundInput.click()
-                            "
+                            (click)="!item.hasRefund && refundInput.click()"
                           >
-                            <div class="plus-icon">
-                              <ng-icon name="heroPlus"></ng-icon>
-                            </div>
+                            <div class="plus-icon"><ng-icon name="heroPlus"></ng-icon></div>
                             <span class="upload-text">Choose Image</span>
                           </div>
                         } @else {
                           @for (img of item.refundImages; track $index) {
                             <div class="preview-container">
                               <img [src]="img.url" class="preview-img" />
-                              @if (!item.hasRefund || item.refundStatus === 'REJECTED') {
+                              @if (!item.hasRefund) {
                                 <div class="image-overlay">
                                   <div class="overlay-actions">
-                                    <button
-                                      class="action-btn edit"
-                                      (click)="refundInput.click()"
-                                      title="Change Image"
-                                    >
+                                    <button class="action-btn edit" (click)="refundInput.click()">
                                       <ng-icon name="heroPencil"></ng-icon>
                                     </button>
                                     <button
                                       class="action-btn delete"
                                       (click)="removeImage(item, $index, 'refund')"
-                                      title="Delete Image"
                                     >
                                       <ng-icon name="heroTrash"></ng-icon>
                                     </button>
@@ -212,8 +289,7 @@
                         }
                       </div>
                     </div>
-                    <!-- SUBMIT -->
-                    @if (!item.hasRefund || item.refundStatus === 'REJECTED') {
+                    @if (!item.hasRefund) {
                       <button class="submit-btn full" (click)="submitRefund(item)">
                         Submit Refund
                       </button>
@@ -223,7 +299,7 @@
               </div>
             }
 
-            <!-- FEEDBACK -->
+            <!-- SINGLE ITEM FEEDBACK FORM -->
             @if (activeFeedbackItemId() === item.id) {
               <div class="action-box">
                 <div class="action-content">
@@ -234,7 +310,6 @@
                       placeholder="Your feedback..."
                       rows="10"
                     ></textarea>
-
                     <div class="rating-stars" [class.readonly]="item.hasFeedback">
                       @for (star of [1, 2, 3, 4, 5]; track star) {
                         <svg
@@ -251,8 +326,6 @@
                       }
                     </div>
                   </div>
-
-                  <!-- RIGHT -->
                   <div class="form-right">
                     <div class="custom-image-upload">
                       <input
@@ -263,37 +336,28 @@
                         (change)="onFileSelected($event, item, 'feedback')"
                         [disabled]="item.hasFeedback"
                       />
-
-                      <div class="image-wrapper">
+                      <div class="image-wrapper-item">
                         @if (!item.feedbackImages?.length) {
                           <div
                             class="upload-placeholder"
                             (click)="!item.hasFeedback && feedbackInput.click()"
                           >
-                            <div class="plus-icon">
-                              <ng-icon name="heroPlus"></ng-icon>
-                            </div>
+                            <div class="plus-icon"><ng-icon name="heroPlus"></ng-icon></div>
                             <span class="upload-text">Choose Image</span>
                           </div>
                         } @else {
                           @for (img of item.feedbackImages; track $index) {
                             <div class="preview-container">
                               <img [src]="img.url" class="preview-img" />
-
                               @if (!item.hasFeedback) {
                                 <div class="image-overlay">
                                   <div class="overlay-actions">
-                                    <button
-                                      class="action-btn edit"
-                                      (click)="feedbackInput.click()"
-                                      title="Change Image"
-                                    >
+                                    <button class="action-btn edit" (click)="feedbackInput.click()">
                                       <ng-icon name="heroPencil"></ng-icon>
                                     </button>
                                     <button
                                       class="action-btn delete"
                                       (click)="removeImage(item, $index, 'feedback')"
-                                      title="Delete Image"
                                     >
                                       <ng-icon name="heroTrash"></ng-icon>
                                     </button>
@@ -305,13 +369,9 @@
                         }
                       </div>
                     </div>
-
-                    <!-- SUBMIT -->
-                    <div class="form-right">
-                      <button class="submit-btn full" [disabled]="item.hasFeedback">
-                        {{ item.hasFeedback ? 'Feedback Sent' : 'Submit Feedback' }}
-                      </button>
-                    </div>
+                    <button class="submit-btn full" [disabled]="item.hasFeedback">
+                      {{ item.hasFeedback ? 'Feedback Sent' : 'Submit Feedback' }}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -324,24 +384,21 @@
     <!-- SUMMARY -->
     <div class="section-card summary-card">
       <div class="summary-row">
-        <span>Shipping Address</span>
-        <span class="text-right">{{ order().shipping_address }}</span>
+        <span>Shipping Address</span><span class="text-right">{{ order().shipping_address }}</span>
       </div>
       <div class="summary-row">
-        <span>Recipient</span>
-        <span class="text-right"> {{ order().receiver_name }} · {{ order().receiver_phone }} </span>
+        <span>Recipient</span
+        ><span class="text-right">{{ order().receiver_name }} · {{ order().receiver_phone }}</span>
       </div>
       <div class="summary-row">
-        <span>Shipping Fee</span>
-        <span>
-          {{ order().delivery_price | currency: 'VND' : 'symbol' : '1.0-0' }}
-        </span>
+        <span>Shipping Fee</span
+        ><span>{{ order().delivery_price | currency: 'VND' : 'symbol' : '1.0-0' }}</span>
       </div>
       <div class="summary-row total">
-        <span>Grand Total</span>
-        <span class="total-amount">
-          {{ order().total_amount | currency: 'VND' : 'symbol' : '1.0-0' }}
-        </span>
+        <span>Grand Total</span
+        ><span class="total-amount">{{
+          order().total_amount | currency: 'VND' : 'symbol' : '1.0-0'
+        }}</span>
       </div>
     </div>
   }

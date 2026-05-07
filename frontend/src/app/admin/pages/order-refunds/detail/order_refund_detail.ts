@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GenericFormComponent } from '@admin/components/generic-form/generic-form';
 import { GenericFormField } from '@admin/components/generic-form/model/generic-form.interface';
@@ -47,7 +47,7 @@ export class OrderRefundDetail {
     { key: 'reason', label: 'Reason', type: 'textarea', disabled: true },
     { key: 'status', label: 'Current Status', type: 'text', disabled: true },
     { key: 'staff_code', label: 'Processed By', type: 'text', disabled: true },
-    { key: 'staff_note', label: 'Staff Note', type: 'textarea', disabled: true },
+    { key: 'staff_note', label: 'Staff Note', type: 'textarea' },
     { key: 'evidence_image', label: 'Evidence Image', type: 'image' },
   ]);
 
@@ -61,7 +61,7 @@ export class OrderRefundDetail {
     reason: [{ value: '', disabled: true }],
     status: [{ value: '', disabled: true }],
     staff_code: [{ value: '', disabled: true }],
-    staff_note: [{ value: '', disabled: true }],
+    staff_note: [{ value: '' }, Validators.required],
     evidence_image: [{ value: '', disabled: true }],
   });
 
@@ -99,8 +99,15 @@ export class OrderRefundDetail {
     const id = this.refundId();
     if (!id) return;
 
+    const staffNoteControl = this.form.get('staff_note');
+    if (!staffNoteControl?.value?.trim()) {
+      staffNoteControl?.markAsTouched();
+      toast.error('Please enter a staff note before updating status');
+      return;
+    }
+
     this.updating.set(true);
-    this.refundService.updateStatus(id, status).subscribe({
+    this.refundService.updateStatus(id, status, staffNoteControl.value).subscribe({
       next: () => {
         this.updating.set(false);
         this.selectedStatus.set(status);

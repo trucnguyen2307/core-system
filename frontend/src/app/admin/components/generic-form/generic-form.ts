@@ -11,13 +11,14 @@ import {
 } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, AbstractControl } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { NgIconsModule } from '@ng-icons/core';
 import { GenericFormField } from './model/generic-form.interface';
 import { startWith } from 'rxjs/operators';
 
 @Component({
   selector: 'app-generic-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, NgIconsModule],
   templateUrl: './generic-form.html',
 })
 export class GenericFormComponent<TModel extends Record<string, any> = any> {
@@ -31,6 +32,7 @@ export class GenericFormComponent<TModel extends Record<string, any> = any> {
   loading = input<boolean>(false);
   readonly = input<boolean>(false);
   submitLabel = input<string>('Save');
+  hideSubmit = input<boolean>(false);
 
   submitted = output<TModel>();
   canceled = output<void>();
