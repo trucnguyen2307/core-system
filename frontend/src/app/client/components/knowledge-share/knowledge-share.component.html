@@ -17,31 +17,42 @@
 
       <ul class="knowledge-slider-container" #sliderContainer>
         @for (blog of blogs(); track blog.id) {
-          <li class="knowledge-slider-item">
-            <div class="img-por">
-              <img [src]="getImageUrl(blog)" [alt]="blog.name" />
+          <li class="knowledge-slider-item rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
+            <div class="img-por rounded-t-xl overflow-hidden">
+              <img [src]="getImageUrl(blog)" [alt]="blog.title" class="w-full object-cover" />
             </div>
-            <article>
-              <div class="date">
-                <span class="huge">{{ getDay(blog) }}</span>
-                <span>{{ getMonth(blog) }}</span>
+
+            <article class="p-4 bg-white rounded-b-xl">
+              <div class="date flex flex-col items-center justify-center bg-gray-100 rounded-lg p-2 min-w-[60px]">
+                <span class="huge leading-none">{{ getDay(blog) }}</span>
+                <span class="text-xs uppercase tracking-wider">{{ getMonth(blog) }}</span>
               </div>
-              <div class="com-sec">
-                <span>
+
+              <div class="com-sec mt-4">
+                <span class="text-xs text-gray-500 uppercase tracking-widest">
                   By:
-                  <strong><a href="#." (click)="$event.preventDefault()">{{ getAuthorName(blog) }}</a></strong>
+                  <strong>
+                    <a href="#." (click)="$event.preventDefault()" class="text-black hover:text-gray-600">
+                      {{ getAuthorName(blog) }}
+                    </a>
+                  </strong>
                 </span>
               </div>
+
               <div class="clearfix"></div>
-              <a [routerLink]="['/articles', blog.id]" class="b-tittle">{{ blog.name }}</a>
-              <p>
+
+              <a href="#." class="b-tittle block mt-3 text-lg font-bold hover:text-gray-700 transition-colors" (click)="$event.preventDefault()">
+                {{ blog.title }}
+              </a>
+
+              <p class="mt-2 text-sm leading-relaxed text-gray-600">
                 {{ blog.description }}
-                <a [routerLink]="['/articles', blog.id]">Read more</a>
+                <a href="#." class="text-black font-bold underline ml-1 hover:no-underline" (click)="$event.preventDefault()">Read more</a>
               </p>
             </article>
           </li>
         } @empty {
-          <li class="knowledge-slider-empty text-center py-5">
+          <li class="knowledge-slider-empty text-center py-5 w-full">
             <p>{{ isLoading() ? 'Loading knowledge share...' : 'No blog posts available.' }}</p>
           </li>
         }

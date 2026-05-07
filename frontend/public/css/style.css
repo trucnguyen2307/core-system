@@ -8,21 +8,21 @@
 -------------------------------------------------------------------*/
 
 /*------------------------------------------------------------------
-body 
+body
  + WRAP
  + HEADER
  + NAVIGATION
  + BANNER
  + SERVICES
  + OUR FEATURED FOUNDERS
- + BLOG UPDATES 
+ + BLOG UPDATES
  + APPOINMENT
  + NEWS FROM BLOG
  + PARTNERS / CLIENTS
  + FOOTER
  + SOCIAL ICONS
  + MEGA MENU
- + 3 MENU LEVEL 
+ + 3 MENU LEVEL
 -------------------------------------------------------------------*/
 /*=======================================================
       IMPORT FILE
@@ -230,7 +230,7 @@ a:hover, a:focus {
     background: #2d3a4b;
     position: relative;
     z-index: 1;
-    transition: all 0.2s ease-in-out !important; 
+    transition: all 0.2s ease-in-out !important;
 }
 
 .btn:hover {
@@ -1668,8 +1668,13 @@ header .is-sticky .sticky .user-basket .dropdown-menu {
 	position: relative;
 }
 .arrival-block .nav li a.active {
-	border-bottom: 1px solid #ffe115;
-	color: #ffe115;
+    border: 2px solid #ffe115; /* Viền dày hơn tí cho rõ */
+    color: #000;
+    border-radius: 12px;       /* Bo góc 12px */
+    padding: 8px 20px;
+    font-weight: 700;
+    background-color: transparent;
+    transition: all 0.3s ease;
 }
 .arrival-block.item-col-3 .item {
 	width: 33.33333%;
@@ -2470,9 +2475,11 @@ header .is-sticky .sticky .user-basket .dropdown-menu {
 	background: #2d3a4b;
 }
 .shop-detail .price small {
-	font-size: 12px;
-	display: inline-block;
-	vertical-align: top;
+    font-size: 10px;
+    display: inline-block;
+    vertical-align: baseline;
+    padding-left: 10px;
+    font-weight: bolder;
 }
 .shop-detail .item-owner {
 	margin: 30px 0;
@@ -4226,7 +4233,7 @@ input[type=number] {
 	padding: 30px;
 	padding-top: 20px;
 	padding-bottom: 10px;
-	margin-bottom: 30px;
+	/* margin-bottom: 30px; */
 }
 .knowledge-share .img-por img {
 	max-width: 100%;
@@ -4620,7 +4627,7 @@ input[type=number] {
 }
 .small-about .news-letter {
 	padding: 0 100px;
-	border-radius: 4px;
+	border-radius: 12px;
 }
 .small-about span {
 	display: inline-block;
@@ -4810,12 +4817,12 @@ footer li {
 	list-style: none;
 }
 footer li a {
-	font-size: 14px;
-	color: #999999;
-	line-height: 26px;
-	display: inline-block;
-	width: 100%;
-	letter-spacing: 0px;
+    font-size: 15px;
+    color: #999999;
+    line-height: 40px;
+    display: inline-block;
+    width: 100%;
+    letter-spacing: 0px;
 }
 footer .two-half li {
 	width: 50%;
@@ -5200,8 +5207,8 @@ footer .subscribe input {
 	-webkit-transform: scale3d(1.1, 1.1, 1);
 	transform: scale3d(1.1, 1.1, 1);
 }
-/* -------------------------------- 
-	Main Components 
+/* --------------------------------
+	Main Components
 -------------------------------- */
 main {
 	position: relative;
@@ -6134,4 +6141,13 @@ main {
 	background-color: #000;
 	opacity: 1;
 	color: #fff;
+}
+i.text-m {
+    padding-right: 15px;
+}
+i.icon-user, i.icon-user-following, i.icon-basket, i.icon-check, i.icon-logout {
+    padding-right: 15px;
+}
+.item.grid-view {
+    border-radius: 12px !important;
 }

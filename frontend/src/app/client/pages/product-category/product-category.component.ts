@@ -27,6 +27,7 @@ import { PaginatedResponse } from '@models/pagination-model';
     PaginationComponent,
     FormsModule,
   ],
+  styleUrl: './product-category.component.css',
 })
 export class ProductCategoryComponent implements OnInit {
   productList = signal<Product[]>([]);

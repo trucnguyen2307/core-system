@@ -13,10 +13,11 @@
 <div id="content">
   <section *ngIf="aboutArticle() as about" class="about-story-section padding-top-100 padding-bottom-100">
     <div class="container">
-      <div class="about-story-grid" [class.no-image]="!about.image">
-        <div class="about-story-copy">
-          <span class="about-eyebrow">About Us</span>
-          <div class="heading-block about-heading">
+      <div class="row">
+        <!-- Nếu có ảnh thì chia cột 50/50, không có thì chữ chiếm 100% -->
+        <div [class]="about.image ? 'col-xs-12 col-md-6' : 'col-xs-12'">
+          <div class="heading-block">
+            <!-- Đổ Tên bài viết (Ví dụ: A Brief History of the BoShop) -->
             <h2>{{ about.name }}</h2>
           </div>
           <div class="about-rich-text" [innerHTML]="about.description"></div>

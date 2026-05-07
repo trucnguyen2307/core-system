@@ -70,8 +70,8 @@
         </div>
 
         <!-- New Arrival -->
-        <div class="arrival-block">
-          
+     <div class="arrival-block" style="box-shadow: none !important; border: none; background: transparent;">
+
           <ul class="nav nav-tabs" role="tablist">
             @for (cat of categories(); track cat.id) {
               <li class="nav-item">
@@ -81,29 +81,30 @@
                   (click)="selectTab(cat.id); $event.preventDefault()"
                   style="cursor: pointer;"
                 >
-                  {{ cat.name }} 
+                  {{ cat.name }}
                   <!-- <span class="top-tgs" *ngIf="cat.productCount">{{ cat.productCount }}</span> -->
                 </a>
               </li>
             }
           </ul>
 
-          <div class="tab-content" id="arrival-tab">
+          <div class="tab-content" id="arrival-tab" style="box-shadow: none !important; border: none; background: transparent;">
             <div class="tab-pane fade show active" role="tabpanel">
-              <div class="row">
-                
+              <div class="row" style="box-shadow: none !important; border: none;">
+
                 @for (item of tabProducts(); track item.id) {
                   <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                     <app-product-card
                       [product]="item"
                       (quickViewClick)="openQuickView(item)"
-                      style="display: block; width: 100%"
+                      style="display: block; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid #f2f2f2;"
+            >
                     >
                     </app-product-card>
                   </div>
                 } @empty {
                   <div class="col-12 text-center py-5">
-                    <p>Không có sản phẩm nào trong danh mục này!</p>
+                    <p>There are no products in this category!</p>
                   </div>
                 }
 
