@@ -19,8 +19,8 @@ import { UpdatePaymentDto } from './dto/update-payment.dto';
 @Controller('/admin/payments')
 export class PaymentsController extends BaseController<
   Payment,
-  CreatePaymentDto,
-  UpdatePaymentDto,
+  any,
+  any,
   string
 > {
   constructor(private readonly paymentsService: PaymentsService) {
@@ -33,7 +33,7 @@ export class PaymentsController extends BaseController<
 
   @Post()
   @ApiBody({ type: CreatePaymentDto })
-  override async create(@Body() dto: CreatePaymentDto) {
+  override async create(@Body() dto: any) {
     return await this.paymentsService.create(dto);
   }
 

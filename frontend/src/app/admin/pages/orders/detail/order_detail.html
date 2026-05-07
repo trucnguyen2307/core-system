@@ -46,90 +46,74 @@
             }
           </div>
 
-          <div class="relative">
-            <div class="absolute left-0 top-3 bottom-3 w-px bg-gray-100"></div>
-
-            @for (
-              step of [
-                {
-                  label: 'Carrier Assigned',
-                  key: 'Assigned At',
-                  color: '#6366f1',
-                  icon: 'heroUserPlus',
-                },
-                {
-                  label: 'Package Collected',
-                  key: 'Picked At',
-                  color: '#f59e0b',
-                  icon: 'heroCube',
-                },
-                {
-                  label: 'In Transit',
-                  key: 'Shipped At',
-                  color: '#8b5cf6',
-                  icon: 'heroPaperAirplane',
-                },
-                {
-                  label: 'Delivery Confirmed',
-                  key: 'Delivered At',
-                  color: '#10b981',
-                  icon: 'heroCheckBadge',
-                },
-              ];
-              track step.key
-            ) {
+          <div class="flex flex-col mt-2">
+            @for (step of deliveryTimelineSteps; track step.key; let last = $last) {
               @let milestone = getMilestone(delivery.milestones, step.key);
               @let isActive = !!milestone;
+              @let isPending = !isActive && getNextPendingStep(delivery.milestones, delivery.status) === step.key;
+              @let isLastActive = isLastActiveStep(delivery.milestones, step.key, delivery.status);
 
-              <div class="mb-6 ml-6 relative group">
-                <div class="absolute -left-7.25 top-1/2 flex items-center justify-center">
+              <div class="flex items-start gap-4">
+                <!-- Icon + connector -->
+                <div class="flex flex-col items-center shrink-0" style="width:48px">
                   <div
-                    class="w-2.5 h-2.5 rounded-full z-10 transition-colors duration-300"
-                    [style.backgroundColor]="isActive ? step.color : '#e5e7eb'"
-                    [style.boxShadow]="'0 0 0 5px white'"
-                  ></div>
+                    class="w-12 h-12 rounded-full border-2 flex items-center justify-center relative z-10 transition-all duration-500"
+                    [class.icon-pending-admin]="isPending"
+                    [style.--ping-color]="step.color"
+                    [style.borderColor]="isActive || isPending ? step.color + '50' : '#e5e7eb'"
+                    [style.color]="isActive || isPending ? step.color : '#9ca3af'"
+                    [style.backgroundColor]="isActive ? step.color + '0d' : (isPending ? step.color + '08' : 'transparent')"
+                    [style.boxShadow]="isActive ? '0 0 0 4px ' + step.color + '22' : 'none'"
+                  >
+                    <ng-icon [name]="step.icon" size="22"></ng-icon>
+                  </div>
+
+                  @if (!last) {
+                    <div
+                      class="tl-connector"
+                      [class.tl-connector-done]="isActive && !isLastActive"
+                      [class.tl-connector-flowing]="isLastActive"
+                      [class.tl-connector-future]="!isActive && !isLastActive"
+                      [style.--c]="isLastActive ? getNextPendingStepColor(delivery.milestones, delivery.status) : step.color"
+                    ></div>
+                  }
                 </div>
 
-                <div
-                  class="flex items-center justify-between p-6 rounded-2xl border transition-all duration-300 group-hover:bg-gray-50/50"
-                  [style.borderColor]="isActive ? step.color + '30' : '#f3f4f6'"
-                  [style.backgroundColor]="isActive ? 'white' : 'transparent'"
-                  [class.opacity-50]="!isActive"
-                >
-                  <div class="flex items-center gap-5">
-                    <div
-                      class="w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all duration-500"
-                      [style.borderColor]="isActive ? step.color + '50' : '#e5e7eb'"
-                      [style.color]="isActive ? step.color : '#9ca3af'"
-                      [style.backgroundColor]="isActive ? step.color + '05' : 'transparent'"
-                    >
-                      <ng-icon [name]="step.icon" size="22"></ng-icon>
-                    </div>
-
+                <!-- Card -->
+                <div class="flex-1 mb-4" [class.mb-0]="last">
+                  <div
+                    class="flex items-center justify-between p-5 rounded-2xl border transition-all duration-300 hover:bg-gray-50/50"
+                    [style.borderColor]="isActive ? step.color + '30' : (isPending ? step.color + '20' : '#f3f4f6')"
+                    [style.backgroundColor]="isActive ? 'white' : 'transparent'"
+                    [class.opacity-40]="!isActive && !isPending"
+                  >
                     <div>
                       <h4
                         class="text-sm font-semibold tracking-wide"
-                        [style.color]="isActive ? '#111827' : '#9ca3af'"
+                        [style.color]="isActive ? '#111827' : (isPending ? step.color : '#9ca3af')"
                       >
                         {{ step.label }}
                       </h4>
-                      <p class="text-sm text-gray-500 font-medium">
-                        {{ isActive ? 'Milestone reached' : 'Pending' }}
+                      <p
+                        class="text-sm font-medium mt-0.5"
+                        [style.color]="isActive ? '#6b7280' : (isPending ? step.color : '#d1d5db')"
+                      >
+                        {{ isActive ? 'Milestone reached' : (isPending ? 'In progress...' : 'Pending') }}
                       </p>
                     </div>
-                  </div>
 
-                  <div class="text-right">
-                    @if (isActive) {
-                      <p class="text-sm font-semibold text-gray-800">
-                        {{ milestone.time | date: 'HH:mm' }}
-                      </p>
-                      <p class="text- text-gray-600 font-medium">
-                        {{ milestone.time | date: 'MMM dd, yyyy' }}
-                      </p>
-                    } @else {
-                      <span class="text- text-gray-300">-- : --</span>
-                    }
+                    <div class="text-right">
+                      @if (isActive) {
+                        <p class="text-sm font-semibold text-gray-800">
+                          {{ milestone.time | date: 'HH:mm' }}
+                        </p>
+                        <p class="text-sm text-gray-600 font-medium">
+                          {{ milestone.time | date: 'MMM dd, yyyy' }}
+                        </p>
+                      } @else {
+                        <span class="text-sm text-gray-300">-- : --</span>
+                      }
+                    </div>
                   </div>
                 </div>
               </div>

@@ -17,6 +17,78 @@ import { SocketEvents } from '@core/socket/socket.type';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, GenericFormComponent, NgIconsModule],
   templateUrl: './order_detail.html',
+  styles: [
+    `
+      .icon-pending-admin {
+        position: relative;
+      }
+      .icon-pending-admin::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+        border-radius: 50%;
+        background: var(--ping-color, #6366f1);
+        opacity: 0.25;
+        animation: admin-icon-ping 1.6s ease-out infinite;
+      }
+      @keyframes admin-icon-ping {
+        0% {
+          transform: scale(1);
+          opacity: 0.25;
+        }
+        70%,
+        100% {
+          transform: scale(1.55);
+          opacity: 0;
+        }
+      }
+      .tl-connector {
+        width: 2px;
+        flex: 1;
+        min-height: 40px;
+        margin: 3px 0;
+      }
+      .tl-connector-done {
+        background: var(--c, #10b981);
+        border-radius: 9999px;
+      }
+      .tl-connector-future {
+        background-image: repeating-linear-gradient(
+          to bottom,
+          #cbd5e1 0px,
+          #cbd5e1 4px,
+          transparent 4px,
+          transparent 9px
+        );
+      }
+      .tl-connector-flowing {
+        background-image: repeating-linear-gradient(
+          to bottom,
+          var(--c, #6366f1) 0px,
+          var(--c, #6366f1) 5px,
+          transparent 5px,
+          transparent 11px
+        );
+        background-size: 2px 22px;
+        animation: admin-connector-flow 0.65s linear infinite;
+        mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 40%, black 100%);
+        -webkit-mask-image: linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(0, 0, 0, 0.45) 40%,
+          black 100%
+        );
+      }
+      @keyframes admin-connector-flow {
+        from {
+          background-position: 0 0;
+        }
+        to {
+          background-position: 0 22px;
+        }
+      }
+    `,
+  ],
 })
 export class OrderDetail implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -210,8 +282,37 @@ export class OrderDetail implements OnInit, OnDestroy {
     return control ? control.get('product')?.value : null;
   }
 
+  readonly deliveryTimelineSteps = [
+    { label: 'Carrier Assigned', key: 'Assigned At', color: '#6366f1', icon: 'heroUserPlus' },
+    { label: 'Package Collected', key: 'Picked At', color: '#f59e0b', icon: 'heroCube' },
+    { label: 'In Transit', key: 'Shipped At', color: '#8b5cf6', icon: 'heroPaperAirplane' },
+    { label: 'Delivery Confirmed', key: 'Delivered At', color: '#10b981', icon: 'heroCheckBadge' },
+  ];
+
   getMilestone(milestones: any[], label: string) {
     return milestones.find((m) => m.label === label);
+  }
+
+  getNextPendingStep(milestones: any[], deliveryStatus: string): string | null {
+    if (deliveryStatus === 'DELIVERED' || deliveryStatus === 'FAILED') return null;
+    const done = new Set(milestones.map((m: any) => m.label));
+    return this.deliveryTimelineSteps.find((s) => !done.has(s.key))?.key ?? null;
+  }
+
+  isLastActiveStep(milestones: any[], stepKey: string, deliveryStatus: string): boolean {
+    if (deliveryStatus === 'DELIVERED' || deliveryStatus === 'FAILED') return false;
+    const done = new Set(milestones.map((m: any) => m.label));
+    let lastDone: string | null = null;
+    for (const s of this.deliveryTimelineSteps) {
+      if (done.has(s.key)) lastDone = s.key;
+      else break;
+    }
+    return lastDone === stepKey;
+  }
+
+  getNextPendingStepColor(milestones: any[], deliveryStatus: string): string {
+    const key = this.getNextPendingStep(milestones, deliveryStatus);
+    return this.deliveryTimelineSteps.find((s) => s.key === key)?.color ?? '#6366f1';
   }
 
   private loadOrderData(id: string) {

@@ -15,6 +15,7 @@ import { Delivery } from '../deliveries/deliveries.entity';
 import { OrderRefund } from '../order-refunds/order-refund.entity';
 import { DeliveryMethod } from '../delivery-methods/delivery-method.entity';
 import { PaymentMethod } from '../payment-methods/payment-methods.entity';
+import { Payment } from '../payment/payment.entity';
 
 @Entity('orders')
 export class Order {
@@ -92,6 +93,9 @@ export class Order {
 
   @OneToMany(() => OrderRefund, (refund) => refund.order)
   refunds: OrderRefund[];
+
+  @OneToMany(() => Payment, (payment) => payment.order)
+  payments: Payment[];
 
   @CreateDateColumn()
   createdAt: Date;

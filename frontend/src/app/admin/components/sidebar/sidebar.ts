@@ -83,10 +83,29 @@ export class SidebarComponent {
       ],
     },
     {
-      icon: 'heroChartBar',
-      label: 'Payment History',
-      route: '/admin/payment-history',
-      module: 'payment-history',
+      icon: 'heroCreditCard',
+      label: 'Payments',
+      module: 'payments-parent',
+      children: [
+        {
+          icon: 'heroReceiptPercent',
+          label: 'Payment History',
+          route: '/admin/payment-history',
+          module: 'payment-history',
+        },
+        {
+          icon: 'heroArrowPathRoundedSquare',
+          label: 'Payment Refunds',
+          route: '/admin/payment-refunds',
+          module: 'paymentrefunds',
+        },
+        {
+          icon: 'heroCog6Tooth',
+          label: 'Payment Methods',
+          route: '/admin/payment-methods',
+          module: 'paymentmethods',
+        },
+      ],
     },
   ];
 
