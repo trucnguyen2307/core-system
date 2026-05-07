@@ -59,3 +59,9 @@ export interface OrderResult {
   payment_method?: PaymentMethod;
   delivery_method?: DeliveryMethod;
 }
+
+export interface CheckoutResponse {
+  pending: boolean;
+  order?: OrderResult;
+  message?: string;
+}

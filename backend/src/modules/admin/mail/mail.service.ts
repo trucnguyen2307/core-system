@@ -4,6 +4,8 @@ import { ConfigService } from '@nestjs/config';
 import { MailConfig } from 'src/config/mail.config';
 import { getOtpTemplate } from './templates/otp.template';
 import { getPasswordResetTemplate } from './templates/reset-password.template';
+import { getOrderConfirmationTemplate } from './templates/order-confirmation.template';
+import { getPaymentOtpTemplate } from './templates/payment-otp.template';
 
 @Injectable()
 export class MailService implements OnModuleInit {
@@ -71,6 +73,26 @@ export class MailService implements OnModuleInit {
     return this.transporter.sendMail({
       from: `"BoShop" <${mail.from}>`,
       ...options,
+    });
+  }
+
+  async sendPaymentOtpEmail(to: string, otp: string) {
+    const mail = this.configService.get<MailConfig>('mail');
+    return this.transporter.sendMail({
+      from: `"BoShop" <${mail.from}>`,
+      to,
+      subject: '[BoShop] Mã xác nhận thanh toán',
+      html: getPaymentOtpTemplate(otp),
+    });
+  }
+
+  async sendOrderConfirmationEmail(to: string, order: Parameters<typeof getOrderConfirmationTemplate>[0]) {
+    const mail = this.configService.get<MailConfig>('mail');
+    return this.transporter.sendMail({
+      from: `"BoShop" <${mail.from}>`,
+      to,
+      subject: `[BoShop] Đặt hàng thành công - Mã đơn ${order.order_code}`,
+      html: getOrderConfirmationTemplate(order),
     });
   }
 }
