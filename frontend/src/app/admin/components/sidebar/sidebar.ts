@@ -10,6 +10,7 @@ interface MenuItem {
   label: string;
   route?: string;
   module: string;
+  requiredModules?: string[];
   children?: MenuItem[];
 }
 
@@ -113,6 +114,13 @@ export class SidebarComponent {
         },
       ],
     },
+    {
+      icon: 'heroChartBarSquare',
+      label: 'Financial Report',
+      route: '/admin/financial-report',
+      module: 'financial-report',
+      requiredModules: ['payments', 'paymentrefunds', 'paymentmethod'],
+    },
   ];
 
   constructor() {
@@ -149,6 +157,10 @@ export class SidebarComponent {
           };
         }
         return null;
+      }
+
+      if (item.requiredModules) {
+        return item.requiredModules.every((m) => hasPermission(m)) ? item : null;
       }
 
       return hasPermission(item.module) ? item : null;

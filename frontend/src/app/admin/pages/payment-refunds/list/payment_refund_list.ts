@@ -51,7 +51,7 @@ export class PaymentRefundList {
       label: 'Order Code',
       type: 'badge',
       align: 'center',
-      value: (row) => row.orderRefund?.orderItem?.order?.order_code || '-',
+      value: (row) => row.orderRefund?.order?.order_code || '-',
     },
     {
       key: 'payment_method',

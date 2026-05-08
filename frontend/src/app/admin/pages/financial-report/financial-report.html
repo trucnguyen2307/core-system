@@ -1,0 +1,328 @@
+<div class="min-h-screen bg-gray-50/60 p-6 space-y-5">
+  <!-- Header -->
+  <div class="flex items-end justify-between">
+    <div>
+      <p class="text-[10px] font-semibold tracking-[0.3em] text-gray-400 uppercase mb-1">
+        Overview
+      </p>
+      <h1 class="text-xl font-bold tracking-tight text-gray-900">Financial Report</h1>
+      <p class="text-sm text-gray-400 mt-0.5">Payment transactions and refund summary</p>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="flex items-center justify-center h-64">
+      <div class="flex flex-col items-center gap-3">
+        <div
+          class="w-10 h-10 border-2 border-gray-900 border-t-transparent rounded-full animate-spin"
+        ></div>
+        <p class="text-xs text-gray-400 tracking-widest uppercase">Loading...</p>
+      </div>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="flex items-center justify-center h-64">
+      <p class="text-sm text-gray-400">{{ error() }}</p>
+    </div>
+  }
+
+  @if (!loading() && !error() && stats(); as data) {
+    <div class="space-y-5">
+      <!-- Row 1: 3 primary cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Net Revenue -->
+        <div class="relative overflow-hidden bg-gray-900 rounded-2xl p-5">
+          <div class="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-white/5"></div>
+          <div class="absolute -right-1 -bottom-6 w-16 h-16 rounded-full bg-white/5"></div>
+          <p class="text-[10px] font-semibold tracking-widest text-gray-400 uppercase mb-4">
+            Net Revenue
+          </p>
+          <p class="text-2xl font-bold text-white leading-none">
+            {{ vnd(data.summary.netRevenue) }}
+          </p>
+          <p class="text-[11px] text-gray-500 mt-2">
+            After {{ data.summary.refundCount }} completed refunds
+          </p>
+          <div class="mt-4 pt-4 border-t border-white/10 flex items-center gap-1.5">
+            <ng-icon name="heroBanknotes" class="text-gray-400 text-sm"></ng-icon>
+            <span class="text-[11px] text-gray-400"
+              >{{ data.summary.transactionCount }} transactions</span
+            >
+          </div>
+        </div>
+
+        <!-- Total Revenue — blue accent -->
+        <div class="bg-white border border-gray-100 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <p class="text-[10px] font-semibold tracking-widest text-gray-400 uppercase">
+              Total Revenue
+            </p>
+            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center">
+              <ng-icon name="heroArrowTrendingUp" class="text-blue-500 text-2xl"></ng-icon>
+            </div>
+          </div>
+          <p class="text-xl font-bold text-gray-900 leading-none">
+            {{ vnd(data.summary.totalRevenue) }}
+          </p>
+          <div class="mt-4 pt-4 border-t border-gray-50 grid grid-cols-2 gap-3">
+            <div>
+              <p class="text-[10px] text-gray-400 mb-0.5">Products</p>
+              <p class="text-xs font-semibold text-blue-600">
+                {{ vnd(data.summary.productRevenue) }}
+              </p>
+            </div>
+            <div>
+              <p class="text-[10px] text-gray-400 mb-0.5">Shipping</p>
+              <p class="text-xs font-semibold text-violet-600">
+                {{ vnd(data.summary.deliveryRevenue) }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Refunded — rose accent -->
+        <div class="bg-white border border-gray-100 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <p class="text-[10px] font-semibold tracking-widest text-gray-400 uppercase">
+              Total Refunded
+            </p>
+            <div class="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center">
+              <ng-icon name="heroArrowPathRoundedSquare" class="text-rose-500 text-2xl"></ng-icon>
+            </div>
+          </div>
+          <p class="text-xl font-bold text-gray-900 leading-none">
+            {{ vnd(data.summary.totalRefunded) }}
+          </p>
+          <div class="mt-4 pt-4 border-t border-gray-50 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] text-gray-400 mb-0.5">Refund rate</p>
+              <p class="text-xs font-semibold text-rose-600">
+                {{
+                  data.summary.totalRevenue > 0
+                    ? ((data.summary.totalRefunded / data.summary.totalRevenue) * 100).toFixed(1)
+                    : '0.0'
+                }}%
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] text-gray-400 mb-0.5">Pending</p>
+              <p class="text-xs font-semibold text-amber-600">
+                {{ vnd(data.summary.pendingRefundAmount) }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: secondary breakdown cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white border border-gray-100 rounded-xl p-4">
+          <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center mb-3">
+            <ng-icon name="heroArchiveBox" class="text-blue-500 text-base"></ng-icon>
+          </div>
+          <p class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Product Sales</p>
+          <p class="text-sm font-semibold text-gray-900">{{ vnd(data.summary.productRevenue) }}</p>
+        </div>
+        <div class="bg-white border border-gray-100 rounded-xl p-4">
+          <div class="w-10 h-10 rounded-lg bg-violet-50 flex items-center justify-center mb-3">
+            <ng-icon name="heroTruck" class="text-violet-500 text-base"></ng-icon>
+          </div>
+          <p class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Shipping Fees</p>
+          <p class="text-sm font-semibold text-gray-900">{{ vnd(data.summary.deliveryRevenue) }}</p>
+        </div>
+        <div class="bg-white border border-gray-100 rounded-xl p-4">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center mb-3">
+            <ng-icon name="heroCheck" class="text-emerald-500 text-base"></ng-icon>
+          </div>
+          <p class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Transactions</p>
+          <p class="text-sm font-semibold text-gray-900">{{ data.summary.transactionCount }}</p>
+        </div>
+        <div class="bg-white border border-gray-100 rounded-xl p-4">
+          <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center mb-3">
+            <ng-icon name="heroClock" class="text-amber-500 text-base"></ng-icon>
+          </div>
+          <p class="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Pending Refund</p>
+          <p class="text-sm font-semibold text-gray-900">
+            {{ vnd(data.summary.pendingRefundAmount) }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="bg-white border border-gray-100 rounded-2xl p-6">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <h2 class="text-sm font-semibold text-gray-900">Revenue Breakdown</h2>
+            <p class="text-[11px] text-gray-400 mt-0.5">
+              Product revenue, shipping fees and refunds
+            </p>
+          </div>
+          <div class="flex bg-gray-50 border border-gray-100 p-0.5 rounded-lg">
+            <button
+              (click)="switchPeriod('month')"
+              [class.bg-white]="period() === 'month'"
+              [class.shadow-sm]="period() === 'month'"
+              [class.text-gray-900]="period() === 'month'"
+              [class.text-gray-400]="period() !== 'month'"
+              class="px-3 py-1.5 text-[11px] font-semibold rounded-md transition-all"
+            >
+              Monthly
+            </button>
+            <button
+              (click)="switchPeriod('year')"
+              [class.bg-white]="period() === 'year'"
+              [class.shadow-sm]="period() === 'year'"
+              [class.text-gray-900]="period() === 'year'"
+              [class.text-gray-400]="period() !== 'year'"
+              class="px-3 py-1.5 text-[11px] font-semibold rounded-md transition-all"
+            >
+              Yearly
+            </button>
+          </div>
+        </div>
+        <div class="h-60">
+          <canvas
+            baseChart
+            [data]="lineChartData"
+            [options]="lineChartOptions"
+            [type]="'line'"
+          ></canvas>
+        </div>
+      </div>
+
+      <!-- Bottom Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Payment Method Breakdown -->
+        <div class="lg:col-span-2 bg-white border border-gray-100 rounded-2xl p-6">
+          <h2 class="text-sm font-semibold text-gray-900 mb-1">Payment Methods</h2>
+          <p class="text-[11px] text-gray-400 mb-5">Revenue breakdown by payment channel</p>
+
+          @if (data.byPaymentMethod.length === 0) {
+            <div class="py-8 text-center">
+              <p class="text-xs text-gray-300 uppercase tracking-widest">No data available</p>
+            </div>
+          }
+
+          <div class="space-y-5">
+            @for (item of data.byPaymentMethod; track item.methodCode) {
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-9 h-9 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center shrink-0"
+                >
+                  <ng-icon
+                    [name]="
+                      item.methodCode.toUpperCase() === 'PAYPAL' ? 'heroGlobeAlt' : 'heroCreditCard'
+                    "
+                    class="text-gray-600 text-sm"
+                  ></ng-icon>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-semibold text-gray-700">{{ item.methodName }}</span>
+                    <span class="text-xs font-semibold text-gray-900 tabular-nums">{{
+                      vnd(item.total)
+                    }}</span>
+                  </div>
+                  <div class="w-full h-1 bg-gray-100 rounded-full overflow-hidden">
+                    <div
+                      class="h-full bg-blue-500 rounded-full transition-all duration-700"
+                      [style.width.%]="getMethodShare(item)"
+                    ></div>
+                  </div>
+                  <div class="flex items-center justify-between mt-1">
+                    <span class="text-[10px] text-gray-400">{{ item.count }} transactions</span>
+                    <span class="text-[10px] text-gray-400">{{ getMethodShare(item) }}%</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Payment Status -->
+          <div class="mt-6 pt-5 border-t border-gray-50">
+            <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 mb-3">
+              Payment Status
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              @for (s of data.paymentByStatus; track s.status) {
+                <div class="flex items-center justify-between px-3 py-2.5 bg-gray-50 rounded-xl">
+                  <span
+                    [ngClass]="paymentStatusConfig[s.status]?.cls || 'bg-gray-100 text-gray-600'"
+                    class="text-[10px] font-semibold px-2 py-0.5 rounded-md"
+                    >{{ paymentStatusConfig[s.status]?.label || s.status }}</span
+                  >
+                  <div class="text-right">
+                    <p class="text-xs font-semibold text-gray-900">{{ s.count }}</p>
+                    <p class="text-[10px] text-gray-400">{{ vnd(s.total) }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Refund Status -->
+        <div class="bg-white border border-gray-100 rounded-2xl p-6">
+          <h2 class="text-sm font-semibold text-gray-900 mb-1">Refund Status</h2>
+          <p class="text-[11px] text-gray-400 mb-5">Breakdown by refund stage</p>
+
+          @if (data.refundByStatus.length === 0) {
+            <div class="py-8 text-center">
+              <p class="text-xs text-gray-300 uppercase tracking-widest">No refunds yet</p>
+            </div>
+          }
+
+          <div class="space-y-2.5">
+            @for (r of data.refundByStatus; track r.status) {
+              <div
+                class="p-3.5 border border-gray-100 rounded-xl hover:border-gray-200 transition-colors"
+              >
+                <div class="flex items-center justify-between mb-1.5">
+                  <span
+                    [ngClass]="refundStatusConfig[r.status]?.cls || 'bg-gray-100 text-gray-600'"
+                    class="text-[10px] font-semibold px-2 py-0.5 rounded-md"
+                    >{{ refundStatusConfig[r.status]?.label || r.status }}</span
+                  >
+                  <span class="text-[11px] font-semibold text-gray-900">{{ r.count }} refunds</span>
+                </div>
+                <p class="text-sm font-semibold text-gray-900">{{ vnd(r.total) }}</p>
+              </div>
+            }
+          </div>
+
+          <!-- Refund rate bar -->
+          <div class="mt-5 pt-5 border-t border-gray-50">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">
+                Refund Rate
+              </p>
+              <p class="text-xs font-semibold text-rose-500">
+                {{
+                  data.summary.totalRevenue > 0
+                    ? ((data.summary.totalRefunded / data.summary.totalRevenue) * 100).toFixed(1)
+                    : '0.0'
+                }}%
+              </p>
+            </div>
+            <div class="w-full h-1 bg-gray-100 rounded-full overflow-hidden">
+              <div
+                class="h-full bg-rose-400 rounded-full transition-all"
+                [style.width.%]="
+                  data.summary.totalRevenue > 0
+                    ? (data.summary.totalRefunded / data.summary.totalRevenue) * 100
+                    : 0
+                "
+              ></div>
+            </div>
+            <p class="text-[10px] text-gray-400 mt-1.5">
+              {{ vnd(data.summary.totalRefunded) }} / {{ vnd(data.summary.totalRevenue) }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

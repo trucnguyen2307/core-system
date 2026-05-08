@@ -89,6 +89,13 @@ export const ADMIN_ROUTES: Routes = [
         path: 'articles',
         loadChildren: () => import('./pages/articles/article.routes').then((m) => m.ARTICLE_ROUTES),
       },
+      {
+        path: 'financial-report',
+        loadChildren: () =>
+          import('./pages/financial-report/financial-report.routes').then(
+            (m) => m.FINANCIAL_REPORT_ROUTES,
+          ),
+      },
     ],
   },
 ];

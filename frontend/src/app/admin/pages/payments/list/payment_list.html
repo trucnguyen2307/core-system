@@ -3,11 +3,11 @@
   [columns]="columns"
   [fetch]="fetchPayments"
   [enabledActions]="['edit']"
-  [filterConfigs]="paymentFilters()"
+  [filterConfigs]="filters()"
   [statusOptions]="statusOptions"
   [showAdd]="false"
   title="Payment History"
   subtitle="Manage and monitor all transaction records"
-  searchPlaceholder="Search by Order Code or Transaction Code..."
+  searchPlaceholder="Search by Transaction Code..."
   (actionClick)="handleTableAction($event)"
 />

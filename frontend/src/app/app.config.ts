@@ -70,6 +70,8 @@ import {
   heroBanknotes,
   heroArrowPathRoundedSquare,
   heroReceiptPercent,
+  heroClock,
+  heroChartBarSquare,
 } from '@ng-icons/heroicons/outline';
 import { SocketIoModule } from 'ngx-socket-io';
 import { socketConfig } from '@core/socket/socket.config';
@@ -136,6 +138,8 @@ export const appConfig: ApplicationConfig = {
       heroBanknotes,
       heroArrowPathRoundedSquare,
       heroReceiptPercent,
+      heroClock,
+      heroChartBarSquare
     }),
 
     provideCharts(withDefaultRegisterables()),

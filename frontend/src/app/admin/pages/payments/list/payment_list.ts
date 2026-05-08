@@ -26,10 +26,15 @@ export class PaymentComponent {
 
   readonly statusOptions = Object.values(PaymentStatus);
 
-  readonly paymentFilters = signal<TableFilterOption[]>([
+  readonly filters = signal<TableFilterOption[]>([
     {
       key: 'payment_method_id',
       label: 'Payment Method',
+      options: [],
+    },
+    {
+      key: 'order_id',
+      label: 'Order Code',
       options: [],
     },
   ]);
@@ -101,38 +106,59 @@ export class PaymentComponent {
   fetchPayments = (params: any): Observable<PaginatedResponse<Payment>> =>
     this.service.paginate(params).pipe(
       tap((res) => {
-        if (res.data) {
-          const methodMap = new Map<number, { label: string; value: any }>();
+        if (!res.data) return;
 
-          res.data.forEach((payment) => {
-            if (payment.payment_method) {
-              methodMap.set(payment.payment_method.id, {
-                label: payment.payment_method.code,
-                value: payment.payment_method.id,
-              });
+        const methodMap = new Map<number, { label: string; value: any }>();
+        const orderMap = new Map<string, { label: string; value: any }>();
+
+        res.data.forEach((payment) => {
+          if (payment.payment_method) {
+            methodMap.set(payment.payment_method.id, {
+              label: payment.payment_method.code,
+              value: payment.payment_method.id,
+            });
+          }
+
+          if (payment.order) {
+            orderMap.set(payment.order.id, {
+              label: payment.order.order_code,
+              value: payment.order.id,
+            });
+          }
+        });
+
+        const methodOptions = Array.from(methodMap.values());
+        const orderOptions = Array.from(orderMap.values());
+
+        this.filters.update((filters) =>
+          filters.map((f) => {
+            if (f.key === 'payment_method_id') {
+              return {
+                ...f,
+                options: [
+                  ...f.options,
+                  ...methodOptions.filter(
+                    (newOpt) => !f.options.some((e) => e.value === newOpt.value),
+                  ),
+                ],
+              };
             }
-          });
 
-          const methodOptions = Array.from(methodMap.values());
+            if (f.key === 'order_id') {
+              return {
+                ...f,
+                options: [
+                  ...f.options,
+                  ...orderOptions.filter(
+                    (newOpt) => !f.options.some((e) => e.value === newOpt.value),
+                  ),
+                ],
+              };
+            }
 
-          this.paymentFilters.update((filters) =>
-            filters.map((f) => {
-              if (f.key === 'payment_method_id') {
-                return {
-                  ...f,
-                  options: [
-                    ...f.options,
-                    ...methodOptions.filter(
-                      (newOpt) => !f.options.some((e) => e.value === newOpt.value),
-                    ),
-                  ],
-                };
-              }
-
-              return f;
-            }),
-          );
-        }
+            return f;
+          }),
+        );
       }),
     );
 

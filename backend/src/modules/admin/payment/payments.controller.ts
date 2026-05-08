@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Post,
   Put,
   Param,
@@ -13,6 +14,7 @@ import { Payment } from './payment.entity';
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { UpdatePaymentDto } from './dto/update-payment.dto';
 import { FindManyOptions, FindOneOptions } from 'typeorm';
+import { Permissions } from 'src/common/decorators/permission.decorator';
 
 @ApiTags('Payments')
 @ApiBearerAuth()
@@ -29,7 +31,7 @@ export class PaymentsController extends BaseController<
   }
 
   protected override getSearchFields(): (keyof Payment)[] {
-    return ['order_id', 'transaction_code'];
+    return ['transaction_code'];
   }
 
   protected override getFindAllOptions(): FindManyOptions<Payment> {
@@ -49,5 +51,11 @@ export class PaymentsController extends BaseController<
         order: true,
       },
     };
+  }
+
+  @Permissions('LIST')
+  @Get('stats')
+  async getFinancialStats() {
+    return this.paymentsService.getFinancialStats();
   }
 }

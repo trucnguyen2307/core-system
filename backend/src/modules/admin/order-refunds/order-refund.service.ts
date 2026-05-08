@@ -67,8 +67,13 @@ export class OrderRefundService extends BaseService<OrderRefund> {
           where: { order_id: refund.order_id, status: PaymentStatus.SUCCESS },
         });
 
+        if (!payment)
+          throw new BadRequestException(
+            'No successful payment found for this order. Cannot create payment refund.',
+          );
+
         const paymentRefund = queryRunner.manager.create(PaymentRefund, {
-          payment_id: payment?.id ?? null,
+          payment_id: payment.id,
           order_refund_id: refund.id,
           amount: refund.refund_amount,
           status: RefundStatus.PENDING,
