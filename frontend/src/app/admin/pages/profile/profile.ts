@@ -25,6 +25,7 @@ export class ProfileComponent {
     name: '',
     email: '',
     role_name: '',
+    avatar: null as File | string | null,
     currentPassword: '',
     password: '',
     confirmPassword: '',
@@ -34,6 +35,11 @@ export class ProfileComponent {
     const isAdmin = this.userType() === 'admin';
 
     return [
+      {
+        key: 'avatar',
+        label: 'Profile Photo',
+        type: 'image',
+      },
       {
         key: 'name',
         label: 'Full Name',
@@ -78,6 +84,7 @@ export class ProfileComponent {
   });
 
   form = this.fb.group({
+    avatar: [null as File | string | null],
     name: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     role_name: [{ value: '', disabled: true }],
@@ -97,6 +104,7 @@ export class ProfileComponent {
         const data = res?.user || res;
 
         this.form.patchValue({
+          avatar: data.avatar ?? null,
           name: data.name ?? '',
           email: data.email ?? '',
           role_name: data.role?.name ?? 'Member',
@@ -126,29 +134,28 @@ export class ProfileComponent {
     }
 
     delete finalPayload.role_name;
+    delete finalPayload.email;
 
-    // this.authService.updateMe('/admin/auth/me', finalPayload).subscribe({
-    //   next: () => {
-    //     this.loading.set(false);
-    //     Swal.fire('Success', 'Your profile has been updated', 'success');
-
-    //     // Reset password fields
-    //     this.form.patchValue({
-    //       currentPassword: '',
-    //       password: '',
-    //       confirmPassword: '',
-    //     });
-    //   },
-    //   error: (err) => {
-    //     this.loading.set(false);
-    //     const errorMsg = err.error?.message || '';
-    //     if (errorMsg.toLowerCase().includes('current password')) {
-    //       Swal.fire('Error', 'Current password is incorrect', 'error');
-    //     } else {
-    //       Swal.fire('Error', errorMsg || 'Update failed', 'error');
-    //     }
-    //   },
-    // });
+    this.authService.updateAdminProfile(finalPayload).subscribe({
+      next: () => {
+        this.loading.set(false);
+        Swal.fire('Success', 'Your profile has been updated', 'success');
+        this.form.patchValue({
+          currentPassword: '',
+          password: '',
+          confirmPassword: '',
+        });
+      },
+      error: (err) => {
+        this.loading.set(false);
+        const errorMsg = err.error?.message || '';
+        if (errorMsg.toLowerCase().includes('current password')) {
+          Swal.fire('Error', 'Current password is incorrect', 'error');
+        } else {
+          Swal.fire('Error', errorMsg || 'Update failed', 'error');
+        }
+      },
+    });
   }
 
   onCancel() {

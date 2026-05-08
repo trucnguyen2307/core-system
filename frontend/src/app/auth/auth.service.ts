@@ -168,6 +168,31 @@ export class AuthService {
       );
   }
 
+  updateAdminProfile(data: any): Observable<any> {
+    const { avatar, ...rest } = data;
+    let body: FormData | object;
+
+    if (avatar instanceof File) {
+      const fd = new FormData();
+      fd.append('avatar', avatar);
+      Object.entries(rest).forEach(([k, v]) => {
+        if (v != null && v !== '') fd.append(k, String(v));
+      });
+      body = fd;
+    } else {
+      body = rest;
+    }
+
+    return this.http
+      .patch<any>(`${this.baseUrl}/admin/auth/profile`, body, { withCredentials: true })
+      .pipe(
+        tap((res) => {
+          const userData = this.extractUserData(res);
+          if (userData) this.saveUser({ ...this.currentUser(), ...userData } as UserPayload);
+        }),
+      );
+  }
+
   getInitials(name: string | undefined): string {
     if (!name) return 'U';
     return name

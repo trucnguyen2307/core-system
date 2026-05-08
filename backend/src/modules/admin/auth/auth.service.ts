@@ -302,8 +302,16 @@ export class AuthService {
       throw new UnauthorizedException('Session expired');
     }
 
+    const staff = await this.staffsService.findOne({
+      where: { id: req.user['id'] },
+    });
+
     return {
-      user: req.user,
+      user: {
+        ...req.user,
+        avatar: staff?.avatar ?? null,
+        phone: staff?.phone ?? null,
+      },
     };
   }
 
@@ -328,15 +336,8 @@ export class AuthService {
         throw new NotFoundException('Staff not found');
       }
 
-      // Handle Avatar Upload or URL
       if (file) {
-        const uploadResult = await this.uploadImageService.upload(
-          file,
-          'uploads/profile',
-        );
-        staff.avatar = uploadResult;
-      } else if (dto.avatar) {
-        staff.avatar = dto.avatar;
+        staff.avatar = await this.uploadImageService.upload(file, 'profile');
       }
 
       // Update Basic Information
@@ -369,6 +370,13 @@ export class AuthService {
 
       return {
         message: 'Profile updated successfully',
+        user: {
+          id: staff.id,
+          name: staff.name,
+          email: staff.email,
+          avatar: staff.avatar,
+          phone: staff.phone,
+        },
       };
     } catch (error) {
       if (

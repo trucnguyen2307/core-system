@@ -60,10 +60,11 @@ export class AuthController {
   @Patch('profile')
   @ApiBearerAuth()
   @UseGuards(JwtAdminAuthGuard)
+  @UseInterceptors(FileInterceptor('avatar'))
   async updateProfile(
     @Req() req: Request,
     @Body() dto: UpdateProfileDto,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile() file?: Express.Multer.File,
   ) {
     const staffId = req.user['id'];
     return this.authService.updateProfile(staffId, dto, file);

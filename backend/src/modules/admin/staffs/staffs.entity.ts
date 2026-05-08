@@ -1,4 +1,5 @@
 import {
+  AfterLoad,
   Column,
   CreateDateColumn,
   DeleteDateColumn,
@@ -51,6 +52,14 @@ export class Staff {
 
   @Column({ name: 'avatar', nullable: true, length: 255 })
   avatar: string;
+
+  @AfterLoad()
+  updateAvatarUrl() {
+    const baseUrl = 'http://localhost:3000';
+    if (this.avatar && !this.avatar.startsWith('http')) {
+      this.avatar = `${baseUrl}/${this.avatar}`;
+    }
+  }
 
   @Column({ name: 'phone', nullable: true })
   phone: string;
