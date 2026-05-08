@@ -37,6 +37,16 @@ export class AuthController {
     return this.authService.login(dto, req, res);
   }
 
+  @Public()
+  @Post('login-staff')
+  async loginStaff(
+    @Body() dto: StaffLoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.authService.loginStaff(dto, req, res);
+  }
+
   @Post('refresh')
   async refresh(
     @Req() req: Request,

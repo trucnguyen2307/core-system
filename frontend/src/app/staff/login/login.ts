@@ -1,5 +1,4 @@
 import { Component, ChangeDetectorRef, inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { finalize } from 'rxjs/operators';
@@ -11,8 +10,7 @@ import { AuthService } from '../../auth/auth.service';
   imports: [FormsModule, CommonModule],
   templateUrl: './login.html',
 })
-export class AdminLogin {
-  private router = inject(Router);
+export class StaffLogin {
   private cdr = inject(ChangeDetectorRef);
   private authService = inject(AuthService);
 
@@ -55,7 +53,7 @@ export class AdminLogin {
 
     this.authService
       .login(
-        '/admin/auth/login',
+        '/admin/auth/login-staff',
         {
           email: this.email,
           password: this.password,

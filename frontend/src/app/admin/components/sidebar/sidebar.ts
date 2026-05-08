@@ -221,7 +221,7 @@ export class SidebarComponent {
    */
   logout() {
     const userRole = this.authService.currentUser()?.role?.name;
-    const redirectUrl = userRole === 'Admin' ? '/admin/login' : '/staff/login';
+    const redirectUrl = userRole === 'Admin' ? '/admin/login' : '/admin/login-staff';
     this.authService.logout('/admin/auth/logout', redirectUrl).subscribe();
   }
 

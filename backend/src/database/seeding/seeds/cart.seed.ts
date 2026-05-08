@@ -21,7 +21,7 @@ export class CartSeed {
 
     const users = await this.userRepo.find();
     if (users.length === 0) {
-      console.log('⚠️ Hãy seed Users trước!');
+      console.log('Please seed Users first!');
       return;
     }
 
@@ -33,6 +33,6 @@ export class CartSeed {
     const newCarts = this.cartRepo.create(cartsToInsert);
     await this.cartRepo.save(newCarts);
 
-    console.log(`--- [Seed] Đã tạo ${newCarts.length} giỏ hàng thành công.`);
+    console.log(`--- [Seed] Successfully created ${newCarts.length} carts.`);
   }
 }

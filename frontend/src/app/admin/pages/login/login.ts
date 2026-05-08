@@ -72,6 +72,14 @@ export class AdminLogin {
         next: () => {},
         error: (err) => {
           this.error = err?.error?.message || 'Sai email hoặc mật khẩu';
+
+          if (this.error === 'Unauthorized access') {
+            this.error = 'Bạn không có quyền truy cập';
+
+            setTimeout(() => {
+              this.router.navigate(['/admin/login-staff']);
+            }, 2000);
+          }
         },
       });
   }

@@ -31,7 +31,7 @@ export class CartItemSeed {
 
     if (carts.length === 0 || products.length === 0) {
       console.log(
-        '⚠️ Please run CartSeed and ProductSeed before running CartItemSeed!',
+        'Please run CartSeed and ProductSeed before running CartItemSeed!',
       );
       return;
     }
@@ -48,8 +48,8 @@ export class CartItemSeed {
         itemsToInsert.push({
           cart_id: cart.id,
           product_id: product.id,
-          quantity: Math.floor(Math.random() * 5) + 1, // Random quantity from 1 to 5
-          price: product.price, // Mapping price from product to fix ER_NO_DEFAULT_FOR_FIELD
+          quantity: Math.floor(Math.random() * 5) + 1,
+          price: product.price,
           cart: cart,
           product: product,
         });
@@ -59,8 +59,6 @@ export class CartItemSeed {
     const newItems = this.cartItemRepo.create(itemsToInsert);
     await this.cartItemRepo.save(newItems);
 
-    console.log(
-      `✅ Seeded ${newItems.length} CartItems successfully!`,
-    );
+    console.log(`Seeded ${newItems.length} CartItems successfully!`);
   }
 }

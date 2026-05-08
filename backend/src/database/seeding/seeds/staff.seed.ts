@@ -56,7 +56,7 @@ export class StaffSeed {
         name: 'Manager 1',
         email: 'manager1@gmail.com',
         password: 'manager#123',
-        role: staffRole ?? adminRole, // Dùng staffRole cho chuẩn nghiệp vụ
+        role: staffRole ?? adminRole,
         type: AccountType.STAFF,
         status: AccountStatus.ACTIVE,
       },

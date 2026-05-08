@@ -10,8 +10,8 @@ import { ArticleType } from 'src/common/enums/article-type.enum';
 
 export class CreateArticleDto {
   @ApiProperty({
-    description: 'Tên bài viết / Tiêu đề',
-    example: 'Lịch sử hình thành',
+    description: 'Article title / Name',
+    example: 'Formation History',
   })
   @IsString()
   @IsNotEmpty()
@@ -19,7 +19,7 @@ export class CreateArticleDto {
 
   @ApiProperty({
     enum: ArticleType,
-    description: 'Loại nội dung: blog, article hoặc timeline',
+    description: 'Content type: blog, article or timeline',
     example: ArticleType.ARTICLE,
   })
   @IsEnum(ArticleType)
@@ -29,20 +29,21 @@ export class CreateArticleDto {
   @ApiPropertyOptional({
     type: 'string',
     format: 'binary',
-    description: 'File ảnh bìa bài viết',
+    description: 'Article cover image file',
   })
   @IsOptional()
   image?: any;
 
   @ApiPropertyOptional({
-    description: 'Mô tả bài viết (nếu để trống hệ thống sẽ tự sinh ra)',
+    description:
+      'Article description (if empty, the system will auto-generate)',
   })
   @IsString()
   @IsOptional()
   description?: string;
 
   @ApiPropertyOptional({
-    description: 'Siêu dữ liệu dạng JSON',
+    description: 'Metadata in JSON format',
     example: { author: 'Neo', year: 2026 },
   })
   @IsObject()

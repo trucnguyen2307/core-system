@@ -18,30 +18,33 @@ export class ProductsSeed {
     const count = await this.productRepo.count();
     if (count > 0) return;
 
-    // 1. Tìm danh mục (Lưu ý: category_code phải khớp với CategoriesSeed của bạn)
-    const giftCategory = await this.categoryRepo.findOneBy({ category_code: 'GA' });
-    const bagCategory = await this.categoryRepo.findOneBy({ category_code: 'HB' });
+    const giftCategory = await this.categoryRepo.findOneBy({
+      category_code: 'GA',
+    });
+    const bagCategory = await this.categoryRepo.findOneBy({
+      category_code: 'HB',
+    });
 
     if (!giftCategory || !bagCategory) {
-      console.log('⚠️ Hãy chạy CategoriesSeed trước hoặc kiểm tra lại mã GA, HB!');
+      console.log('Please run CategoriesSeed first or check GA, HB codes!');
       return;
     }
 
-    // 2. Tạo danh sách sản phẩm mẫu khớp với Entity
     const rawProducts = [
       {
-        name: 'Tượng nghệ thuật Aura',
-        description: 'Tượng đá thủ công phong cách tối giản.',
+        name: 'Aura Art Statue',
+        description: 'Handcrafted stone statue in minimalist style.',
         price: 1500000,
         stock: 10,
         product_code: 'GA00001',
-        category_id: giftCategory.id, // Dùng ID thay vì gán cả object
-        image_url: 'https://images.unsplash.com/photo-1513519245088-0e12902e35ca', // Ảnh tối giản
+        category_id: giftCategory.id,
+        image_url:
+          'https://images.unsplash.com/photo-1513519245088-0e12902e35ca',
         isActive: true,
       },
       {
-        name: 'Túi xách Éternelle Noir',
-        description: 'Túi da đen bóng cao cấp.',
+        name: 'Éternelle Noir Handbag',
+        description: 'Premium glossy black leather bag.',
         price: 4500000,
         stock: 5,
         product_code: 'HB00001',
@@ -50,21 +53,21 @@ export class ProductsSeed {
         isActive: true,
       },
       {
-        name: 'Tranh treo tường Minimalist',
-        description: 'Tranh vẽ tay tone đen trắng.',
+        name: 'Minimalist Wall Painting',
+        description: 'Hand-painted black and white artwork.',
         price: 2200000,
         stock: 3,
         product_code: 'GA00002',
         category_id: giftCategory.id,
-        image_url: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3',
+        image_url:
+          'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3',
         isActive: true,
-      }
+      },
     ];
 
-    // Dùng create và save để đảm bảo các Decorator như @CreateDateColumn hoạt động
     const products = this.productRepo.create(rawProducts);
     await this.productRepo.save(products);
-    
-    console.log('✅ Seed Products cho Éternelle thành công!');
+
+    console.log('Seed Products for Éternelle successfully!');
   }
 }

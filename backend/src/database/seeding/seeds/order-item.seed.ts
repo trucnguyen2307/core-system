@@ -17,17 +17,15 @@ export class OrderItemSeed {
   ) {}
 
   async run(): Promise<void> {
-    // 1. Kiểm tra data cũ
     const count = await this.orderItemRepo.count();
     if (count > 0) return;
 
-    // 2. Lấy danh sách Orders và Products hiện có
     const orders = await this.orderRepo.find();
     const products = await this.productRepo.find();
 
     if (orders.length === 0 || products.length === 0) {
       console.log(
-        '⚠️ Hãy chạy OrderSeed và ProductSeed trước khi chạy OrderItemSeed!',
+        'Please run OrderSeed and ProductSeed before running OrderItemSeed!',
       );
       return;
     }
@@ -51,11 +49,10 @@ export class OrderItemSeed {
         });
       }
     }
+
     const newItems = this.orderItemRepo.create(itemsToInsert);
     await this.orderItemRepo.save(newItems);
 
-    console.log(
-      `✅ Seed ${itemsToInsert.length} OrderItems (chi tiết đơn hàng) thành công!`,
-    );
+    console.log(`Seed ${itemsToInsert.length} OrderItems successfully!`);
   }
 }
