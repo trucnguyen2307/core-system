@@ -71,4 +71,7 @@ export interface TableTimelineConfig {
   key: string;
   label: string;
   color?: string;
+  barColor?: string;
+  /** collapse: ẩn các dòng khác, full bar với barColor. expand: hiện tất cả, full bar với barColor. */
+  terminalMode?: 'collapse' | 'expand';
 }

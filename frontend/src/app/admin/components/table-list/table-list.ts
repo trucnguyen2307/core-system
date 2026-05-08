@@ -7,6 +7,7 @@ import {
   TableFilterOption,
   TablePaginationChangeEvent,
   TablePaginationMeta,
+  TableTimelineConfig,
 } from './model/table-list.interface';
 import { Observable, Subject } from 'rxjs';
 import { PaginatedResponse } from '@models/pagination-model';
@@ -329,6 +330,26 @@ export class TableListComponent<T extends Record<string, any> = any> {
       item,
       value: sort,
     });
+  }
+
+  shouldShowTimelineItem(config: TableTimelineConfig[], row: any, key: string): boolean {
+    const collapse = config.find((t) => t.terminalMode === 'collapse' && row[t.key]);
+    return !collapse || collapse.key === key;
+  }
+
+  getTimelineBarPct(config: TableTimelineConfig[], row: any): number {
+    const terminal = config.find((t) => t.terminalMode && row[t.key]);
+    if (terminal) return 100;
+    const normal = config.filter((t) => !t.terminalMode);
+    return normal.length > 0 ? (normal.filter((t) => row[t.key]).length / normal.length) * 100 : 0;
+  }
+
+  getTimelineBarColor(config: TableTimelineConfig[], row: any): string {
+    const collapse = config.find((t) => t.terminalMode === 'collapse' && row[t.key]);
+    if (collapse) return collapse.barColor ?? '#f43f5e';
+    const expand = config.find((t) => t.terminalMode === 'expand' && row[t.key]);
+    if (expand) return expand.barColor ?? '#10b981';
+    return '#10b981';
   }
 
   onFilterChange(key: string, value: string) {
