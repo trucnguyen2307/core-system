@@ -133,7 +133,7 @@ export class PaymentDetailComponent {
 
     this.loading.set(true);
 
-    this.service.edit(id, payload.status).subscribe({
+    this.service.edit(id, { status: payload.status }).subscribe({
       next: () => {
         this.loading.set(false);
 

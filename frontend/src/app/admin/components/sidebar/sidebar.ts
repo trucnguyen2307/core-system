@@ -33,13 +33,11 @@ export class SidebarComponent {
   private allMenuItems: MenuItem[] = [
     { icon: 'heroChartBar', label: 'Dashboard', route: '/admin/dashboard', module: 'dashboard' },
     {
-      icon: 'heroCube',
-      label: 'Catalog',
-      module: 'catalog',
-      children: [
-        { icon: 'heroTag', label: 'Categories', route: '/admin/categories', module: 'categories' },
-        { icon: 'heroArchiveBox', label: 'Products', route: '/admin/products', module: 'products' },
-      ],
+      icon: 'heroChartBarSquare',
+      label: 'Financial Report',
+      route: '/admin/financial-report',
+      module: 'financial-report',
+      requiredModules: ['payments', 'paymentrefunds', 'paymentmethod'],
     },
     {
       icon: 'heroCube',
@@ -115,12 +113,23 @@ export class SidebarComponent {
       ],
     },
     {
-      icon: 'heroChartBarSquare',
-      label: 'Financial Report',
-      route: '/admin/financial-report',
-      module: 'financial-report',
-      requiredModules: ['payments', 'paymentrefunds', 'paymentmethod'],
+      icon: 'heroCube',
+      label: 'Catalog',
+      module: 'catalog',
+      children: [
+        { icon: 'heroTag', label: 'Categories', route: '/admin/categories', module: 'categories' },
+        { icon: 'heroArchiveBox', label: 'Products', route: '/admin/products', module: 'products' },
+      ],
     },
+    {
+      icon: 'heroCube',
+      label: 'Articles',
+      route: '/admin/articles',
+      module: 'articles',
+    },
+    { icon: 'heroUsers', label: 'Staff', route: '/admin/staffs', module: 'staffs' },
+    { icon: 'heroShieldCheck', label: 'Roles', route: '/admin/roles', module: 'roles' },
+    { icon: 'heroUser', label: 'Users', route: '/admin/users', module: 'users' },
   ];
 
   constructor() {

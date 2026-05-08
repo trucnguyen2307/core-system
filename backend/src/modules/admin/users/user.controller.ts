@@ -76,4 +76,9 @@ export class UsersController extends BaseController<
   async getTraffic() {
     return await this.usersService.getTrafficStats();
   }
+
+  @Get('analytics/dashboard')
+  async getDashboardStats() {
+    return await this.usersService.getDashboardStats();
+  }
 }

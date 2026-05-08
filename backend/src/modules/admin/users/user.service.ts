@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { BaseService } from 'src/common/base/base.service';
-import { Not, Repository } from 'typeorm';
+import { DataSource, Not, Repository } from 'typeorm';
 import { User } from './user.entity';
 import { AccountStatus } from 'src/common/enums/account-status.enum';
 import { CreateUserDto } from './dto/CreateUserDto';
@@ -13,7 +13,8 @@ import * as bcrypt from 'bcrypt';
 import { Staff } from '../staffs/staffs.entity';
 import { UpdateUserDto } from './dto/UpdateUserDto';
 import { isAdmin } from 'src/common/helpers/isAdmin.helper';
-import {  UserRefreshToken} from "../refresh-token/user_refresh-token.entity";
+import { UserRefreshToken } from '../refresh-token/user_refresh-token.entity';
+
 @Injectable()
 export class UsersService extends BaseService<User> {
   constructor(
@@ -26,6 +27,7 @@ export class UsersService extends BaseService<User> {
     @InjectRepository(UserRefreshToken)
     private userRefreshTokenRepository: Repository<UserRefreshToken>,
 
+    private readonly dataSource: DataSource,
   ) {
     super(userRepository);
   }
@@ -138,6 +140,106 @@ export class UsersService extends BaseService<User> {
 
     return await super.update(id, updateData);
   }
+
+async getDashboardStats() {
+  const [userSummary, recentUsers, pendingCounts, browserStats, userGrowth, activeSessions, topOrderers] = await Promise.all([
+    this.dataSource.query<any[]>(`
+      SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN status = 'active'   THEN 1 ELSE 0 END) AS active,
+        SUM(CASE WHEN status = 'blocked'  THEN 1 ELSE 0 END) AS blocked,
+        SUM(CASE WHEN status = 'pending'  THEN 1 ELSE 0 END) AS pending,
+        SUM(CASE WHEN created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN 1 ELSE 0 END) AS newThisMonth,
+        SUM(CASE WHEN created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)  THEN 1 ELSE 0 END) AS newThisWeek
+      FROM users
+      WHERE deleted_at IS NULL
+    `),
+    this.userRepository.find({
+      order: { createdAt: 'DESC' },
+      take: 6,
+      select: ['id', 'fullName', 'email', 'avatar', 'status', 'createdAt'],
+    }),
+    this.dataSource.query<any[]>(`
+      SELECT
+        (SELECT COUNT(*) FROM \`orders\`        WHERE status = 'PENDING')    AS pendingOrders,
+        (SELECT COUNT(*) FROM order_refunds     WHERE status = 'PENDING')    AS pendingOrderRefunds,
+        (SELECT COUNT(*) FROM payment_refunds   WHERE status = 'PENDING')    AS pendingPaymentRefunds,
+        (SELECT COUNT(*) FROM deliveries        WHERE status IN ('ASSIGNED','PICKED','SHIPPING')) AS activeDeliveries
+    `),
+    this.dataSource.query<any[]>(`
+      SELECT browser AS label, COUNT(*) AS count
+      FROM user_refresh_tokens
+      WHERE browser IS NOT NULL AND browser != ''
+      GROUP BY browser
+      ORDER BY count DESC
+      LIMIT 6
+    `),
+    this.dataSource.query<any[]>(`
+      SELECT
+        DATE_FORMAT(created_at, '%Y-%m') AS month,
+        COUNT(*) AS count
+      FROM users
+      WHERE created_at >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
+        AND deleted_at IS NULL
+      GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+      ORDER BY month ASC
+    `),
+    this.dataSource.query<any[]>(`
+      SELECT COUNT(DISTINCT user_id) AS count
+      FROM user_refresh_tokens
+      WHERE is_revoked = false AND expires_at > NOW()
+    `),
+    this.dataSource.query<any[]>(`
+      SELECT u.id, u.full_name AS fullName, u.email, u.avatar,
+        COUNT(o.id) AS orderCount,
+        COALESCE(SUM(CAST(o.total_amount AS DECIMAL(12,2))), 0) AS totalSpent
+      FROM users u
+      INNER JOIN \`orders\` o ON o.user_id = u.id
+      WHERE u.deleted_at IS NULL
+      GROUP BY u.id, u.full_name, u.email, u.avatar
+      ORDER BY orderCount DESC
+      LIMIT 5
+    `),
+  ]);
+
+  const u = userSummary[0];
+  const p = pendingCounts[0];
+
+  return {
+    users: {
+      total:        Number(u.total),
+      active:       Number(u.active),
+      blocked:      Number(u.blocked),
+      pending:      Number(u.pending),
+      newThisMonth: Number(u.newThisMonth),
+      newThisWeek:  Number(u.newThisWeek),
+    },
+    pending: {
+      orders:           Number(p.pendingOrders),
+      orderRefunds:     Number(p.pendingOrderRefunds),
+      paymentRefunds:   Number(p.pendingPaymentRefunds),
+      activeDeliveries: Number(p.activeDeliveries),
+    },
+    recentUsers,
+    browserStats: browserStats.map((b) => ({
+      label: b.label,
+      count: Number(b.count),
+    })),
+    userGrowth: userGrowth.map((r) => ({
+      month: r.month as string,
+      count: Number(r.count),
+    })),
+    activeNow: Number(activeSessions[0]?.count ?? 0),
+    topOrderers: topOrderers.map((r) => ({
+      id: r.id as string,
+      fullName: r.fullName as string,
+      email: r.email as string,
+      avatar: r.avatar as string | null,
+      orderCount: Number(r.orderCount),
+      totalSpent: Number(r.totalSpent),
+    })),
+  };
+}
 
 async getTrafficStats() {
   try {

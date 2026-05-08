@@ -45,6 +45,11 @@ export interface YearlyStat {
   refunded: number;
 }
 
+export interface OrderStat {
+  status: string;
+  count: number;
+}
+
 export interface FinancialStats {
   summary: FinancialSummary;
   byPaymentMethod: MethodStat[];
@@ -52,6 +57,7 @@ export interface FinancialStats {
   refundByStatus: StatusStat[];
   monthlyStats: MonthlyStat[];
   yearlyStats: YearlyStat[];
+  orderStats: OrderStat[];
 }
 
 @Injectable({ providedIn: 'root' })

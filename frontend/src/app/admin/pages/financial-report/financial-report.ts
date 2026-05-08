@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, ViewChild } from '@angular/core';
+import { Component, OnInit, signal, inject, ViewChildren, QueryList } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgIconsModule } from '@ng-icons/core';
 import { BaseChartDirective } from 'ng2-charts';
@@ -18,7 +18,7 @@ import {
   templateUrl: './financial-report.html',
 })
 export class FinancialReport implements OnInit {
-  @ViewChild(BaseChartDirective) chart?: BaseChartDirective;
+  @ViewChildren(BaseChartDirective) charts!: QueryList<BaseChartDirective>;
 
   private service = inject(FinancialReportService);
 
@@ -145,11 +145,49 @@ export class FinancialReport implements OnInit {
     },
   };
 
+  readonly orderStatusConfig: Record<string, { label: string; color: string; cls: string }> = {
+    DELIVERED:  { label: 'Delivered',  color: '#10b981', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-100' },
+    COMPLETED:  { label: 'Completed',  color: '#3b82f6', cls: 'bg-blue-50 text-blue-700 border border-blue-100' },
+    CANCELLED:  { label: 'Cancelled',  color: '#f43f5e', cls: 'bg-rose-50 text-rose-700 border border-rose-100' },
+    FAILED:     { label: 'Failed',     color: '#f97316', cls: 'bg-orange-50 text-orange-700 border border-orange-100' },
+    PENDING:    { label: 'Pending',    color: '#f59e0b', cls: 'bg-amber-50 text-amber-700 border border-amber-100' },
+    PROCESSING: { label: 'Processing', color: '#6366f1', cls: 'bg-indigo-50 text-indigo-700 border border-indigo-100' },
+    ASSIGNED:   { label: 'Assigned',   color: '#8b5cf6', cls: 'bg-violet-50 text-violet-700 border border-violet-100' },
+    SHIPPED:    { label: 'Shipped',    color: '#0ea5e9', cls: 'bg-sky-50 text-sky-700 border border-sky-100' },
+  };
+
+  donutChartData: ChartConfiguration<'doughnut'>['data'] = {
+    labels: [],
+    datasets: [{ data: [], backgroundColor: [], borderWidth: 0, hoverOffset: 4 }],
+  };
+
+  donutChartOptions: ChartOptions<'doughnut'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '70%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#fff',
+        titleColor: '#111',
+        bodyColor: '#6b7280',
+        borderColor: '#e5e7eb',
+        borderWidth: 1,
+        padding: 10,
+        boxPadding: 4,
+        callbacks: {
+          label: (ctx) => ` ${ctx.label}: ${ctx.parsed} orders`,
+        },
+      },
+    },
+  };
+
   ngOnInit() {
     this.service.getStats().subscribe({
       next: (data) => {
         this.stats.set(data);
         this.buildChart(data.monthlyStats);
+        this.buildDonut(data.orderStats);
         this.loading.set(false);
       },
       error: () => {
@@ -180,11 +218,34 @@ export class FinancialReport implements OnInit {
         { ...this.lineChartData.datasets[2], data: slots.map((s) => s.refunded) },
       ],
     };
-    setTimeout(() => this.chart?.update(), 100);
+    setTimeout(() => this.charts?.forEach((c) => c.update()), 100);
+  }
+
+  private buildDonut(orderStats: { status: string; count: number }[]) {
+    const sorted = [...orderStats].sort((a, b) => b.count - a.count);
+    this.donutChartData = {
+      labels: sorted.map((s) => this.orderStatusConfig[s.status]?.label ?? s.status),
+      datasets: [{
+        data: sorted.map((s) => s.count),
+        backgroundColor: sorted.map((s) => this.orderStatusConfig[s.status]?.color ?? '#6b7280'),
+        borderWidth: 0,
+        hoverOffset: 4,
+      }],
+    };
+    setTimeout(() => this.charts?.forEach((c) => c.update()), 100);
   }
 
   getMethodShare(item: MethodStat): number {
     const total = this.stats()?.byPaymentMethod.reduce((s, m) => s + m.total, 0) ?? 0;
     return total > 0 ? Math.round((item.total / total) * 100) : 0;
+  }
+
+  totalOrderCount(): number {
+    return this.stats()?.orderStats.reduce((s, r) => s + r.count, 0) ?? 0;
+  }
+
+  getOrderShare(count: number): number {
+    const total = this.totalOrderCount();
+    return total > 0 ? Math.round((count / total) * 100) : 0;
   }
 }

@@ -27,6 +27,9 @@ export class PaymentsService extends BaseService<Payment, string> {
       monthlyRefunds,
       yearlyRevenue,
       yearlyRefunds,
+      orderStats,
+      monthlyOrders,
+      yearlyOrders,
     ] = await Promise.all([
       // All-time payment summary with delivery breakdown
       this.dataSource.query<any[]>(`
@@ -74,7 +77,7 @@ export class PaymentsService extends BaseService<Payment, string> {
         FROM payment_refunds
         GROUP BY status
       `),
-      // Monthly revenue last 12 months with delivery breakdown
+      // Monthly revenue — current year (Jan–Dec)
       this.dataSource.query<any[]>(`
         SELECT YEAR(p.createdAt) AS year, MONTH(p.createdAt) AS month,
           COALESCE(SUM(CAST(p.amount AS DECIMAL(12,3))), 0) AS revenue,
@@ -83,19 +86,19 @@ export class PaymentsService extends BaseService<Payment, string> {
         FROM payments p
         LEFT JOIN \`orders\` o ON p.order_id = o.id
         WHERE p.status = 'SUCCESS'
-          AND p.createdAt >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
+          AND YEAR(p.createdAt) = YEAR(NOW())
         GROUP BY YEAR(p.createdAt), MONTH(p.createdAt)
       `),
-      // Monthly refunds last 12 months
+      // Monthly refunds — current year
       this.dataSource.query<any[]>(`
         SELECT YEAR(processed_at) AS year, MONTH(processed_at) AS month,
           COALESCE(SUM(CAST(amount AS DECIMAL(12,2))), 0) AS refunded
         FROM payment_refunds
         WHERE status = 'COMPLETED'
-          AND processed_at >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
+          AND YEAR(processed_at) = YEAR(NOW())
         GROUP BY YEAR(processed_at), MONTH(processed_at)
       `),
-      // Yearly revenue last 5 years with delivery breakdown
+      // Yearly revenue — from 2025 onwards
       this.dataSource.query<any[]>(`
         SELECT YEAR(p.createdAt) AS year,
           COALESCE(SUM(CAST(p.amount AS DECIMAL(12,3))), 0) AS revenue,
@@ -104,36 +107,56 @@ export class PaymentsService extends BaseService<Payment, string> {
         FROM payments p
         LEFT JOIN \`orders\` o ON p.order_id = o.id
         WHERE p.status = 'SUCCESS'
-          AND p.createdAt >= DATE_SUB(NOW(), INTERVAL 5 YEAR)
+          AND YEAR(p.createdAt) >= 2025
         GROUP BY YEAR(p.createdAt)
         ORDER BY year ASC
       `),
-      // Yearly refunds last 5 years
+      // Yearly refunds — from 2025 onwards
       this.dataSource.query<any[]>(`
         SELECT YEAR(processed_at) AS year,
           COALESCE(SUM(CAST(amount AS DECIMAL(12,2))), 0) AS refunded
         FROM payment_refunds
         WHERE status = 'COMPLETED'
-          AND processed_at >= DATE_SUB(NOW(), INTERVAL 5 YEAR)
+          AND YEAR(processed_at) >= 2025
         GROUP BY YEAR(processed_at)
+        ORDER BY year ASC
+      `),
+      // Order delivery outcome breakdown
+      this.dataSource.query<any[]>(`
+        SELECT status, COUNT(id) AS count
+        FROM \`orders\`
+        GROUP BY status
+      `),
+      // Monthly order counts — current year
+      this.dataSource.query<any[]>(`
+        SELECT YEAR(createdAt) AS year, MONTH(createdAt) AS month, COUNT(id) AS count
+        FROM \`orders\`
+        WHERE YEAR(createdAt) = YEAR(NOW())
+        GROUP BY YEAR(createdAt), MONTH(createdAt)
+      `),
+      // Yearly order counts — from 2025 onwards
+      this.dataSource.query<any[]>(`
+        SELECT YEAR(createdAt) AS year, COUNT(id) AS count
+        FROM \`orders\`
+        WHERE YEAR(createdAt) >= 2025
+        GROUP BY YEAR(createdAt)
         ORDER BY year ASC
       `),
     ]);
 
-    // Build 12-month slots
     const now = new Date();
-    const monthlyStats = Array.from({ length: 12 }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
-      return {
-        year: d.getFullYear(),
-        month: d.getMonth() + 1,
-        label: MONTH_LABELS[d.getMonth()],
-        revenue: 0,
-        deliveryRevenue: 0,
-        productRevenue: 0,
-        refunded: 0,
-      };
-    });
+    const currentYear = now.getFullYear();
+
+    // All 12 months of the current year (Jan–Dec)
+    const monthlyStats = Array.from({ length: 12 }, (_, i) => ({
+      year: currentYear,
+      month: i + 1,
+      label: MONTH_LABELS[i],
+      revenue: 0,
+      deliveryRevenue: 0,
+      productRevenue: 0,
+      refunded: 0,
+    }));
 
     monthlyRevenue.forEach((r) => {
       const slot = monthlyStats.find((s) => s.year === Number(r.year) && s.month === Number(r.month));
@@ -148,11 +171,12 @@ export class PaymentsService extends BaseService<Payment, string> {
       if (slot) slot.refunded = Number(r.refunded);
     });
 
-    // Build yearly slots (last 5 years)
-    const currentYear = now.getFullYear();
-    const yearlyStats = Array.from({ length: 5 }, (_, i) => ({
-      year: currentYear - 4 + i,
-      label: String(currentYear - 4 + i),
+    // Yearly slots from 2025 to current year
+    const START_YEAR = 2025;
+    const yearCount = Math.max(currentYear - START_YEAR + 1, 1);
+    const yearlyStats = Array.from({ length: yearCount }, (_, i) => ({
+      year: START_YEAR + i,
+      label: String(START_YEAR + i),
       revenue: 0,
       deliveryRevenue: 0,
       productRevenue: 0,
@@ -170,6 +194,26 @@ export class PaymentsService extends BaseService<Payment, string> {
     yearlyRefunds.forEach((r) => {
       const slot = yearlyStats.find((s) => s.year === Number(r.year));
       if (slot) slot.refunded = Number(r.refunded);
+    });
+
+    // Monthly order count slots — current year, Jan–Dec
+    const orderMonthlyStats = Array.from({ length: 12 }, (_, i) => ({
+      label: MONTH_LABELS[i],
+      count: 0,
+    }));
+    monthlyOrders.forEach((r) => {
+      const idx = Number(r.month) - 1;
+      if (idx >= 0 && idx < 12) orderMonthlyStats[idx].count = Number(r.count);
+    });
+
+    // Yearly order count slots — 2025 onwards
+    const orderYearlyStats = Array.from({ length: yearCount }, (_, i) => ({
+      label: String(START_YEAR + i),
+      count: 0,
+    }));
+    yearlyOrders.forEach((r) => {
+      const slot = orderYearlyStats.find((s) => s.label === String(r.year));
+      if (slot) slot.count = Number(r.count);
     });
 
     const totalRevenue = Number(paymentSummary[0].totalRevenue);
@@ -204,6 +248,10 @@ export class PaymentsService extends BaseService<Payment, string> {
       })),
       monthlyStats,
       yearlyStats,
+      orderStats: orderStats.map((s) => ({
+        status: s.status as string,
+        count: Number(s.count),
+      })),
     };
   }
 }
