@@ -7,10 +7,10 @@ import { Payment } from '../payment/payment.entity';
 
 @Entity('payment_refunds')
 export class PaymentRefund extends BaseEntity {
-  @Column({ name: 'payment_id', type: 'uuid', nullable: true })
+  @Column({ name: 'payment_id', type: 'uuid' })
   payment_id: string;
 
-  @ManyToOne(() => Payment, { nullable: true, onDelete: 'SET NULL' })
+  @ManyToOne(() => Payment, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'payment_id' })
   payment: Payment;
 

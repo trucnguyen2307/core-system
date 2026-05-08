@@ -1,0 +1,10 @@
+<app-table-list
+  [breadcrumbs]="[{ label: 'Dashboard', link: '/admin' }, { label: 'Payment Methods' }]"
+  title="Payment Methods"
+  subtitle="Manage payment methods"
+  [columns]="columns"
+  [fetch]="fetchPaymentMethods"
+  [showAdd]="true"
+  addLabel="Add new"
+  (actionClick)="handleTableAction($event)"
+/>

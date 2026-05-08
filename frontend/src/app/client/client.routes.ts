@@ -1,3 +1,4 @@
+import { authGuard } from '@/auth/auth.guard';
 import { clientGuestGuard } from '@/auth/client-guest.guard';
 import { Routes } from '@angular/router';
 
@@ -36,12 +37,12 @@ export const CLIENT_ROUTES: Routes = [
       },
       {
         path: 'cart',
-        // canActivate: [authGuard], // TODO: bật lại khi auth guard được fix
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/cart/cart.component').then((m) => m.CartComponent),
       },
       {
         path: 'checkout',
-        // canActivate: [authGuard], // TODO: bật lại khi auth guard được fix
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./pages/checkout/checkout.component').then((m) => m.CheckoutComponent),
       },
@@ -68,12 +69,16 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'order-history',
         loadComponent: () =>
-          import('./pages/order-history/list-order-history/list.component').then((m) => m.OrderListComponent),
+          import('./pages/order-history/list-order-history/list.component').then(
+            (m) => m.OrderListComponent,
+          ),
       },
       {
         path: 'order-history-detail/:id',
         loadComponent: () =>
-          import('./pages/order-history/detail-order-history/detail.component').then((m) => m.OrderDetailComponent),
+          import('./pages/order-history/detail-order-history/detail.component').then(
+            (m) => m.OrderDetailComponent,
+          ),
       },
       {
         path: 'reset-password',

@@ -91,10 +91,20 @@
   <div class="flex items-center gap-2">
     <ng-content select="[table-actions]"></ng-content>
 
+    @if (showExport()) {
+      <button
+        (click)="exportClick.emit()"
+        class="bg-blue-500 text-white px-3 py-2 rounded-md cursor-pointer transition-all duration-200 text-xs tracking-widest flex items-center gap-2 hover:-translate-y-1 active:scale-95 hover:shadow-2xl"
+      >
+        <ng-icon name="heroArrowDownTray" class="text-sm"></ng-icon>
+        Export
+      </button>
+    }
+
     @if (showAdd()) {
       <button
         (click)="handleAction('add')"
-        class="bg-black text-white px-3 py-2 rounded-md cursor-pointer transition-all duration-200 text-xs tracking-widest flex items-center gap-2 hover:bg-[#1a1a1a] active:scale-95"
+        class="bg-black text-white px-3 py-2 rounded-md cursor-pointer transition-all duration-200 text-xs tracking-widest flex items-center gap-2 hover:-translate-y-1 active:scale-95 hover:shadow-2x"
       >
         <ng-icon name="heroPlus" class="text-sm"></ng-icon>
         {{ addLabel() }}
@@ -231,23 +241,26 @@
                         @for (t of config; track t.key) {
                           @let value = row[t.key];
 
-                          <div class="flex items-center gap-2">
-                            <span
-                              class="w-2 h-2 rounded-full"
-                              [ngClass]="t.color || 'bg-gray-400'"
-                            ></span>
+                          @if (shouldShowTimelineItem(config, row, t.key)) {
+                            <div class="flex items-center gap-2">
+                              <span
+                                class="w-2 h-2 rounded-full shrink-0"
+                                [ngClass]="value ? t.color || 'bg-gray-400' : 'bg-gray-200'"
+                              ></span>
 
-                            <span [class.text-gray-400]="!value">
-                              {{ t.label }}:
-                              {{ value ? (value | date: 'yyyy-MM-dd') : '-' }}
-                            </span>
-                          </div>
+                              <span [class.text-gray-400]="!value">
+                                {{ t.label }}:
+                                {{ value ? (value | date: 'dd/MM HH:mm') : '-' }}
+                              </span>
+                            </div>
+                          }
                         }
 
                         <div class="w-full h-1.5 bg-gray-100 rounded-full mt-1 overflow-hidden">
                           <div
-                            class="h-full bg-emerald-600/90 transition-all duration-500 ease-out"
-                            [style.width.%]="(config.filter(c => row[c.key]).length / config.length) * 100"
+                            class="h-full transition-all duration-500 ease-out"
+                            [style.width.%]="getTimelineBarPct(config, row)"
+                            [style.backgroundColor]="getTimelineBarColor(config, row)"
                           ></div>
                         </div>
                       </div>
@@ -275,7 +288,7 @@
                     @case ('status') {
                       @let value = $any(getCellValue(col, item));
                       @let configs = col.statusConfig || [];
-                      @let config = configs.find(c => c.value === value);
+                      @let config = configs.find((c) => c.value === value);
 
                       <div class="flex flex-col items-center justify-center">
                         <span [ngClass]="config?.class" class="text-xs font-bold">

@@ -10,6 +10,7 @@ interface MenuItem {
   label: string;
   route?: string;
   module: string;
+  requiredModules?: string[];
   children?: MenuItem[];
 }
 
@@ -32,23 +33,12 @@ export class SidebarComponent {
   private allMenuItems: MenuItem[] = [
     { icon: 'heroChartBar', label: 'Dashboard', route: '/admin/dashboard', module: 'dashboard' },
     {
-      icon: 'heroCube',
-      label: 'Catalog',
-      module: 'catalog',
-      children: [
-        { icon: 'heroTag', label: 'Categories', route: '/admin/categories', module: 'categories' },
-        { icon: 'heroArchiveBox', label: 'Products', route: '/admin/products', module: 'products' },
-      ],
+      icon: 'heroCurrencyDollar',
+      label: 'Financial Report',
+      route: '/admin/financial-report',
+      module: 'financial-report',
+      requiredModules: ['payments', 'paymentrefunds', 'paymentmethod'],
     },
-    {
-      icon: 'heroCube',
-      label: 'Articles',
-      route: '/admin/articles',
-      module: 'articles',
-    },
-    { icon: 'heroUsers', label: 'Staff', route: '/admin/staffs', module: 'staffs' },
-    { icon: 'heroShieldCheck', label: 'Permissions', route: '/admin/roles', module: 'roles' },
-    { icon: 'heroUser', label: 'Users', route: '/admin/users', module: 'users' },
     {
       icon: 'heroChatBubbleLeftRight',
       label: 'Feedbacks',
@@ -97,7 +87,7 @@ export class SidebarComponent {
           icon: 'heroReceiptPercent',
           label: 'Payment History',
           route: '/admin/payment-history',
-          module: 'payment-history',
+          module: 'payments',
         },
         {
           icon: 'heroArrowPathRoundedSquare',
@@ -109,10 +99,28 @@ export class SidebarComponent {
           icon: 'heroCog6Tooth',
           label: 'Payment Methods',
           route: '/admin/payment-methods',
-          module: 'paymentmethods',
+          module: 'paymentmethod',
         },
       ],
     },
+    {
+      icon: 'heroCube',
+      label: 'Catalog',
+      module: 'catalog',
+      children: [
+        { icon: 'heroTag', label: 'Categories', route: '/admin/categories', module: 'categories' },
+        { icon: 'heroArchiveBox', label: 'Products', route: '/admin/products', module: 'products' },
+      ],
+    },
+    {
+      icon: 'heroDocumentText',
+      label: 'Articles',
+      route: '/admin/articles',
+      module: 'articles',
+    },
+    { icon: 'heroUsers', label: 'Staff', route: '/admin/staffs', module: 'staffs' },
+    { icon: 'heroShieldCheck', label: 'Roles', route: '/admin/roles', module: 'roles' },
+    { icon: 'heroUser', label: 'Users', route: '/admin/users', module: 'users' },
   ];
 
   constructor() {
@@ -149,6 +157,10 @@ export class SidebarComponent {
           };
         }
         return null;
+      }
+
+      if (item.requiredModules) {
+        return item.requiredModules.every((m) => hasPermission(m)) ? item : null;
       }
 
       return hasPermission(item.module) ? item : null;

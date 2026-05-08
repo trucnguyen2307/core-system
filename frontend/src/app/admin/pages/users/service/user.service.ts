@@ -52,4 +52,8 @@ export class UserService extends BaseService {
   getTrafficStats(): Observable<any[]> {
     return this.getMany<any>(`${this.endpoint}/analytics/traffic`);
   }
+
+  getDashboardStats(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${this.endpoint}/analytics/dashboard`);
+  }
 }

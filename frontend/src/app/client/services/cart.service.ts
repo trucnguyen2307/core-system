@@ -7,13 +7,12 @@ import {
   Cart,
   CartItem,
   CheckoutPayload,
-  CheckoutResponse,
   DeliveryMethod,
   OrderResult,
   PaymentMethod,
 } from '@client/model/cart.model';
 
-export type { Cart, CartItem, CartProduct, PaymentMethod, DeliveryMethod, CheckoutPayload, OrderResult, CheckoutResponse } from '@client/model/cart.model';
+export type { Cart, CartItem, CartProduct, PaymentMethod, DeliveryMethod, CheckoutPayload, OrderResult } from '@client/model/cart.model';
 
 @Injectable({ providedIn: 'root' })
 export class CartService extends BaseService {
@@ -58,12 +57,22 @@ export class CartService extends BaseService {
     );
   }
 
-  checkout(payload: CheckoutPayload): Observable<CheckoutResponse> {
-    return this.http.post<CheckoutResponse>(`${this.baseUrl}/client/checkout`, payload);
+  placeOrder(payload: CheckoutPayload): Observable<OrderResult> {
+    return this.http.post<OrderResult>(`${this.baseUrl}/client/checkout/place-order`, payload);
   }
 
-  verifyPaymentOtp(otp: string, bank_account: string, bank_name: string): Observable<CheckoutResponse> {
-    return this.http.post<CheckoutResponse>(`${this.baseUrl}/client/checkout/verify-payment-otp`, { otp, bank_account, bank_name });
+  createPaypalOrder(payload: CheckoutPayload): Observable<{ paypalOrderId: string }> {
+    return this.http.post<{ paypalOrderId: string }>(
+      `${this.baseUrl}/client/checkout/paypal/create-order`,
+      payload,
+    );
+  }
+
+  capturePaypalOrder(paypalOrderId: string): Observable<OrderResult> {
+    return this.http.post<OrderResult>(
+      `${this.baseUrl}/client/checkout/paypal/capture-order`,
+      { paypal_order_id: paypalOrderId },
+    );
   }
 
   getPaymentMethods(): Observable<PaymentMethod[]> {

@@ -23,7 +23,7 @@ export const ADMIN_ROUTES: Routes = [
       {
         path: 'permissions',
         loadChildren: () =>
-          import('@admin/pages/permission/permission.routes').then((m) => m.PERMISSION_ROUTES),
+          import('@admin/pages/permissions/permission.routes').then((m) => m.PERMISSION_ROUTES),
       },
       {
         path: 'products',
@@ -39,21 +39,26 @@ export const ADMIN_ROUTES: Routes = [
         loadChildren: () => import('./pages/orders/order.routes').then((m) => m.ORDER_ROUTES),
       },
       {
-        path: 'payment-history',
-        loadChildren: () =>
-          import('./pages/payment_history/payment_history.routes').then(
-            (m) => m.PAYMENT_HISTORY_ROUTES,
-          ),
-      },
-      {
         path: 'orders-refund',
         loadChildren: () =>
           import('./pages/order-refunds/order-refund.routes').then((m) => m.ORDER_REFUND_ROUTES),
       },
       {
+        path: 'payment-history',
+        loadChildren: () =>
+          import('./pages/payments/payment.routes').then((m) => m.PAYMENT_HISTORY_ROUTES),
+      },
+      {
+        path: 'payment-methods',
+        loadChildren: () =>
+          import('./pages/payment-methods/payment-method.routes').then(
+            (m) => m.PAYMENT_METHOD_ROUTES,
+          ),
+      },
+      {
         path: 'payment-refunds',
         loadChildren: () =>
-          import('./pages/payment-refund/payment_refund.routes').then(
+          import('./pages/payment-refunds/payment_refund.routes').then(
             (m) => m.PAYMENT_REFUND_ROUTES,
           ),
       },
@@ -83,6 +88,13 @@ export const ADMIN_ROUTES: Routes = [
       {
         path: 'articles',
         loadChildren: () => import('./pages/articles/article.routes').then((m) => m.ARTICLE_ROUTES),
+      },
+      {
+        path: 'financial-report',
+        loadChildren: () =>
+          import('./pages/financial-report/financial-report.routes').then(
+            (m) => m.FINANCIAL_REPORT_ROUTES,
+          ),
       },
     ],
   },

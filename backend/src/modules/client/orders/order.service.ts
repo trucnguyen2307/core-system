@@ -15,6 +15,8 @@ import { OrderItem } from 'src/modules/admin/order-item/order-items.entity';
 import { DeliveryMethod } from 'src/modules/admin/delivery-methods/delivery-method.entity';
 import { OrderStatus } from 'src/common/enums/order-status.enum';
 import { PaymentMethod } from 'src/modules/admin/payment-methods/payment-methods.entity';
+import { Payment } from 'src/modules/admin/payment/payment.entity';
+import { PaymentStatus } from 'src/common/enums/payment-status.enum';
 import { CreateOrderDto } from './dto/CreateOrderDto';
 
 @Injectable()
@@ -36,6 +38,9 @@ export class OrdersService {
 
     @InjectRepository(PaymentMethod)
     private readonly paymentMethodRepository: Repository<PaymentMethod>,
+
+    @InjectRepository(Payment)
+    private readonly paymentRepository: Repository<Payment>,
   ) {}
 
   private generateOrderCode(
@@ -187,6 +192,21 @@ export class OrdersService {
       });
 
       await queryRunner.manager.save(order);
+
+      const paymentStatus =
+        paymentMethod.code.toUpperCase() === 'CASH'
+          ? PaymentStatus.PENDING
+          : PaymentStatus.SUCCESS;
+
+      const payment = this.paymentRepository.create({
+        order_id: order.id,
+        payment_method_id: paymentMethod.id,
+        status: paymentStatus,
+        amount: totalAmount,
+        transaction_code: dto.transaction_code ?? order.order_code,
+      });
+
+      await queryRunner.manager.save(payment);
 
       await queryRunner.commitTransaction();
 

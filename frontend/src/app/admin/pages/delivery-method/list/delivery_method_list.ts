@@ -70,8 +70,13 @@ export class DeliveryMethodList {
     {
       key: 'is_active',
       label: 'Status',
-      type: 'badge',
+      type: 'status',
       align: 'center',
+      value: (row) => row.is_active,
+      statusConfig: [
+        { value: true, label: 'Active', class: 'text-emerald-600' },
+        { value: false, label: 'Inactive', class: 'text-rose-600' },
+      ],
     },
     {
       key: 'actions',

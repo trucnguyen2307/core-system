@@ -1,215 +1,343 @@
-import { Component, OnInit, signal, inject, computed, ViewChild } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  signal,
+  inject,
+  ViewChildren,
+  QueryList,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgIconsModule } from '@ng-icons/core';
+import { Router } from '@angular/router';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { AuthService } from '@/auth/auth.service';
-import { Router } from '@angular/router';
 import { UserService } from '../users/service/user.service';
-import { OrderService } from '../orders/service/order.service';
+
+interface DashboardStats {
+  users: {
+    total: number;
+    active: number;
+    blocked: number;
+    pending: number;
+    newThisMonth: number;
+    newThisWeek: number;
+  };
+  pending: {
+    orders: number;
+    orderRefunds: number;
+    paymentRefunds: number;
+    activeDeliveries: number;
+  };
+  recentUsers: {
+    id: string;
+    fullName: string;
+    email: string;
+    avatar?: string;
+    status: string;
+    createdAt: string;
+  }[];
+  browserStats: { label: string; count: number }[];
+  userGrowth?: { month: string; count: number }[];
+  activeNow?: number;
+  topOrderers?: {
+    id: string;
+    fullName: string;
+    email: string;
+    avatar: string | null;
+    orderCount: number;
+    totalSpent: number;
+  }[];
+}
 
 interface QuickAction {
   label: string;
   icon: string;
-  colorClass: string;
-  hoverClass: string;
-  action: () => void;
+  iconColor: string;
+  bgColor: string;
+  route: string;
+  queryParams?: Record<string, string>;
+  module?: string;
 }
 
-interface TrafficStat {
-  source: string;
-  device: string;
-  os: string;
-  ip: string;
-  userAgent: string;
-  count: number;
-  percentage: number;
-  icon: string;
-}
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   imports: [CommonModule, NgIconsModule, BaseChartDirective],
   templateUrl: './dashboard.html',
 })
-export class Dashboard implements OnInit {
-  @ViewChild(BaseChartDirective) chart?: BaseChartDirective;
+export class Dashboard implements OnInit, OnDestroy {
+  @ViewChildren(BaseChartDirective) charts!: QueryList<BaseChartDirective>;
+
   private authService = inject(AuthService);
   private userService = inject(UserService);
   private router = inject(Router);
-  private orderService = inject(OrderService);
+
   currentUser = this.authService.currentUser;
-  latestUsers = signal<any[]>([]);
-  selectedPeriod = signal<'month' | 'year'>('year');
-  trafficSources = signal<any[]>([]);
-  
-  quickActions: QuickAction[] = [
+  readonly userModules = this.authService.userModules;
+
+  stats = signal<DashboardStats | null>(null);
+
+  readonly vnd = (val: number) =>
+    new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(val ?? 0));
+  loading = signal(true);
+
+  currentTime = signal(new Date());
+  private clockInterval?: ReturnType<typeof setInterval>;
+
+  private readonly _allActions: QuickAction[] = [
+    {
+      label: 'Financial Report',
+      icon: 'heroCurrencyDollar',
+      iconColor: 'text-emerald-600',
+      bgColor: 'bg-emerald-50',
+      route: '/admin/financial-report',
+      module: 'payments',
+    },
     {
       label: 'New Product',
       icon: 'heroPlusCircle',
-      colorClass: 'bg-blue-50 text-blue-600',
-      hoverClass: 'hover:border-blue-500 group-hover:bg-blue-600',
-      action: () => this.router.navigate(['/admin/products/create']),
+      iconColor: 'text-indigo-600',
+      bgColor: 'bg-indigo-50',
+      route: '/admin/products/create',
+      module: 'products',
     },
     {
-      label: 'Export Report',
-      icon: 'heroArrowDownTray',
-      colorClass: 'bg-green-50 text-green-600',
-      hoverClass: 'hover:border-green-500 group-hover:bg-green-600',
-      action: () => console.log('Exporting...'),
+      label: 'New Staff',
+      icon: 'heroUserPlus',
+      iconColor: 'text-sky-600',
+      bgColor: 'bg-sky-50',
+      route: '/admin/staffs/create',
+      module: 'staffs',
     },
     {
-      label: 'Staff List',
+      label: 'All Users',
       icon: 'heroUsers',
-      colorClass: 'bg-purple-50 text-purple-600',
-      hoverClass: 'hover:border-purple-500 group-hover:bg-purple-600',
-      action: () => this.router.navigate(['/admin/users']),
-    },
-    {
-      label: 'Site Settings',
-      icon: 'heroCog6Tooth',
-      colorClass: 'bg-gray-100 text-black',
-      hoverClass: 'hover:border-black group-hover:bg-black',
-      action: () => this.router.navigate(['/admin/settings']),
+      iconColor: 'text-gray-600',
+      bgColor: 'bg-gray-100',
+      route: '/admin/users',
+      module: 'users',
     },
   ];
 
-  public lineChartData: ChartConfiguration<'line'>['data'] = {
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  visibleActions = computed(() => {
+    const mods = this.userModules();
+    return this._allActions.filter((a) => !a.module || mods.includes(a.module));
+  });
+
+  hasPendingSection = computed(() => {
+    const mods = this.userModules();
+    return (
+      mods.includes('orders') ||
+      mods.includes('orderrefund') ||
+      mods.includes('paymentrefunds') ||
+      mods.includes('delivery')
+    );
+  });
+
+  lineData: ChartConfiguration<'line'>['data'] = {
+    labels: [],
     datasets: [
       {
-        data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        label: 'Revenue',
-        borderColor: '#2563eb',
-        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+        data: [],
+        label: 'New Users',
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59,130,246,0.07)',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: '#fff',
+        pointBorderColor: '#3b82f6',
+        pointBorderWidth: 2,
         fill: true,
         tension: 0.4,
-        pointRadius: 0,
-        pointHoverRadius: 6,
-        borderWidth: 3,
       },
     ],
   };
-  loadAnalytics() {
-    this.orderService.getRevenueStats().subscribe({
-      next: (res) => {
-        console.log('Dữ liệu từ API:', res);
-        
-        const monthlyData = new Array(12).fill(0);
-        
-        if (res && res.length > 0) {
-          res.forEach((item: any) => {
-            const monthIndex = parseInt(item.month) - 1;
-            if (monthIndex >= 0 && monthIndex < 12) {
-              monthlyData[monthIndex] = Number(item.revenue);
-            }
-          });
-        }
-      
-        if (this.lineChartData.datasets[0]) {
-          this.lineChartData.datasets[0].data = [...monthlyData];
-          
-          if (this.chart) {
-            this.chart.update();
-          } else {
-            setTimeout(() => this.chart?.update(), 200);
-          }
-        }
-      },
-      error: (err) => console.error('Lỗi API:', err)
-    });
-  }
-  public lineChartOptions: ChartOptions<'line'> = {
+
+  lineOptions: ChartOptions<'line'> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
       legend: { display: false },
       tooltip: {
-        mode: 'index',
-        intersect: false,
-        backgroundColor: '#fff',
-        titleColor: '#000',
-        bodyColor: '#666',
-        borderColor: '#eee',
+        backgroundColor: '#1f2937',
+        titleColor: '#f9fafb',
+        bodyColor: '#d1d5db',
+        borderColor: '#374151',
         borderWidth: 1,
-        padding: 12,
-        boxPadding: 6,
+        padding: 10,
+        boxPadding: 4,
+        callbacks: { label: (ctx) => ` ${ctx.parsed.y} new users` },
       },
     },
     scales: {
-      x: { grid: { display: false }, border: { display: false } },
-      y: {
-        grid: { color: '#f3f4f6', drawTicks: false },
+      x: {
+        grid: { display: false },
+        ticks: { color: '#9ca3af', font: { size: 10 } },
         border: { display: false },
-        ticks: { padding: 10 },
+      },
+      y: {
+        grid: { color: '#f3f4f6' },
+        ticks: { color: '#9ca3af', font: { size: 10 } },
+        beginAtZero: true,
+        border: { display: false },
       },
     },
   };
 
-  urgentOrders = signal([
-    { id: 'ORD-7721', customer: 'Alex Rivera', total: 120.5, time: '12 mins ago' },
-    { id: 'ORD-8812', customer: 'Sarah Jenkins', total: 450.0, time: '45 mins ago' },
-    { id: 'ORD-9901', customer: 'Michael Chen', total: 89.99, time: '1 hour ago' },
-  ]);
-
- ngOnInit() {
-    this.loadAnalytics();
-    this.fetchTrafficData();
-  }
-  // fetchLatestUsers() {
-  //   this.userService.paginate({ page: 1, limit: 5, sort: 'createdAt:desc' }).subscribe((res) => {
-  //     this.latestUsers.set(res.data);
-  //   });
-  // }
-
-  getGreeting(): string {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Good Morning';
-    if (hour < 18) return 'Good Afternoon';
-    return 'Good Evening';
-  }
-
-filterData(period: 'month' | 'year') {
-    this.selectedPeriod.set(period);
-    
-    if (period === 'month') {
-
-      this.lineChartData.labels = Array.from({ length: 30 }, (_, i) => `${i + 1}`);
-    } else {
-      this.lineChartData.labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      this.loadAnalytics();
-    }
-    
-    this.chart?.update();
-  }
-
-fetchTrafficData() {
-    this.userService.getTrafficStats().subscribe({
-      next: (res: any[]) => {
-        if (!res) return;
-        const mappedData: TrafficStat[] = res.map(item => ({
-          source: item.source || 'Unknown',
-          device: item.device || 'Desktop',
-          os: item.os || 'Unknown',
-          ip: item.ip || '0.0.0.0',
-          userAgent: item.userAgent || '',
-          count: Number(item.count),
-          percentage: Number(item.percentage) || 0,
-          icon: this.getIcon(item.source || '')
-        }));
-
-        this.trafficSources.set(mappedData);
+  doughnutData: ChartConfiguration<'doughnut'>['data'] = {
+    labels: [],
+    datasets: [
+      {
+        data: [],
+        backgroundColor: ['#3b82f6', '#8b5cf6', '#f43f5e', '#10b981', '#f59e0b', '#6b7280'],
+        borderWidth: 0,
+        hoverOffset: 4,
       },
-      error: (err) => console.error('Lỗi khi gọi API Traffic:', err)
+    ],
+  };
+
+  doughnutOptions: ChartOptions<'doughnut'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '72%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1f2937',
+        titleColor: '#f9fafb',
+        bodyColor: '#d1d5db',
+        borderColor: '#374151',
+        borderWidth: 1,
+        padding: 10,
+        boxPadding: 4,
+      },
+    },
+  };
+
+  readonly BROWSER_COLORS = ['#3b82f6', '#8b5cf6', '#f43f5e', '#10b981', '#f59e0b', '#6b7280'];
+
+  ngOnInit() {
+    this.clockInterval = setInterval(() => this.currentTime.set(new Date()), 1000);
+
+    this.userService.getDashboardStats().subscribe({
+      next: (data: DashboardStats) => {
+        this.stats.set(data);
+
+        if (data.userGrowth?.length) {
+          this.lineData = {
+            labels: data.userGrowth.map((r) => this.formatMonth(r.month)),
+            datasets: [
+              {
+                data: data.userGrowth.map((r) => r.count),
+                label: 'New Users',
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59,130,246,0.07)',
+                borderWidth: 2,
+                pointRadius: 4,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#3b82f6',
+                pointBorderWidth: 2,
+                fill: true,
+                tension: 0.4,
+              },
+            ],
+          };
+        }
+
+        this.doughnutData = {
+          labels: data.browserStats.map((b) => b.label),
+          datasets: [
+            {
+              data: data.browserStats.map((b) => b.count),
+              backgroundColor: this.BROWSER_COLORS.slice(0, data.browserStats.length),
+              borderWidth: 0,
+              hoverOffset: 4,
+            },
+          ],
+        };
+
+        this.loading.set(false);
+        setTimeout(() => this.charts.forEach((c) => c.update()), 100);
+      },
+      error: () => this.loading.set(false),
     });
   }
 
-  getIcon(source: string): string {
-    const s = source.toLowerCase();
-    if (s.includes('chrome')) return 'heroGlobeAlt';
-    if (s.includes('edge')) return 'heroGlobeAlt';
-    if (s.includes('safari')) return 'heroCursorArrowRays';
-    if (s.includes('firefox')) return 'heroFire';
-    return 'heroDevicePhoneMobile';
+  ngOnDestroy() {
+    clearInterval(this.clockInterval);
+  }
+
+  formatTime(d: Date): string {
+    const h = String(d.getHours()).padStart(2, '0');
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const s = String(d.getSeconds()).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  }
+
+  formatDate(d: Date): string {
+    return d.toLocaleDateString('en-US', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
+
+  private formatMonth(ym: string): string {
+    const [y, m] = ym.split('-');
+    const labels = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return `${labels[parseInt(m, 10) - 1]} '${y.slice(2)}`;
+  }
+
+  hasModule(mod: string): boolean {
+    return this.userModules().includes(mod);
+  }
+
+  totalBrowserSessions(): number {
+    return this.stats()?.browserStats.reduce((s, b) => s + b.count, 0) ?? 0;
+  }
+
+  getBrowserShare(count: number): number {
+    const total = this.totalBrowserSessions();
+    return total > 0 ? Math.round((count / total) * 100) : 0;
+  }
+
+  navigateTo(route: string, queryParams?: Record<string, string>) {
+    this.router.navigate([route], queryParams ? { queryParams } : {});
+  }
+
+  navigateAction(action: QuickAction) {
+    this.navigateTo(action.route, action.queryParams);
+  }
+
+  getGreeting(): string {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good Morning';
+    if (h < 18) return 'Good Afternoon';
+    return 'Good Evening';
+  }
+
+  timeAgo(date: string): string {
+    const diff = (Date.now() - new Date(date).getTime()) / 1000;
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
   }
 }

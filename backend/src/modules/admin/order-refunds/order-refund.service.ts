@@ -62,6 +62,24 @@ export class OrderRefundService extends BaseService<OrderRefund> {
           product.stock += refund.quantity;
           await queryRunner.manager.save(product);
         }
+
+        const payment = await queryRunner.manager.findOne(Payment, {
+          where: { order_id: refund.order_id, status: PaymentStatus.SUCCESS },
+        });
+
+        if (!payment)
+          throw new BadRequestException(
+            'No successful payment found for this order. Cannot create payment refund.',
+          );
+
+        const paymentRefund = queryRunner.manager.create(PaymentRefund, {
+          payment_id: payment.id,
+          order_refund_id: refund.id,
+          amount: refund.refund_amount,
+          status: RefundStatus.PENDING,
+        });
+
+        await queryRunner.manager.save(paymentRefund);
       } else if (status === OrderRefundStatus.REJECTED) {
         orderItem.status = OrderItemStatus.DELIVERED;
       } else if (
@@ -72,23 +90,6 @@ export class OrderRefundService extends BaseService<OrderRefund> {
       }
 
       await queryRunner.manager.save(orderItem);
-
-      // Khi APPROVED: tạo PaymentRefund để xử lý hoàn tiền thực tế
-      if (status === OrderRefundStatus.APPROVED) {
-        const payment = await queryRunner.manager.findOne(Payment, {
-          where: { order_id: refund.order_id, status: PaymentStatus.SUCCESS },
-        });
-
-        const paymentRefund = queryRunner.manager.create(PaymentRefund, {
-          payment_id: payment?.id ?? null,
-          order_refund_id: refund.id,
-          staff_id: staffInfo.id || null,
-          amount: refund.refund_amount,
-          status: RefundStatus.PENDING,
-        });
-
-        await queryRunner.manager.save(paymentRefund);
-      }
 
       await queryRunner.commitTransaction();
 

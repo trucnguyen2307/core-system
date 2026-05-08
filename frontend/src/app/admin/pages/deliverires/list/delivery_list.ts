@@ -177,28 +177,12 @@ export class DeliveryList implements OnInit, OnDestroy {
       align: 'left',
 
       timelineConfig: [
-        {
-          key: 'assignedAt',
-          label: 'Assigned',
-          color: 'bg-sky-500',
-        },
-        {
-          key: 'pickedAt',
-          label: 'Picked',
-          color: 'bg-amber-500',
-        },
-        {
-          key: 'shippedAt',
-          label: 'Shipped',
-          color: 'bg-violet-500',
-        },
-        {
-          key: 'deliveredAt',
-          label: 'Delivered',
-          color: 'bg-emerald-500',
-        },
-        { key: 'failedAt', label: 'Failed', color: 'bg-pink-500' },
-        { key: 'cancelledAt', label: 'Cancelled', color: 'bg-red-500' },
+        { key: 'assignedAt',  label: 'Assigned',  color: 'bg-sky-500' },
+        { key: 'pickedAt',    label: 'Picked',    color: 'bg-amber-500' },
+        { key: 'shippedAt',   label: 'Shipped',   color: 'bg-violet-500' },
+        { key: 'deliveredAt', label: 'Delivered', color: 'bg-emerald-500', terminalMode: 'expand',   barColor: '#10b981' },
+        { key: 'failedAt',    label: 'Failed',    color: 'bg-pink-500',    terminalMode: 'collapse', barColor: '#f43f5e' },
+        { key: 'cancelledAt', label: 'Cancelled', color: 'bg-red-500',     terminalMode: 'collapse', barColor: '#ef4444' },
       ],
     },
     {

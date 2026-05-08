@@ -10,15 +10,14 @@ export interface JwtAdmin {
   name: string;
   email: string;
   type: string;
-  staffCode?: string;
+  staff_code?: string;
   role: {
     id: number;
     name: string;
   };
-  permissions: {
-    code: string;
-    module: string;
-  }[];
+  // Flat string array (e.g. ["PRODUCT_LIST", ...]) — keeps the cookie under 4 KB.
+  permissions: string[];
+  modules: string[];
 }
 
 const cookieExtractor = (req: Request): string | null => {

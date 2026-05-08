@@ -30,13 +30,13 @@
           <li
             class="knowledge-slider-item rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300"
           >
-            <a
+            <!-- <a
               class="img-por rounded-t-xl overflow-hidden"
               [routerLink]="['/articles', blog.id]"
               [attr.aria-label]="'Read ' + blog.name"
             >
               <img [src]="getImageUrl(blog)" [alt]="blog.name" class="w-full object-cover" />
-            </a>
+            </a> -->
 
             <article class="p-4 bg-white rounded-b-xl">
               <div
@@ -58,7 +58,7 @@
               </div>
 
               <div class="clearfix"></div>
-
+<!-- 
               <a
                 [routerLink]="['/articles', blog.id]"
                 class="b-tittle block mt-3 text-lg font-bold hover:text-gray-700 transition-colors"
@@ -73,7 +73,7 @@
                   class="text-black font-bold underline ml-1 hover:no-underline"
                   >Read more</a
                 >
-              </p>
+              </p> -->
             </article>
           </li>
         } @empty {

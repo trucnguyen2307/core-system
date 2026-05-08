@@ -8,6 +8,17 @@ import {
   ILike,
   Repository,
 } from 'typeorm';
+import ExcelJS from 'exceljs';
+
+/**
+ * Per-field export config.
+ * - `true`  → include, auto-format key as column header
+ * - `string` → include, use the string as column header
+ * - `false` / omitted → exclude
+ */
+export type ExportFieldConfig<E extends object> = {
+  [K in keyof E]?: boolean | string;
+};
 
 export class BaseService<
   T extends { id?: IdType; deletedAt?: Date | null },
@@ -239,5 +250,43 @@ export class BaseService<
           [field]: ILike(`%${search}%`),
         }) as FindOptionsWhere<T>,
     );
+  }
+
+  async exportToExcel<E extends object>(
+    data: E[],
+    fields: ExportFieldConfig<E>,
+    sheetName = 'Export',
+  ): Promise<Buffer> {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet(sheetName);
+
+    const columns = (Object.entries(fields) as [string, boolean | string][])
+      .filter(([, v]) => v !== false && v != null)
+      .map(([key, v]) => ({
+        key,
+        header: typeof v === 'string' ? v : this.formatExcelHeader(key),
+      }));
+
+    sheet.columns = columns.map((col) => ({ header: col.header, key: col.key, width: 22 }));
+    sheet.getRow(1).font = { bold: true };
+
+    for (const row of data) {
+      const cells: Record<string, any> = {};
+      for (const col of columns) {
+        const val = (row as any)[col.key];
+        cells[col.key] = val == null ? '' : val;
+      }
+      sheet.addRow(cells);
+    }
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    return Buffer.from(buffer);
+  }
+
+  private formatExcelHeader(key: string): string {
+    return key
+      .replace(/_/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/\b\w/g, (c) => c.toUpperCase());
   }
 }

@@ -12,7 +12,7 @@ export interface UserPayload {
   name: string;
   type: string;
   role?: { id: number; name: string };
-  permissions?: { code: string }[];
+  permissions?: string[];
   modules?: string[];
   fullName?: string;
   avatar?: string;
@@ -30,7 +30,7 @@ export class AuthService {
   private socketService = inject(SocketService);
 
   currentUser = signal<UserPayload | null>(this.getStoredUser());
-  userPermissions = computed(() => this.currentUser()?.permissions?.map((p) => p.code) || []);
+  userPermissions = computed(() => this.currentUser()?.permissions || []);
   userModules = computed(() => this.currentUser()?.modules || []);
   isClientUser = computed(() => this.currentUser()?.type === 'USER');
 
@@ -160,6 +160,31 @@ export class AuthService {
   updateProfile(data: any): Observable<any> {
     return this.http
       .patch<any>(`${this.baseUrl}/auth/update-profile`, data, { withCredentials: true })
+      .pipe(
+        tap((res) => {
+          const userData = this.extractUserData(res);
+          if (userData) this.saveUser({ ...this.currentUser(), ...userData } as UserPayload);
+        }),
+      );
+  }
+
+  updateAdminProfile(data: any): Observable<any> {
+    const { avatar, ...rest } = data;
+    let body: FormData | object;
+
+    if (avatar instanceof File) {
+      const fd = new FormData();
+      fd.append('avatar', avatar);
+      Object.entries(rest).forEach(([k, v]) => {
+        if (v != null && v !== '') fd.append(k, String(v));
+      });
+      body = fd;
+    } else {
+      body = rest;
+    }
+
+    return this.http
+      .patch<any>(`${this.baseUrl}/admin/auth/profile`, body, { withCredentials: true })
       .pipe(
         tap((res) => {
           const userData = this.extractUserData(res);

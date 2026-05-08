@@ -48,4 +48,8 @@ export class ProductService extends BaseService {
   generateCode(categoryId: number) {
     return this.getOne<Product>(this.endpoint + '/generate-code', categoryId);
   }
+
+  exportExcel(): Observable<void> {
+    return this.downloadBlob(`${this.endpoint}/export`, 'products.xlsx');
+  }
 }
