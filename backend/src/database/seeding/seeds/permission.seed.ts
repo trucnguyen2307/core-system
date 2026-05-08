@@ -20,6 +20,7 @@ import { ArticlesController } from 'src/modules/admin/articles/article.controlle
 import { ProductImagesController } from 'src/modules/admin/product-images/product-images.controller';
 import { PaymentRefundsController } from 'src/modules/admin/payment-refunds/payment-refund.controller';
 import { PaymentMethodController } from 'src/modules/admin/payment-methods/payment-methods.controller';
+import { AdminChatController } from 'src/modules/chat/admin-chat.controller';
 
 const PERMISSIONS_METADATA_KEY = 'permissions';
 const ENTITY_METADATA_KEY = 'entity';
@@ -55,6 +56,7 @@ export class PermissionSeed {
       ProductImagesController,
       PaymentRefundsController,
       PaymentMethodController,
+      AdminChatController,
     ];
 
     const actionLabels: Record<string, string> = {

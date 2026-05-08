@@ -74,10 +74,29 @@ export class SocketGateway
 
       this.socketService.joinUserToRooms(client, payload);
 
+      try {
+        const joinedRooms =
+          (client as any)?.rooms instanceof Set
+            ? Array.from((client as any).rooms)
+            : undefined;
+        console.log('[Socket] Connected & joined rooms:', {
+          userId,
+          type: payload?.type,
+          modules: payload?.modules,
+          joinedRooms,
+        });
+      } catch {
+        // no-op
+      }
+
       const currentCount = this.activeUsers.get(userId) || 0;
       this.activeUsers.set(userId, currentCount + 1);
 
       if (currentCount === 0) {
+        await this.socketService.updateCustomerChatPresenceIfNeeded(
+          payload,
+          true,
+        );
         console.log(
           `🌐 [${payload.type.toUpperCase()}] ${payload.name} is ONLINE`,
         );
@@ -87,15 +106,26 @@ export class SocketGateway
     }
   }
 
-  handleDisconnect(client: IAuthenticatedSocket) {
+  async handleDisconnect(client: IAuthenticatedSocket) {
     if (client.user) {
       const userId = String(client.user.id);
       const currentCount = this.activeUsers.get(userId) || 1;
 
       if (currentCount <= 1) {
         this.activeUsers.delete(userId);
+        try {
+          await this.socketService.updateCustomerChatPresenceIfNeeded(
+            client.user,
+            false,
+          );
+        } catch (err: any) {
+          console.error('[Socket] Presence update failed on disconnect:', {
+            userId,
+            message: err?.message,
+          });
+        }
         console.log(
-          `🔌 [${client.user.type.toUpperCase()}] ${client.user.name} is OFFLINE`,
+          `[${client.user.type.toUpperCase()}] ${client.user.name} is OFFLINE`,
         );
       } else {
         this.activeUsers.set(userId, currentCount - 1);

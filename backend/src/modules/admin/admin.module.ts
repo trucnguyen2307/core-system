@@ -21,6 +21,7 @@ import { ArticlesModule } from './articles/article.module';
 import { ProductImagesModule } from './product-images/product-images.module';
 import { PaymentRefundsModule } from './payment-refunds/payment-refund.module';
 import { LibraryModule } from './library/library.module';
+import { ChatModule } from '../chat/chat.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { LibraryModule } from './library/library.module';
     ProductImagesModule,
     PaymentRefundsModule,
     LibraryModule,
+    ChatModule,
   ],
   exports: [
     AuthModule,
