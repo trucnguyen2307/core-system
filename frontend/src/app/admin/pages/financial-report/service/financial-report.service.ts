@@ -77,4 +77,11 @@ export class FinancialReportService extends BaseService {
   getStats(): Observable<FinancialStats> {
     return this.http.get<FinancialStats>(`${this.baseUrl}${this.endpoint}`);
   }
+
+  exportReport(sections: string[]): Observable<Blob> {
+    return this.http.post(`${this.baseUrl}/admin/payments/export`, { sections }, {
+      responseType: 'blob',
+      withCredentials: true,
+    });
+  }
 }

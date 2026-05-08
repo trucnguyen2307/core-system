@@ -1,5 +1,6 @@
 import { Component, OnInit, signal, inject, ViewChildren, QueryList } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { NgIconsModule } from '@ng-icons/core';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
@@ -15,7 +16,7 @@ import {
 @Component({
   selector: 'app-financial-report',
   standalone: true,
-  imports: [CommonModule, NgIconsModule, BaseChartDirective],
+  imports: [CommonModule, FormsModule, NgIconsModule, BaseChartDirective],
   templateUrl: './financial-report.html',
 })
 export class FinancialReport implements OnInit {
@@ -27,6 +28,20 @@ export class FinancialReport implements OnInit {
   loading = signal(true);
   error = signal<string | null>(null);
   period = signal<'month' | 'year'>('month');
+
+  showExportModal = signal(false);
+  exporting = signal(false);
+
+  readonly exportSections = [
+    { key: 'summary',    label: 'Financial Summary',    selected: true },
+    { key: 'monthly',    label: 'Monthly Revenue',       selected: true },
+    { key: 'yearly',     label: 'Yearly Revenue',        selected: true },
+    { key: 'methods',    label: 'Payment Methods',       selected: true },
+    { key: 'payments',   label: 'Payment Transactions',  selected: true },
+    { key: 'refunds',    label: 'Refunds',               selected: true },
+    { key: 'orders',     label: 'Order Status',          selected: true },
+    { key: 'deliveries', label: 'Delivery Status',       selected: true },
+  ];
 
   readonly vnd = (val: number) =>
     new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(val ?? 0));
@@ -285,5 +300,25 @@ export class FinancialReport implements OnInit {
   getDeliveryShare(count: number): number {
     const total = this.totalDeliveryCount();
     return total > 0 ? Math.round((count / total) * 100) : 0;
+  }
+
+  exportReport() {
+    const sections = this.exportSections.filter((s) => s.selected).map((s) => s.key);
+    if (!sections.length) return;
+
+    this.exporting.set(true);
+    this.service.exportReport(sections).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `financial-report-${new Date().toISOString().split('T')[0]}.xlsx`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.exporting.set(false);
+        this.showExportModal.set(false);
+      },
+      error: () => this.exporting.set(false),
+    });
   }
 }
