@@ -35,25 +35,25 @@ export class OrderSeed {
 
     const users = await this.userRepo.find();
     if (users.length === 0) {
-      console.log('⚠️ Hãy seed Users trước!');
+      console.log('Please seed Users first!');
       return;
     }
 
     const products = await this.productRepo.find();
     if (products.length === 0) {
-      console.log('⚠️ Hãy seed Products trước!');
+      console.log('Please seed Products first!');
       return;
     }
 
     const deliveryMethods = await this.deliveryMethodRepo.find();
     if (deliveryMethods.length === 0) {
-      console.log('⚠️ Hãy seed Delivery Methods trước!');
+      console.log('Please seed Delivery Methods first!');
       return;
     }
 
     const paymentMethods = await this.paymentMethodRepo.find();
     if (paymentMethods.length === 0) {
-      console.log('⚠️ Hãy seed Payment Methods trước!');
+      console.log('Please seed Payment Methods first!');
       return;
     }
 
@@ -86,13 +86,13 @@ export class OrderSeed {
         delivery_price: deliveryPrice,
         payment_method_id: paymentMethod.id,
         total_amount: productPrice + deliveryPrice,
-        shipping_address: randomUser.address || 'Địa chỉ mặc định hệ thống',
+        shipping_address: randomUser.address || 'Default system address',
       });
     }
 
     const newOrders = this.orderRepo.create(ordersToInsert);
     await this.orderRepo.save(newOrders);
 
-    console.log(`--- [Seed] Đã tạo ${newOrders.length} đơn hàng thành công.`);
+    console.log(`--- [Seed] Successfully created ${newOrders.length} orders.`);
   }
 }

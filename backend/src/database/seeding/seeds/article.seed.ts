@@ -15,9 +15,9 @@ export class ArticleSeed {
     const count = await this.articleRepository.count();
     if (count === 0) {
       const articles = [
-        { name: 'Về chúng tôi', type: ArticleType.ARTICLE },
-        { name: 'Sản phẩm nổi bật 2026', type: ArticleType.ARTICLE },
-        { name: 'Cột mốc lịch sử', type: ArticleType.TIMELINE },
+        { name: 'About Us', type: ArticleType.ARTICLE },
+        { name: 'Featured Products 2026', type: ArticleType.ARTICLE },
+        { name: 'Historical Milestones', type: ArticleType.TIMELINE },
         {
           name: 'Donec commo is vulputate',
           type: ArticleType.BLOG,
@@ -48,7 +48,7 @@ export class ArticleSeed {
         const article = this.articleRepository.create(item);
         await this.articleRepository.save(article);
       }
-      console.log('✅ Seeded Articles successfully');
+      console.log('Seeded Articles successfully');
     }
   }
 }

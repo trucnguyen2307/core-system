@@ -18,12 +18,12 @@ export class PaymentMethodsSeed {
     const rawMethods: Array<Partial<PaymentMethod>> = [
       {
         code: 'CASH',
-        name: 'Thanh toán tiền mặt (COD)',
+        name: 'Cash on Delivery (COD)',
         is_active: true,
       },
       {
         code: 'PAYPAL',
-        name: 'Cổng thanh toán online PayPal',
+        name: 'PayPal Online Payment Gateway',
         is_active: true,
       },
     ];
@@ -34,6 +34,6 @@ export class PaymentMethodsSeed {
 
     await this.paymentMethodRepo.save(this.paymentMethodRepo.create(data));
 
-    console.log('✅ Seed Payment Methods thành công!');
+    console.log('Seed Payment Methods successfully!');
   }
 }
