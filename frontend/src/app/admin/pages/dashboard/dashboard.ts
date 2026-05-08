@@ -1,4 +1,13 @@
-import { Component, OnInit, OnDestroy, signal, inject, ViewChildren, QueryList, computed } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  signal,
+  inject,
+  ViewChildren,
+  QueryList,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgIconsModule } from '@ng-icons/core';
 import { Router } from '@angular/router';
@@ -79,10 +88,38 @@ export class Dashboard implements OnInit, OnDestroy {
   private clockInterval?: ReturnType<typeof setInterval>;
 
   private readonly _allActions: QuickAction[] = [
-    { label: 'Financial Report', icon: 'heroChartBarSquare', iconColor: 'text-emerald-600', bgColor: 'bg-emerald-50', route: '/admin/financial-report', module: 'payments' },
-    { label: 'New Product',      icon: 'heroPlusCircle',     iconColor: 'text-indigo-600',  bgColor: 'bg-indigo-50',  route: '/admin/products/create',  module: 'products' },
-    { label: 'New Staff',        icon: 'heroUserPlus',       iconColor: 'text-sky-600',     bgColor: 'bg-sky-50',     route: '/admin/staffs/create',   module: 'staffs' },
-    { label: 'All Users',        icon: 'heroUsers',          iconColor: 'text-gray-600',    bgColor: 'bg-gray-100',   route: '/admin/users',           module: 'users' },
+    {
+      label: 'Financial Report',
+      icon: 'heroCurrencyDollar',
+      iconColor: 'text-emerald-600',
+      bgColor: 'bg-emerald-50',
+      route: '/admin/financial-report',
+      module: 'payments',
+    },
+    {
+      label: 'New Product',
+      icon: 'heroPlusCircle',
+      iconColor: 'text-indigo-600',
+      bgColor: 'bg-indigo-50',
+      route: '/admin/products/create',
+      module: 'products',
+    },
+    {
+      label: 'New Staff',
+      icon: 'heroUserPlus',
+      iconColor: 'text-sky-600',
+      bgColor: 'bg-sky-50',
+      route: '/admin/staffs/create',
+      module: 'staffs',
+    },
+    {
+      label: 'All Users',
+      icon: 'heroUsers',
+      iconColor: 'text-gray-600',
+      bgColor: 'bg-gray-100',
+      route: '/admin/users',
+      module: 'users',
+    },
   ];
 
   visibleActions = computed(() => {
@@ -251,7 +288,20 @@ export class Dashboard implements OnInit, OnDestroy {
 
   private formatMonth(ym: string): string {
     const [y, m] = ym.split('-');
-    const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const labels = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return `${labels[parseInt(m, 10) - 1]} '${y.slice(2)}`;
   }
 
@@ -285,8 +335,8 @@ export class Dashboard implements OnInit, OnDestroy {
 
   timeAgo(date: string): string {
     const diff = (Date.now() - new Date(date).getTime()) / 1000;
-    if (diff < 60)    return 'just now';
-    if (diff < 3600)  return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
     if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
     return `${Math.floor(diff / 86400)}d ago`;
   }

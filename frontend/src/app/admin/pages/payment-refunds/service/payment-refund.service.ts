@@ -8,6 +8,10 @@ import { PaymentRefund } from '../model/payment-refund.model';
 export class PaymentRefundService extends BaseService {
   private readonly endpoint = '/admin/payment-refunds';
 
+  getAll(): Observable<PaymentRefund[]> {
+    return this.getMany<PaymentRefund>(this.endpoint);
+  }
+
   paginate(params: {
     page?: number;
     limit?: number;

@@ -33,7 +33,7 @@ export class SidebarComponent {
   private allMenuItems: MenuItem[] = [
     { icon: 'heroChartBar', label: 'Dashboard', route: '/admin/dashboard', module: 'dashboard' },
     {
-      icon: 'heroChartBarSquare',
+      icon: 'heroCurrencyDollar',
       label: 'Financial Report',
       route: '/admin/financial-report',
       module: 'financial-report',
@@ -122,7 +122,7 @@ export class SidebarComponent {
       ],
     },
     {
-      icon: 'heroCube',
+      icon: 'heroDocumentText',
       label: 'Articles',
       route: '/admin/articles',
       module: 'articles',

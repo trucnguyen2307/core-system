@@ -9,6 +9,7 @@ import {
   MonthlyStat,
   YearlyStat,
   MethodStat,
+  DeliveryStat,
 } from './service/financial-report.service';
 
 @Component({
@@ -145,6 +146,14 @@ export class FinancialReport implements OnInit {
     },
   };
 
+  readonly deliveryStatusConfig: Record<string, { label: string; color: string; cls: string }> = {
+    PENDING:   { label: 'Pending',   color: '#f59e0b', cls: 'bg-amber-50 text-amber-700 border border-amber-100' },
+    ASSIGNED:  { label: 'Assigned',  color: '#8b5cf6', cls: 'bg-violet-50 text-violet-700 border border-violet-100' },
+    SHIPPED:   { label: 'Shipped',   color: '#0ea5e9', cls: 'bg-sky-50 text-sky-700 border border-sky-100' },
+    DELIVERED: { label: 'Delivered', color: '#10b981', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-100' },
+    FAILED:    { label: 'Failed',    color: '#f43f5e', cls: 'bg-rose-50 text-rose-700 border border-rose-100' },
+  };
+
   readonly orderStatusConfig: Record<string, { label: string; color: string; cls: string }> = {
     DELIVERED:  { label: 'Delivered',  color: '#10b981', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-100' },
     COMPLETED:  { label: 'Completed',  color: '#3b82f6', cls: 'bg-blue-50 text-blue-700 border border-blue-100' },
@@ -161,10 +170,15 @@ export class FinancialReport implements OnInit {
     datasets: [{ data: [], backgroundColor: [], borderWidth: 0, hoverOffset: 4 }],
   };
 
-  donutChartOptions: ChartOptions<'doughnut'> = {
+  donutDeliveryChartData: ChartConfiguration<'doughnut'>['data'] = {
+    labels: [],
+    datasets: [{ data: [], backgroundColor: [], borderWidth: 0, hoverOffset: 4 }],
+  };
+
+  readonly donutChartOptions: ChartOptions<'doughnut'> = {
     responsive: true,
     maintainAspectRatio: false,
-    cutout: '70%',
+    cutout: '72%',
     plugins: {
       legend: { display: false },
       tooltip: {
@@ -176,7 +190,7 @@ export class FinancialReport implements OnInit {
         padding: 10,
         boxPadding: 4,
         callbacks: {
-          label: (ctx) => ` ${ctx.label}: ${ctx.parsed} orders`,
+          label: (ctx) => ` ${ctx.label}: ${ctx.parsed}`,
         },
       },
     },
@@ -188,6 +202,7 @@ export class FinancialReport implements OnInit {
         this.stats.set(data);
         this.buildChart(data.monthlyStats);
         this.buildDonut(data.orderStats);
+        this.buildDeliveryDonut(data.deliveryStats);
         this.loading.set(false);
       },
       error: () => {
@@ -235,6 +250,20 @@ export class FinancialReport implements OnInit {
     setTimeout(() => this.charts?.forEach((c) => c.update()), 100);
   }
 
+  private buildDeliveryDonut(stats: DeliveryStat[]) {
+    const sorted = [...stats].sort((a, b) => b.count - a.count);
+    this.donutDeliveryChartData = {
+      labels: sorted.map((s) => this.deliveryStatusConfig[s.status]?.label ?? s.status),
+      datasets: [{
+        data: sorted.map((s) => s.count),
+        backgroundColor: sorted.map((s) => this.deliveryStatusConfig[s.status]?.color ?? '#6b7280'),
+        borderWidth: 0,
+        hoverOffset: 4,
+      }],
+    };
+    setTimeout(() => this.charts?.forEach((c) => c.update()), 100);
+  }
+
   getMethodShare(item: MethodStat): number {
     const total = this.stats()?.byPaymentMethod.reduce((s, m) => s + m.total, 0) ?? 0;
     return total > 0 ? Math.round((item.total / total) * 100) : 0;
@@ -246,6 +275,15 @@ export class FinancialReport implements OnInit {
 
   getOrderShare(count: number): number {
     const total = this.totalOrderCount();
+    return total > 0 ? Math.round((count / total) * 100) : 0;
+  }
+
+  totalDeliveryCount(): number {
+    return this.stats()?.deliveryStats?.reduce((s, r) => s + r.count, 0) ?? 0;
+  }
+
+  getDeliveryShare(count: number): number {
+    const total = this.totalDeliveryCount();
     return total > 0 ? Math.round((count / total) * 100) : 0;
   }
 }

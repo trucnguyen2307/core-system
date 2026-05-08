@@ -5,6 +5,8 @@
   [subtitle]="'Manage your product catalog, pricing, and inventory'"
   [columns]="productColumns"
   [fetch]="listProducts"
+  [showExport]="true"
+  (exportClick)="handleExport()"
   (actionClick)="handleTableAction($event)"
 >
 </app-table-list>

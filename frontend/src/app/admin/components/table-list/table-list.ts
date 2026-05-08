@@ -58,6 +58,9 @@ export class TableListComponent<T extends Record<string, any> = any> {
 
   filterConfigs = input<TableFilterOption[]>([]);
 
+  showExport = input<boolean>(false);
+  exportClick = output<void>();
+
   private readonly internalFilters = signal<Record<string, any>>({});
   private readonly internalData = signal<T[]>([]);
   private readonly internalMeta = signal<TablePaginationMeta | null>(null);

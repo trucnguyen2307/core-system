@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { map, tap } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { PaginatedResponse } from '@models/pagination-model';
 
@@ -70,5 +71,24 @@ export abstract class BaseService {
    */
   protected updateSort<T>(endpoint: string, id: string | number, sort: number): Observable<T> {
     return this.patch<T>(`${endpoint}/sort`, id, { sort });
+  }
+
+  /**
+   * [DOWNLOAD] - Tải file từ endpoint, tự trigger browser download
+   */
+  protected downloadBlob(endpoint: string, filename: string): Observable<void> {
+    return this.http
+      .get(`${this.baseUrl}${endpoint}`, { responseType: 'blob' })
+      .pipe(
+        tap((blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.click();
+          URL.revokeObjectURL(url);
+        }),
+        map(() => void 0),
+      );
   }
 }

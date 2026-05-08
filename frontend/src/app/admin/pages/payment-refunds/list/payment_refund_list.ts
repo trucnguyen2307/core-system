@@ -54,24 +54,17 @@ export class PaymentRefundList {
       value: (row) => row.orderRefund?.order?.order_code || '-',
     },
     {
-      key: 'payment_method',
-      label: 'Payment Method',
-      type: 'text',
-      align: 'center',
-      value: (row) => row.payment?.payment_method?.name || '-',
-    },
-    {
       key: 'original_amount',
       label: 'Original Amount',
       type: 'text',
-      align: 'right',
+      align: 'center',
       value: (row) => this.vnd(row.payment?.amount ?? 0),
     },
     {
       key: 'amount',
       label: 'Refund Amount',
       type: 'text',
-      align: 'right',
+      align: 'center',
       value: (row) => this.vnd(row.amount),
     },
     {
@@ -113,8 +106,6 @@ export class PaymentRefundList {
       label: 'Actions',
       type: 'action',
       align: 'center',
-      actionGuard: (row) =>
-        row.status === RefundStatus.COMPLETED || row.status === RefundStatus.FAILED,
     },
   ];
 

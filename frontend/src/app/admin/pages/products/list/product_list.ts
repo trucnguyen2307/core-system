@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild, inject } from '@angular/core';
+import { Component, ViewChild, inject, signal } from '@angular/core';
 import { NgIconsModule } from '@ng-icons/core';
 import { Router } from '@angular/router';
 import { Product } from '../model/product.model';
@@ -25,6 +25,11 @@ export class ProductList {
 
   @ViewChild(TableListComponent) private table?: TableListComponent<Product>;
 
+  readonly exporting = signal(false);
+
+  readonly vnd = (val: number) =>
+    new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(val));
+
   readonly productColumns: TableColumn<Product>[] = [
     {
       key: 'sort',
@@ -33,7 +38,7 @@ export class ProductList {
       align: 'center',
       sortKey: 'sort',
     },
-     {
+    {
       key: 'product_code',
       label: 'Code',
       type: 'badge',
@@ -56,7 +61,7 @@ export class ProductList {
       label: 'Price',
       type: 'text',
       align: 'left',
-      value: (row: Product) => `$${Number(row.price).toFixed(2)}`,
+      value: (row) => this.vnd(row.price),
     },
     {
       key: 'stock',
@@ -83,6 +88,15 @@ export class ProductList {
     page: number;
     limit: number;
   }) => Observable<PaginatedResponse<Product>> = (params) => this.productService.paginate(params);
+
+  handleExport() {
+    if (this.exporting()) return;
+    this.exporting.set(true);
+    this.productService.exportExcel().subscribe({
+      next: () => this.exporting.set(false),
+      error: () => this.exporting.set(false),
+    });
+  }
 
   handleTableAction(event: TableActionEvent<Product>) {
     const item = event.item;

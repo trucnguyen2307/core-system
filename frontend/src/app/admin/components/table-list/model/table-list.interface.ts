@@ -62,7 +62,7 @@ export interface TableFilterOption {
 }
 
 export interface TableStatusConfig {
-  value: string | number;
+  value: string | number | boolean;
   label: string;
   class?: string;
 }

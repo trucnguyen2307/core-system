@@ -30,6 +30,7 @@ export class PaymentsService extends BaseService<Payment, string> {
       orderStats,
       monthlyOrders,
       yearlyOrders,
+      deliveryStats,
     ] = await Promise.all([
       // All-time payment summary with delivery breakdown
       this.dataSource.query<any[]>(`
@@ -142,6 +143,12 @@ export class PaymentsService extends BaseService<Payment, string> {
         GROUP BY YEAR(createdAt)
         ORDER BY year ASC
       `),
+      // Delivery count by status
+      this.dataSource.query<any[]>(`
+        SELECT status, COUNT(id) AS count
+        FROM deliveries
+        GROUP BY status
+      `),
     ]);
 
     const now = new Date();
@@ -249,6 +256,10 @@ export class PaymentsService extends BaseService<Payment, string> {
       monthlyStats,
       yearlyStats,
       orderStats: orderStats.map((s) => ({
+        status: s.status as string,
+        count: Number(s.count),
+      })),
+      deliveryStats: deliveryStats.map((s) => ({
         status: s.status as string,
         count: Number(s.count),
       })),

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BaseService } from '@core/services/base.service';
 import { Observable } from 'rxjs';
 
+// --- Financial ---
 export interface FinancialSummary {
   totalRevenue: number;
   deliveryRevenue: number;
@@ -26,6 +27,7 @@ export interface StatusStat {
   count: number;
 }
 
+// --- Time-based ---
 export interface MonthlyStat {
   year: number;
   month: number;
@@ -45,11 +47,18 @@ export interface YearlyStat {
   refunded: number;
 }
 
+// --- Order ---
 export interface OrderStat {
   status: string;
   count: number;
 }
 
+export interface DeliveryStat {
+  status: string;
+  count: number;
+}
+
+// --- Aggregate ---
 export interface FinancialStats {
   summary: FinancialSummary;
   byPaymentMethod: MethodStat[];
@@ -58,6 +67,7 @@ export interface FinancialStats {
   monthlyStats: MonthlyStat[];
   yearlyStats: YearlyStat[];
   orderStats: OrderStat[];
+  deliveryStats: DeliveryStat[];
 }
 
 @Injectable({ providedIn: 'root' })

@@ -31,7 +31,7 @@ export class PaymentRefundsController extends BaseController<
   }
 
   protected override getSearchFields(): (keyof PaymentRefund)[] {
-    return ['id', 'transaction_code', 'amount'];
+    return ['transaction_code', 'amount'];
   }
 
   protected getFindOneOptions(id: number): FindOneOptions<PaymentRefund> {

@@ -7,11 +7,13 @@ import {
   Post,
   Put,
   Query,
+  Res,
   UseGuards,
   SetMetadata,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
+import { Response } from 'express';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -82,6 +84,46 @@ export class ProductsController extends BaseController<
   @ApiParam({ name: 'id' })
   async delete(@Param('id') id: number) {
     return await this.productsService.delete(id);
+  }
+
+  @Get('export')
+  @Permissions('LIST')
+  @ApiOperation({ summary: 'Export products to Excel' })
+  async exportProducts(@Res() res: Response) {
+    const products = await this.productsService.find({
+      relations: { category: true },
+      order: { sort: 'ASC' } as any,
+    });
+
+    const flat = products.map((p) => ({
+      product_code: p.product_code,
+      name: p.name,
+      category: (p as any).category?.name ?? '',
+      price: p.price,
+      stock: p.stock,
+      image_url: p.image_url,
+      description: p.description,
+    }));
+
+    const buffer = await this.productsService.exportToExcel(
+      flat,
+      {
+        product_code: 'Product Code',
+        name: 'Product Name',
+        category: 'Category',
+        price: 'Price (VND)',
+        stock: 'Stock',
+        image_url: 'Image URL',
+        description: 'Description',
+      },
+      'Products',
+    );
+
+    res.set({
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': 'attachment; filename="products.xlsx"',
+    });
+    res.send(buffer);
   }
 
   @Get('generate-code/:categoryId')
