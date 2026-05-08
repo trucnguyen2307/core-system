@@ -56,11 +56,11 @@ export class SocketService {
       this.server.to(roomName).emit(event, payload);
 
       console.log(
-        `📡 [Socket] Broadcast to Module [${moduleName.toUpperCase()}]: Event [${event}]`,
+        `[Socket] Broadcast to Module [${moduleName.toUpperCase()}]: Event [${event}]`,
       );
     } else {
       console.warn(
-        '⚠️ [SocketService] Server instance is not initialized yet.',
+        '[SocketService] Server instance is not initialized yet.',
       );
     }
   }

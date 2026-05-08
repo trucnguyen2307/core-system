@@ -40,15 +40,6 @@ export class SidebarComponent {
       requiredModules: ['payments', 'paymentrefunds', 'paymentmethod'],
     },
     {
-      icon: 'heroCube',
-      label: 'Articles',
-      route: '/admin/articles',
-      module: 'articles',
-    },
-    { icon: 'heroUsers', label: 'Staff', route: '/admin/staffs', module: 'staffs' },
-    { icon: 'heroShieldCheck', label: 'Permissions', route: '/admin/roles', module: 'roles' },
-    { icon: 'heroUser', label: 'Users', route: '/admin/users', module: 'users' },
-    {
       icon: 'heroChatBubbleLeftRight',
       label: 'Feedbacks',
       route: '/admin/feedbacks',
