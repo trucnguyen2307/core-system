@@ -72,6 +72,11 @@ export const ADMIN_ROUTES: Routes = [
         loadChildren: () => import('./pages/users/user.routes').then((m) => m.USER_ROUTES),
       },
       {
+        path: 'feedbacks',
+        loadChildren: () =>
+          import('./pages/feedbacks/feedback.routes').then((m) => m.FEEDBACK_ROUTES),
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfileComponent),
       },

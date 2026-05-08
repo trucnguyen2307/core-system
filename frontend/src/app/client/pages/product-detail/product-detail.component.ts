@@ -1,8 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '@/auth/auth.service';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Product } from '@admin/pages/products/model/product.model';
 import {
   BreadcrumbComponent,
@@ -14,10 +12,15 @@ import { ClientProductService } from '@client/services/product.service';
 import { WishlistService } from '@client/services/wishtlist.service';
 import { toast } from 'ngx-sonner';
 
+interface ReviewThread {
+  customer: ClientFeedback;
+  replies: ClientFeedback[];
+}
+
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, BreadcrumbComponent],
+  imports: [CommonModule, RouterLink, BreadcrumbComponent],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.css',
 })
@@ -28,25 +31,19 @@ export class ProductDetailComponent implements OnInit {
   mainImage = signal<string>('');
   galleryImages = signal<string[]>([]);
   reviews = signal<ClientFeedback[]>([]);
-  reviewRating = signal<number>(5);
-  reviewComment = signal<string>('');
-  isSubmittingReview = signal<boolean>(false);
-  reviewMessage = signal<string>('');
-  reviewError = signal<string>('');
+  reviewThreads = computed<ReviewThread[]>(() => this.groupReviewThreads(this.reviews()));
   activeTab = signal<'description' | 'review'>('description');
   isAddingToCart = signal<boolean>(false);
 
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
   private productService = inject(ClientProductService);
   private feedbackService = inject(ClientFeedbackService);
   private cartService = inject(CartService);
   wishlistService = inject(WishlistService);
-  authService = inject(AuthService);
 
   breadcrumbData = signal<BreadcrumbItem[]>([
-    { label: 'Home', link: '/' },
     { label: 'Shop', link: '/product-category' },
+    { label: 'Product Detail' },
   ]);
 
   ngOnInit() {
@@ -74,11 +71,7 @@ export class ProductDetailComponent implements OnInit {
 
           this.galleryImages.set(uniqueGalleryImages);
           this.mainImage.set(uniqueGalleryImages[0] || '/images/no-image.jpg');
-          this.breadcrumbData.set([
-            { label: 'Home', link: '/' },
-            { label: 'Shop', link: '/product-category' },
-            { label: productData?.name || 'Product detail' },
-          ]);
+          this.breadcrumbData.set(this.createBreadcrumbData(productData));
           this.loadReviews(productData.id);
         } else {
           this.product.set(null);
@@ -97,6 +90,22 @@ export class ProductDetailComponent implements OnInit {
     });
   }
 
+  private createBreadcrumbData(productData: Product): BreadcrumbItem[] {
+    const breadcrumbData: BreadcrumbItem[] = [{ label: 'Shop', link: '/product-category' }];
+    const categoryId = productData.category?.id ?? productData.category_id;
+
+    if (productData.category?.name) {
+      breadcrumbData.push({
+        label: productData.category.name,
+        link: '/product-category',
+        queryParams: categoryId ? { categoryId } : undefined,
+      });
+    }
+
+    breadcrumbData.push({ label: productData.name || 'Product Detail' });
+    return breadcrumbData;
+  }
+
   loadReviews(productId: number) {
     this.feedbackService.paginate({ limit: 20, product_id: productId }).subscribe({
       next: (res) => this.reviews.set(res.data),
@@ -104,48 +113,29 @@ export class ProductDetailComponent implements OnInit {
     });
   }
 
-  setReviewRating(rating: number) {
-    this.reviewRating.set(rating);
+  private groupReviewThreads(reviews: ClientFeedback[]): ReviewThread[] {
+    const customerFeedbacks = reviews
+      .filter((review) => !review.staff_id)
+      .sort((a, b) => this.timeOf(b.createdAt) - this.timeOf(a.createdAt));
+
+    const staffReplies = reviews
+      .filter((review) => !!review.staff_id)
+      .sort((a, b) => this.timeOf(a.createdAt) - this.timeOf(b.createdAt));
+
+    return customerFeedbacks.map((customer) => ({
+      customer,
+      replies: staffReplies.filter((reply) => reply.order_item_id === customer.order_item_id),
+    }));
+  }
+
+  private timeOf(value?: string | Date): number {
+    if (!value) return 0;
+    const time = new Date(value).getTime();
+    return Number.isFinite(time) ? time : 0;
   }
 
   setActiveTab(tab: 'description' | 'review') {
     this.activeTab.set(tab);
-  }
-
-  submitReview() {
-    const productId = this.product()?.id;
-    if (!productId) return;
-
-    this.reviewMessage.set('');
-    this.reviewError.set('');
-
-    if (!this.authService.currentUser()) {
-      this.router.navigate(['/login']);
-      return;
-    }
-
-    this.isSubmittingReview.set(true);
-    this.feedbackService
-      .createReview({
-        product_id: productId,
-        rating: this.reviewRating(),
-        comment: this.reviewComment().trim(),
-      })
-      .subscribe({
-        next: () => {
-          this.reviewComment.set('');
-          this.reviewRating.set(5);
-          this.reviewMessage.set('Thanks you review product.');
-          this.loadReviews(productId);
-          this.isSubmittingReview.set(false);
-        },
-        error: (err) => {
-          this.reviewError.set(
-            err?.error?.message || 'You need buy product before rate to product.',
-          );
-          this.isSubmittingReview.set(false);
-        },
-      });
   }
 
   addToCart() {

@@ -5,7 +5,6 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
-  OneToOne,
 } from 'typeorm';
 import { Order } from '../orders/orders.entity';
 import { Product } from '../products/entities/product.entity';
@@ -65,6 +64,6 @@ export class OrderItem extends BaseEntity {
   @OneToMany(() => OrderRefund, (refund) => refund.orderItem)
   refunds: OrderRefund[];
 
-  @OneToOne(() => Feedback, (feedback) => feedback.orderItem)
-  feedbacks: Feedback;
+  @OneToMany(() => Feedback, (feedback) => feedback.orderItem)
+  feedbacks: Feedback[];
 }

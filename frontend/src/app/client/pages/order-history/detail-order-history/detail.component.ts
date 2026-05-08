@@ -17,6 +17,7 @@ import { toast } from 'ngx-sonner';
 import { NgIconsModule } from '@ng-icons/core';
 import { OrderService } from '@client/services/order.service';
 import { FormsModule } from '@angular/forms';
+import { ClientFeedbackService } from '@client/services/feedback.service';
 
 @Component({
   selector: 'app-order-detail',
@@ -31,6 +32,7 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private authService = inject(AuthService);
   private orderService = inject(OrderService);
+  private feedbackService = inject(ClientFeedbackService);
   private socketService = inject(SocketService);
   private destroy$ = new Subject<void>();
 
@@ -40,6 +42,7 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
   activeRefundItemId = signal<number | null>(null);
   activeFeedbackItemId = signal<number | null>(null);
   selectedItemIds = signal<number[]>([]);
+  submittingFeedbackItemId = signal<number | null>(null);
 
   showBulkRefund = signal(false);
   bulkRefundReason = '';
@@ -187,9 +190,12 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
               refundImages: refund?.evidence_image
                 ? [{ file: null, url: refund.evidence_image }]
                 : [],
-              hasFeedback: !!item.feedback,
-              feedbackContent: item.feedback?.content || '',
-              rating: item.feedback?.rating || 5,
+              hasFeedback: !!(item.feedbacks || item.feedback),
+              feedbackContent: item.feedbacks?.comment || item.feedback?.comment || '',
+              feedbackImages: (item.feedbacks?.images || item.feedback?.images || []).map(
+                (url: string) => ({ file: null, url }),
+              ),
+              rating: item.feedbacks?.rating || item.feedback?.rating || 5,
             };
           });
         }
@@ -402,6 +408,58 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
     const storageKey = type === 'feedback' ? 'feedbackImages' : 'refundImages';
     item[storageKey] = [];
     this.order.set({ ...this.order() });
+  }
+
+  submitFeedback(item: any) {
+    if (item.hasFeedback) return;
+
+    const productId = item.product_id || item.product?.id;
+    if (!productId) {
+      toast.error('Product is missing');
+      return;
+    }
+
+    const comment = String(item.feedbackContent || '').trim();
+    if (!comment) {
+      toast.error('Please enter your feedback');
+      return;
+    }
+
+    const rating = Number(item.rating) || 0;
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      toast.error('Please select a rating from 1 to 5');
+      return;
+    }
+
+    this.submittingFeedbackItemId.set(item.id);
+    this.feedbackService
+      .createReview({
+        product_id: Number(productId),
+        order_item_id: Number(item.id),
+        rating,
+        comment,
+        images: (item.feedbackImages || []).map((image: any) => image.url).filter(Boolean),
+      })
+      .subscribe({
+        next: (feedback) => {
+          toast.success('Feedback submitted successfully');
+          item.hasFeedback = true;
+          item.feedbacks = feedback;
+          item.feedbackContent = feedback.comment || comment;
+          item.rating = feedback.rating || rating;
+          item.feedbackImages = (feedback.images || []).map((url: string) => ({
+            file: null,
+            url,
+          }));
+          this.activeFeedbackItemId.set(null);
+          this.submittingFeedbackItemId.set(null);
+          this.order.set({ ...this.order() });
+        },
+        error: (err) => {
+          toast.error(err?.error?.message || 'Failed to submit feedback');
+          this.submittingFeedbackItemId.set(null);
+        },
+      });
   }
 
   goBack() {

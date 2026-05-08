@@ -333,14 +333,17 @@
                   <div class="form-left">
                     <textarea
                       [(ngModel)]="item.feedbackContent"
-                      [readOnly]="item.hasFeedback"
+                      [readOnly]="item.hasFeedback || submittingFeedbackItemId() === item.id"
                       placeholder="Your feedback..."
                       rows="10"
                     ></textarea>
-                    <div class="rating-stars" [class.readonly]="item.hasFeedback">
+                    <div
+                      class="rating-stars"
+                      [class.readonly]="item.hasFeedback || submittingFeedbackItemId() === item.id"
+                    >
                       @for (star of [1, 2, 3, 4, 5]; track star) {
                         <svg
-                          (click)="!item.hasFeedback && (item.rating = star)"
+                          (click)="!item.hasFeedback && submittingFeedbackItemId() !== item.id && (item.rating = star)"
                           [class.active]="item.rating >= star"
                           xmlns="http://www.w3.org/2000/svg"
                           viewBox="0 0 24 24"
@@ -361,13 +364,13 @@
                         accept="image/jpeg,image/jpg,image/png"
                         class="hidden-input"
                         (change)="onFileSelected($event, item, 'feedback')"
-                        [disabled]="item.hasFeedback"
+                        [disabled]="item.hasFeedback || submittingFeedbackItemId() === item.id"
                       />
                       <div class="image-wrapper-item">
                         @if (!item.feedbackImages?.length) {
                           <div
                             class="upload-placeholder"
-                            (click)="!item.hasFeedback && feedbackInput.click()"
+                            (click)="!item.hasFeedback && submittingFeedbackItemId() !== item.id && feedbackInput.click()"
                           >
                             <div class="plus-icon"><ng-icon name="heroPlus"></ng-icon></div>
                             <span class="upload-text">Choose Image</span>
@@ -396,8 +399,16 @@
                         }
                       </div>
                     </div>
-                    <button class="submit-btn full" [disabled]="item.hasFeedback">
-                      {{ item.hasFeedback ? 'Feedback Sent' : 'Submit Feedback' }}
+                    <button
+                      class="submit-btn full"
+                      [disabled]="item.hasFeedback || submittingFeedbackItemId() === item.id"
+                      (click)="submitFeedback(item)"
+                    >
+                      @if (submittingFeedbackItemId() === item.id) {
+                        Sending...
+                      } @else {
+                        {{ item.hasFeedback ? 'Feedback Sent' : 'Submit Feedback' }}
+                      }
                     </button>
                   </div>
                 </div>

@@ -1,0 +1,22 @@
+<app-generic-form
+  [title]="isReply() ? 'Reply Feedback' : isEdit() ? 'Feedback Detail' : 'Create Feedback'"
+  [subtitle]="
+    isReply()
+      ? 'Create a staff response for this customer feedback'
+      : isEdit()
+        ? 'Review and update customer feedback or staff response data'
+        : 'Create a feedback record with customer and product context'
+  "
+  [fields]="fields()"
+  [form]="form"
+  [loading]="loading()"
+  [submitLabel]="isReply() ? 'Send Reply' : 'Save'"
+  [breadcrumbs]="[
+    { label: 'Dashboard', link: '/admin/dashboard' },
+    { label: 'Feedbacks', link: '/admin/feedbacks' },
+    { label: isReply() ? 'Reply' : isEdit() ? 'Edit' : 'Create' },
+  ]"
+  (submitted)="onSubmit($event)"
+  (canceled)="onCancel()"
+>
+</app-generic-form>

@@ -7,6 +7,7 @@ import {
   Max,
   IsNotEmpty,
   IsNumber,
+  IsUUID,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -54,4 +55,21 @@ export class CreateFeedbackDto {
   @IsNumber()
   @IsNotEmpty()
   product_id: number;
+
+  @ApiProperty({
+    example: '7e7d0b47-a22d-4ae2-9ed8-1f9b8e14e2f1',
+    description: 'ID user owner of this feedback',
+  })
+  @IsUUID()
+  @IsNotEmpty()
+  user_id: string;
+
+  @ApiPropertyOptional({
+    example: 'fd86f9ff-12bb-4c28-84df-83161f10f97f',
+    nullable: true,
+    description: 'ID staff response owner. Null when feedback is created by user.',
+  })
+  @IsUUID()
+  @IsOptional()
+  staff_id?: string | null;
 }

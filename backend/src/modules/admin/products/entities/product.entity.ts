@@ -6,7 +6,6 @@ import {
   JoinColumn,
   OneToMany,
   AfterLoad,
-  OneToOne,
 } from 'typeorm';
 import { Category } from 'src/modules/admin/categories/entities/category.entity';
 import { OrderItem } from '../../order-item/order-items.entity';
@@ -74,7 +73,7 @@ export class Product extends BaseEntity {
   @OneToMany(() => CartItem, (cartItem) => cartItem.product)
   cart_items: CartItem[];
 
-  @OneToOne(() => Feedback, (feedback) => feedback.orderItem)
+  @OneToMany(() => Feedback, (feedback) => feedback.product)
   feedbacks: Feedback[];
 
   @OneToMany(() => ProductImage, (productImage) => productImage.product)

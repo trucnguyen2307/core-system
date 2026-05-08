@@ -1,0 +1,12 @@
+<app-table-list
+  [breadcrumbs]="[{ label: 'Dashboard', link: '/admin' }, { label: 'Feedbacks' }]"
+  [title]="'Feedback Management'"
+  [subtitle]="'Manage customer feedback and staff responses'"
+  [searchPlaceholder]="'Search comment...'"
+  [columns]="feedbackColumns"
+  [fetch]="listFeedbacks"
+  [enabledActions]="['reply', 'edit', 'delete']"
+  [addLabel]="'Add Staff Feedback'"
+  (actionClick)="handleTableAction($event)"
+>
+</app-table-list>

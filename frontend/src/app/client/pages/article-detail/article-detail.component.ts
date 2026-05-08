@@ -24,8 +24,8 @@ export class ArticleDetailComponent implements OnInit {
   private articleService = inject(ClientArticleService);
 
   breadcrumbData = signal<BreadcrumbItem[]>([
-    { label: 'Home', link: '/' },
     { label: 'Articles', link: '/' },
+    { label: 'Article Detail' },
   ]);
 
   ngOnInit() {
@@ -44,7 +44,6 @@ export class ArticleDetailComponent implements OnInit {
         const data = res?.data ?? res;
         this.article.set(data?.id ? data : null);
         this.breadcrumbData.set([
-          { label: 'Home', link: '/' },
           { label: this.getTypeLabel(data?.type), link: '/' },
           { label: data?.name || 'Article Detail' },
         ]);

@@ -25,7 +25,7 @@ export class ClientFeedbackController {
     const parsedOrderBy = orderBy ? JSON.parse(orderBy) : undefined;
 
     return this.feedbackService.paginate(
-      { relations: ['user', 'product'] },
+      { relations: ['user', 'product', 'staff'] },
       page,
       limit,
       search,
@@ -40,7 +40,7 @@ export class ClientFeedbackController {
   async findOne(@Param('id', ParseIntPipe) id: number): Promise<Feedback | null> {
     return this.feedbackService.findOne({
       where: { id },
-      relations: ['user', 'product'],
+      relations: ['user', 'product', 'staff'],
     });
   }
 

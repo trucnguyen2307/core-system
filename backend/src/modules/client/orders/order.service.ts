@@ -311,6 +311,7 @@ export class OrdersService {
         'order_items',
         'order_items.product',
         'order_items.refunds',
+        'order_items.feedbacks',
         'deliveries',
       ],
     });

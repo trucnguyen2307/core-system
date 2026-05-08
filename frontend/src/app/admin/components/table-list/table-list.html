@@ -195,6 +195,34 @@
                         </div>
                       </div>
                     }
+                    @case ('images') {
+                      @let images = getCellImages(col, item);
+
+                      @if (images.length) {
+                        <div class="flex items-center justify-center -space-x-2">
+                          @for (image of images.slice(0, 3); track image) {
+                            <a
+                              [href]="image"
+                              target="_blank"
+                              rel="noopener"
+                              class="block w-12 h-12 rounded-lg overflow-hidden border-2 border-white bg-gray-50 shadow-sm transition-transform hover:scale-110 hover:z-10"
+                            >
+                              <img [src]="image" class="w-full h-full object-cover" />
+                            </a>
+                          }
+
+                          @if (images.length > 3) {
+                            <span
+                              class="w-12 h-12 rounded-lg border-2 border-white bg-gray-100 text-gray-600 text-xs font-bold flex items-center justify-center shadow-sm"
+                            >
+                              +{{ images.length - 3 }}
+                            </span>
+                          }
+                        </div>
+                      } @else {
+                        <span class="text-sm text-gray-400 font-medium">-</span>
+                      }
+                    }
                     @case ('timeline') {
                       @let row = item;
                       @let config = col.timelineConfig || [];
@@ -260,6 +288,24 @@
                       <div class="flex justify-center gap-1">
                         @let isLocked = col.actionGuard && item ? col.actionGuard(item) : false;
                         @let actions = enabledActions();
+
+                        @if (actions.includes('reply')) {
+                          @let isStaffResponse = $any(item).staff_id;
+                          <button
+                            (click)="!isStaffResponse && handleAction('reply', item)"
+                            [title]="isStaffResponse ? 'Staff response' : 'Reply'"
+                            [class]="
+                              isStaffResponse
+                                ? 'bg-gray-100 text-gray-400 pointer-events-none'
+                                : 'text-blue-600 hover:bg-blue-600 hover:text-white hover:rotate-6 cursor-pointer'
+                            "
+                            class="relative w-9 h-9 flex items-center justify-center rounded-xl transition-all"
+                          >
+                            <ng-icon
+                              [name]="isStaffResponse ? 'heroNoSymbol' : 'heroChatBubbleLeftRight'"
+                            ></ng-icon>
+                          </button>
+                        }
 
                         @if (actions.includes('edit')) {
                           <button
@@ -355,9 +401,21 @@
                       </div>
                     }
                     @default {
-                      <span class="text-sm text-gray-600 font-medium">{{
-                        getCellValue(col, item)
-                      }}</span>
+                      @let cellLink = getCellLink(col, item);
+
+                      @if (cellLink) {
+                        <a
+                          [routerLink]="cellLink"
+                          [queryParams]="getCellQueryParams(col, item)"
+                          class="text-sm text-blue-600 font-semibold hover:text-blue-800 hover:underline transition-colors"
+                        >
+                          {{ getCellValue(col, item) }}
+                        </a>
+                      } @else {
+                        <span class="text-sm text-gray-600 font-medium">{{
+                          getCellValue(col, item)
+                        }}</span>
+                      }
                     }
                   }
                 </td>

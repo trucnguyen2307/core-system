@@ -5,22 +5,32 @@ import { BaseService } from 'src/app/core/services/base.service';
 
 export interface ClientFeedback {
   id: number;
-  rating: number;
+  rating: number | null;
   comment?: string;
   images?: string[];
+  order_item_id?: number;
   user?: {
     id: string;
     fullName?: string;
     avatar?: string;
   };
+  staff_id?: string | null;
+  staff?: {
+    id: string;
+    name?: string;
+    staffCode?: string;
+    avatar?: string;
+  } | null;
   product?: {
     id: number;
     name?: string;
   };
+  createdAt?: string | Date;
 }
 
 export interface CreateFeedbackPayload {
   product_id: number;
+  order_item_id?: number;
   rating: number;
   comment?: string;
   images?: string[];
