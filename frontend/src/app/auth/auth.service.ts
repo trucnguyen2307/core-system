@@ -12,7 +12,7 @@ export interface UserPayload {
   name: string;
   type: string;
   role?: { id: number; name: string };
-  permissions?: { code: string }[];
+  permissions?: string[];
   modules?: string[];
   fullName?: string;
   avatar?: string;
@@ -30,7 +30,7 @@ export class AuthService {
   private socketService = inject(SocketService);
 
   currentUser = signal<UserPayload | null>(this.getStoredUser());
-  userPermissions = computed(() => this.currentUser()?.permissions?.map((p) => p.code) || []);
+  userPermissions = computed(() => this.currentUser()?.permissions || []);
   userModules = computed(() => this.currentUser()?.modules || []);
   isClientUser = computed(() => this.currentUser()?.type === 'USER');
 

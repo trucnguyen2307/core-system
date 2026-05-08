@@ -5,9 +5,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { GenericFormComponent } from '@admin/components/generic-form/generic-form';
 import { GenericFormField } from '@admin/components/generic-form/model/generic-form.interface';
 import { RolesService } from '../service/roles.service';
-import { Permission } from '@admin/pages/permission/model/permission.model';
+import { Permission } from '@admin/pages/permissions/model/permission.model';
 import Swal from 'sweetalert2';
-import { PermissionService } from '@admin/pages/permission/service/permission.service';
+import { PermissionService } from '@admin/pages/permissions/service/permission.service';
 
 @Component({
   selector: 'app-role-detail',

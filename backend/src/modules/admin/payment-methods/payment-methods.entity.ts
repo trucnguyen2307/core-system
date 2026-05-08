@@ -1,5 +1,6 @@
 import { BaseEntity } from 'src/common/base/base.entity';
-import { Column, Entity } from 'typeorm';
+import { Column, Entity, OneToMany } from 'typeorm';
+import { Payment } from '../payment/payment.entity';
 
 @Entity('payment_methods')
 export class PaymentMethod extends BaseEntity {
@@ -11,4 +12,7 @@ export class PaymentMethod extends BaseEntity {
 
   @Column({ default: true })
   is_active: boolean;
+
+  @OneToMany(() => Payment, (payment) => payment.payment_method)
+  payments: Payment[];
 }

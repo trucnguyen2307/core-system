@@ -12,6 +12,7 @@ import { PaymentsService } from './payments.service';
 import { Payment } from './payment.entity';
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { UpdatePaymentDto } from './dto/update-payment.dto';
+import { FindManyOptions, FindOneOptions } from 'typeorm';
 
 @ApiTags('Payments')
 @ApiBearerAuth()
@@ -19,8 +20,8 @@ import { UpdatePaymentDto } from './dto/update-payment.dto';
 @Controller('/admin/payments')
 export class PaymentsController extends BaseController<
   Payment,
-  any,
-  any,
+  CreatePaymentDto,
+  UpdatePaymentDto,
   string
 > {
   constructor(private readonly paymentsService: PaymentsService) {
@@ -31,18 +32,22 @@ export class PaymentsController extends BaseController<
     return ['order_id', 'transaction_code'];
   }
 
-  @Post()
-  @ApiBody({ type: CreatePaymentDto })
-  override async create(@Body() dto: any) {
-    return await this.paymentsService.create(dto);
+  protected override getFindAllOptions(): FindManyOptions<Payment> {
+    return {
+      relations: {
+        payment_method: true,
+        order: true,
+      },
+    };
   }
 
-  @Put(':id')
-  @ApiBody({ type: UpdatePaymentDto })
-  override async update(
-    @Param('id') id: string,
-    @Body() dto: UpdatePaymentDto,
-  ) {
-    return await this.paymentsService.update(id, dto);
+  protected override getFindOneOptions(id: string): FindOneOptions<Payment> {
+    return {
+      where: { id: id as any },
+      relations: {
+        payment_method: true,
+        order: true,
+      },
+    };
   }
 }

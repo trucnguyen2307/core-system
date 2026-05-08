@@ -1,0 +1,13 @@
+<app-table-list
+  [breadcrumbs]="[{ label: 'Dashboard', link: '/admin' }, { label: 'Payment History' }]"
+  [columns]="columns"
+  [fetch]="fetchPayments"
+  [enabledActions]="['edit']"
+  [filterConfigs]="paymentFilters()"
+  [statusOptions]="statusOptions"
+  [showAdd]="false"
+  title="Payment History"
+  subtitle="Manage and monitor all transaction records"
+  searchPlaceholder="Search by Order Code or Transaction Code..."
+  (actionClick)="handleTableAction($event)"
+/>

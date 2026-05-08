@@ -42,7 +42,7 @@ export class Dashboard implements OnInit {
   latestUsers = signal<any[]>([]);
   selectedPeriod = signal<'month' | 'year'>('year');
   trafficSources = signal<any[]>([]);
-  
+
   quickActions: QuickAction[] = [
     {
       label: 'New Product',
@@ -93,10 +93,8 @@ export class Dashboard implements OnInit {
   loadAnalytics() {
     this.orderService.getRevenueStats().subscribe({
       next: (res) => {
-        console.log('Dữ liệu từ API:', res);
-        
         const monthlyData = new Array(12).fill(0);
-        
+
         if (res && res.length > 0) {
           res.forEach((item: any) => {
             const monthIndex = parseInt(item.month) - 1;
@@ -105,10 +103,10 @@ export class Dashboard implements OnInit {
             }
           });
         }
-      
+
         if (this.lineChartData.datasets[0]) {
           this.lineChartData.datasets[0].data = [...monthlyData];
-          
+
           if (this.chart) {
             this.chart.update();
           } else {
@@ -116,7 +114,7 @@ export class Dashboard implements OnInit {
           }
         }
       },
-      error: (err) => console.error('Lỗi API:', err)
+      error: (err) => console.error('Lỗi API:', err),
     });
   }
   public lineChartOptions: ChartOptions<'line'> = {
@@ -152,7 +150,7 @@ export class Dashboard implements OnInit {
     { id: 'ORD-9901', customer: 'Michael Chen', total: 89.99, time: '1 hour ago' },
   ]);
 
- ngOnInit() {
+  ngOnInit() {
     this.loadAnalytics();
     this.fetchTrafficData();
   }
@@ -169,25 +167,37 @@ export class Dashboard implements OnInit {
     return 'Good Evening';
   }
 
-filterData(period: 'month' | 'year') {
+  filterData(period: 'month' | 'year') {
     this.selectedPeriod.set(period);
-    
-    if (period === 'month') {
 
+    if (period === 'month') {
       this.lineChartData.labels = Array.from({ length: 30 }, (_, i) => `${i + 1}`);
     } else {
-      this.lineChartData.labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      this.lineChartData.labels = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
       this.loadAnalytics();
     }
-    
+
     this.chart?.update();
   }
 
-fetchTrafficData() {
+  fetchTrafficData() {
     this.userService.getTrafficStats().subscribe({
       next: (res: any[]) => {
         if (!res) return;
-        const mappedData: TrafficStat[] = res.map(item => ({
+        const mappedData: TrafficStat[] = res.map((item) => ({
           source: item.source || 'Unknown',
           device: item.device || 'Desktop',
           os: item.os || 'Unknown',
@@ -195,12 +205,12 @@ fetchTrafficData() {
           userAgent: item.userAgent || '',
           count: Number(item.count),
           percentage: Number(item.percentage) || 0,
-          icon: this.getIcon(item.source || '')
+          icon: this.getIcon(item.source || ''),
         }));
 
         this.trafficSources.set(mappedData);
       },
-      error: (err) => console.error('Lỗi khi gọi API Traffic:', err)
+      error: (err) => console.error('Lỗi khi gọi API Traffic:', err),
     });
   }
 

@@ -19,7 +19,7 @@ export class PermissionGuard {
     if (!user) return false;
 
     const userPermissions: string[] =
-      user.permissions?.map((p: any) => p.code.toUpperCase()) || [];
+      user.permissions?.map((p: string) => p.toUpperCase()) || [];
 
     if (userPermissions.length === 0) return false;
 

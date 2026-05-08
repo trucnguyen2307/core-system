@@ -30,17 +30,19 @@ export class CheckoutService {
     private readonly paypalService: PaypalService,
   ) {}
 
+  /** Place a cash order — validates that the payment method is CASH */
   async placeOrder(userId: string, dto: CheckoutDto): Promise<Order> {
     const paymentMethod = await this.paymentMethodRepo.findOne({
       where: { id: dto.payment_method_id },
     });
-    if (!paymentMethod) throw new BadRequestException('Phương thức thanh toán không hợp lệ.');
+    if (!paymentMethod) throw new BadRequestException('Invalid payment method.');
     if (paymentMethod.code.toUpperCase() !== 'CASH')
-      throw new BadRequestException('Endpoint này chỉ dành cho thanh toán tiền mặt.');
+      throw new BadRequestException('This endpoint is for cash payments only.');
 
     return this.createOrder(userId, dto);
   }
 
+  /** Create a PayPal order on PayPal's side and store the pending checkout in memory */
   async createPaypalOrder(
     userId: string,
     dto: CheckoutDto,
@@ -53,14 +55,14 @@ export class CheckoutService {
       this.deliveryMethodRepo.findOne({ where: { id: dto.delivery_method_id } }),
     ]);
 
-    if (!cart) throw new NotFoundException('Bạn chưa có giỏ hàng.');
-    if (!deliveryMethod) throw new BadRequestException('Phương thức vận chuyển không hợp lệ.');
+    if (!cart) throw new NotFoundException('Cart not found.');
+    if (!deliveryMethod) throw new BadRequestException('Invalid delivery method.');
 
     let items = cart.cart_items.filter((i) => i.product_id !== null);
     if (dto.selected_item_ids?.length) {
       items = items.filter((i) => dto.selected_item_ids!.includes(i.id));
     }
-    if (!items.length) throw new BadRequestException('Không có sản phẩm nào được chọn.');
+    if (!items.length) throw new BadRequestException('No items selected for checkout.');
 
     const totalVND =
       items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0) +
@@ -79,36 +81,42 @@ export class CheckoutService {
     return { paypalOrderId };
   }
 
+  /** Capture an approved PayPal order and create the system order */
   async capturePaypalOrder(userId: string, paypalOrderId: string): Promise<Order> {
     const pending = this.pendingPaypal.get(paypalOrderId);
     if (!pending)
-      throw new BadRequestException('Không tìm thấy thông tin đơn hàng. Vui lòng thử lại.');
+      throw new BadRequestException('Pending checkout not found. Please try again.');
     if (pending.userId !== userId)
-      throw new BadRequestException('Không có quyền thực hiện thao tác này.');
+      throw new BadRequestException('Unauthorized action.');
     if (new Date() > pending.expiresAt) {
       this.pendingPaypal.delete(paypalOrderId);
-      throw new BadRequestException('Phiên thanh toán đã hết hạn. Vui lòng đặt hàng lại.');
+      throw new BadRequestException('Checkout session expired. Please place the order again.');
     }
 
     const captured = await this.paypalService.captureOrder(paypalOrderId);
-    if (!captured) throw new BadRequestException('Thanh toán PayPal thất bại. Vui lòng thử lại.');
+    if (!captured) throw new BadRequestException('PayPal payment capture failed. Please try again.');
 
     this.pendingPaypal.delete(paypalOrderId);
-    return this.createOrder(pending.userId, pending.dto);
+    return this.createOrder(pending.userId, pending.dto, paypalOrderId);
   }
 
-  private async createOrder(userId: string, dto: CheckoutDto): Promise<Order> {
+  /** Build and persist the order, clear the cart, and record the payment atomically */
+  private async createOrder(
+    userId: string,
+    dto: CheckoutDto,
+    transaction_code?: string,
+  ): Promise<Order> {
     const cart = await this.cartRepo.findOne({
       where: { user_id: userId, status: CartStatus.ACTIVE },
       relations: ['cart_items'],
     });
-    if (!cart) throw new NotFoundException('Bạn chưa có giỏ hàng.');
+    if (!cart) throw new NotFoundException('Cart not found.');
 
     let validItems = cart.cart_items.filter((i) => i.product_id !== null);
     if (dto.selected_item_ids?.length) {
       validItems = validItems.filter((i) => dto.selected_item_ids!.includes(i.id));
     }
-    if (!validItems.length) throw new BadRequestException('Không có sản phẩm nào được chọn.');
+    if (!validItems.length) throw new BadRequestException('No items selected for checkout.');
 
     const order = await this.ordersService.create(userId, {
       shipping_address: dto.shipping_address,
@@ -117,6 +125,7 @@ export class CheckoutService {
       receiver_name: dto.receiver_name,
       receiver_phone: dto.receiver_phone,
       items: validItems.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
+      transaction_code,
     });
 
     await this.cartItemRepo.delete({ id: In(validItems.map((i) => i.id)) });

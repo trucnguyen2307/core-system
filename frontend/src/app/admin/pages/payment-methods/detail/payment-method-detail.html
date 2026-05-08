@@ -1,0 +1,11 @@
+<app-generic-form
+  title="Payment Method Details"
+  subtitle="Update payment method information"
+  [breadcrumbs]="breadcrumbs"
+  [fields]="fields"
+  [form]="form"
+  [loading]="loading()"
+  submitLabel="Update"
+  (submitted)="onSubmit($event)"
+  (canceled)="onCancel()"
+/>

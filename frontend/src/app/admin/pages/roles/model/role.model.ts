@@ -1,4 +1,4 @@
-import { Permission } from '@admin/pages/permission/model/permission.model';
+import { Permission } from '@admin/pages/permissions/model/permission.model';
 
 export interface Role {
   id: number;

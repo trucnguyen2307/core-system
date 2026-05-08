@@ -67,4 +67,7 @@ export class CreateOrderDto {
   @ValidateNested({ each: true })
   @Type(() => CreateOrderItemDto)
   items: CreateOrderItemDto[];
+
+  /** Internal use only — PayPal order ID or omit for cash (falls back to order_code) */
+  transaction_code?: string;
 }

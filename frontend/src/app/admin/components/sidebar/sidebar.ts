@@ -97,7 +97,7 @@ export class SidebarComponent {
           icon: 'heroReceiptPercent',
           label: 'Payment History',
           route: '/admin/payment-history',
-          module: 'payment-history',
+          module: 'payments',
         },
         {
           icon: 'heroArrowPathRoundedSquare',
@@ -109,7 +109,7 @@ export class SidebarComponent {
           icon: 'heroCog6Tooth',
           label: 'Payment Methods',
           route: '/admin/payment-methods',
-          module: 'paymentmethods',
+          module: 'paymentmethod',
         },
       ],
     },

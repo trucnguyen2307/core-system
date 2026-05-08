@@ -25,7 +25,7 @@ export class Payment {
   @Column({ name: 'payment_method_id', type: 'int' })
   payment_method_id: number;
 
-  @ManyToOne(() => PaymentMethod)
+  @ManyToOne(() => PaymentMethod, (method) => method.payments, { eager: true })
   @JoinColumn({ name: 'payment_method_id' })
   payment_method: PaymentMethod;
 

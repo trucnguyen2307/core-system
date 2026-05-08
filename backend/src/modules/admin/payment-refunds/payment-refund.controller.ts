@@ -97,7 +97,7 @@ export class PaymentRefundsController extends BaseController<
       body.status,
       {
         id: req.user?.id || '',
-        staffCode: req.user?.staffCode || '',
+        staffCode: req.user?.staff_code || '',
         type: req.user?.type || '',
       },
       {

@@ -13,9 +13,7 @@ export interface IAdminSocketPayload {
     id: number;
     name: string;
   };
-  permissions: {
-    code: string;
-  }[];
+  permissions: string[];
   modules: string[];
 }
 

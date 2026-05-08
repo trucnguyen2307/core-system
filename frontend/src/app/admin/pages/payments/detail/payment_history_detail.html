@@ -1,0 +1,11 @@
+<app-generic-form
+  title="Payment Details"
+  subtitle="Update payment transaction status"
+  [breadcrumbs]="breadcrumbs"
+  [fields]="fields"
+  [form]="form"
+  [loading]="loading()"
+  submitLabel="Update"
+  (submitted)="onSubmit($event)"
+  (canceled)="onCancel()"
+/>

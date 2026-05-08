@@ -75,14 +75,13 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  // Build JWT payload
+  // Build JWT payload — permissions stored as flat string array (e.g. ["PRODUCT_LIST", ...])
+  // instead of objects ([{code:"PRODUCT_LIST"}]) to keep the cookie under the 4 KB browser limit.
   private buildPayload(staff: any) {
     try {
       const rawPermissions = staff.role?.permissions || [];
 
-      const permissions = rawPermissions.map((p: any) => ({
-        code: p.code,
-      }));
+      const permissions: string[] = rawPermissions.map((p: any) => p.code as string);
 
       const modules = [
         ...new Set(rawPermissions.map((p: any) => p.module)),
@@ -228,10 +227,8 @@ export class AuthService {
         throw new UnauthorizedException('Invalid or expired token');
       }
 
-      const payload = this.buildPayload(validToken.staff);
-
       const { accessToken, refreshToken: newRefreshToken } =
-        await this.generateTokens(payload);
+        await this.generateTokens(this.buildPayload(validToken.staff));
 
       validToken.token = await bcrypt.hash(newRefreshToken, 10);
       validToken.expiresAt = new Date(Date.now() + refreshMaxAge);
