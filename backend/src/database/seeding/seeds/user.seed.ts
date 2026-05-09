@@ -30,7 +30,6 @@ export class UserSeed {
 
     const usersData: Partial<User>[] = [];
 
-    // 1. Thêm tài khoản user gốc theo yêu cầu
     usersData.push({
       sort: 0,
       fullName: 'Root User',
@@ -45,7 +44,6 @@ export class UserSeed {
       createdAt: new Date(),
     });
 
-    // 2. Thêm các tài khoản random khác (vòng lặp 19 lần để tổng cộng có 20 users hoặc tùy bạn chỉnh)
     for (let i = 0; i < 19; i++) {
       const firstName = faker.person.firstName();
       const lastName = faker.person.lastName();

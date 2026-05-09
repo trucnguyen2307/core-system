@@ -17,23 +17,23 @@ export class DeliveryMethodsSeed {
     const rawMethods: Array<Partial<DeliveryMethod>> = [
       {
         code: 'FAST',
-        name: 'Hoả tốc',
+        name: 'Express',
         price: 30000,
-        estimated_time: '2-4h',
+        estimated_time: '2-4 hours',
         is_active: true,
       },
       {
         code: 'NORMAL',
-        name: 'Bình thường',
+        name: 'Standard',
         price: 15000,
-        estimated_time: '1-2 ngày',
+        estimated_time: '1-2 days',
         is_active: true,
       },
       {
         code: 'SAVE',
-        name: 'Tiết kiệm',
+        name: 'Economy',
         price: 10000,
-        estimated_time: '3-5 ngày',
+        estimated_time: '3-5 days',
         is_active: true,
       },
     ];
@@ -44,6 +44,6 @@ export class DeliveryMethodsSeed {
 
     await this.deliveryMethodRepo.save(this.deliveryMethodRepo.create(data));
 
-    console.log('✅ Seed Delivery Methods thành công!');
+    console.log('Seed Delivery Methods successfully!');
   }
 }

@@ -17,22 +17,18 @@ export class RoleSeed {
     const count = await this.roleRepo.count();
     if (count > 0) return;
 
-    // lấy tất cả permission
     const allPermissions = await this.permissionRepo.find();
 
-    // lọc permission cho Staff
     const staffPermissions = allPermissions.filter((p) =>
       p.code.startsWith('STAFF_VIEW'),
     );
 
-    // tạo role Admin
     const adminRole = this.roleRepo.create({
       name: 'Admin',
       description: 'Full access to all system functions',
       permissions: allPermissions,
     });
 
-    // tạo role Staff
     const staffRole = this.roleRepo.create({
       name: 'Staff',
       description: 'Limited access for daily operations',

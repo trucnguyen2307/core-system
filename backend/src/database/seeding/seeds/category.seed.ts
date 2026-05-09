@@ -14,31 +14,29 @@ export class CategoriesSeed {
     const count = await this.categoryRepo.count();
     if (count > 0) return;
 
-    // Định nghĩa danh sách dữ liệu theo đúng yêu cầu đề bài Arts Shop
-    // category_code phải là 2 ký tự để sau này tạo Product ID (7 chữ số)
     const rawCategories: Array<Partial<Category>> = [
       {
-        category_code: 'GA', // Gift Articles
+        category_code: 'GA',
         name: 'Gift Articles',
         description: 'Souvenir.',
       },
       {
-        category_code: 'GC', // Greeting Cards
+        category_code: 'GC',
         name: 'Greeting Cards',
         description: 'Card for holiday, happybirthday.',
       },
       {
-        category_code: 'HB', // Hand Bags
+        category_code: 'HB',
         name: 'Hand Bags',
         description: 'Hand bag qualitys.',
       },
       {
-        category_code: 'BP', // Beauty Products
+        category_code: 'BP',
         name: 'Beauty Products',
         description: 'Skin care products.',
       },
       {
-        category_code: 'ST', // Stationery (Files, Wallets...)
+        category_code: 'ST',
         name: 'Stationery',
         description: 'Stationery',
       },

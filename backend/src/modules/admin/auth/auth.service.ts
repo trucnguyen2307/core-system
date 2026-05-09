@@ -81,7 +81,9 @@ export class AuthService {
     try {
       const rawPermissions = staff.role?.permissions || [];
 
-      const permissions: string[] = rawPermissions.map((p: any) => p.code as string);
+      const permissions: string[] = rawPermissions.map(
+        (p: any) => p.code as string,
+      );
 
       const modules = [
         ...new Set(rawPermissions.map((p: any) => p.module)),
@@ -105,8 +107,86 @@ export class AuthService {
     }
   }
 
-  // LOGIN
+  // LOGIN ADMIN
   async login(dto: StaffLoginDto, req: Request, res: Response) {
+    try {
+      const userAgent = req.headers['user-agent'] || '';
+      const ip = req.ip;
+
+      const parser = new UAParser(userAgent);
+      const device = parser.getDevice().model || 'PC';
+      const browser = parser.getBrowser().name || 'Unknown';
+      const os = parser.getOS().name || 'Unknown';
+
+      const email = dto.email.trim();
+
+      const staff = await this.staffsService.findOne({
+        where: { email },
+        relations: ['role', 'role.permissions'],
+      });
+
+      if (!staff) {
+        throw new InternalServerErrorException('Invalid email or password');
+      }
+
+      if (staff.status?.toString().toLowerCase() !== 'active') {
+        throw new InternalServerErrorException('Account is not activated');
+      }
+
+      if (staff.type !== 'admin') {
+        throw new InternalServerErrorException('Unauthorized access');
+      }
+
+      const isValid = await bcrypt.compare(dto.password, staff.password);
+
+      if (!isValid) {
+        throw new InternalServerErrorException('Invalid email or password');
+      }
+
+      const payload = this.buildPayload(staff);
+      const { accessToken, refreshToken } = await this.generateTokens(payload);
+
+      const jwt = this.configService.getOrThrow<JwtConfig>('jwt');
+
+      const accessMaxAge = this.parseExpiresIn(jwt.accessTokenExpiresIn);
+      const refreshMaxAge = this.parseExpiresIn(jwt.refreshTokenExpiresIn);
+
+      await this.refreshTokenRepo.save({
+        staff,
+        token: await bcrypt.hash(refreshToken, 10),
+        expiresAt: new Date(Date.now() + refreshMaxAge),
+        ipAddress: ip,
+        userAgent,
+        device,
+        browser,
+        os,
+      });
+
+      res.cookie(
+        'accessToken',
+        accessToken,
+        this.getCookieOptions(accessMaxAge),
+      );
+
+      res.cookie(
+        'refreshToken',
+        refreshToken,
+        this.getCookieOptions(refreshMaxAge),
+      );
+
+      return {
+        user: payload,
+      };
+    } catch (error) {
+      if (error.message) {
+        throw new InternalServerErrorException(error.message);
+      }
+      throw new InternalServerErrorException('An error occurred during login');
+    }
+  }
+
+  //LOGIN STAFF
+  async loginStaff(dto: StaffLoginDto, req: Request, res: Response) {
     try {
       const userAgent = req.headers['user-agent'] || '';
       const ip = req.ip;
@@ -178,7 +258,6 @@ export class AuthService {
       throw new InternalServerErrorException('An error occurred during login');
     }
   }
-
   // REFRESH TOKEN
   async refreshToken(req: Request, res: Response) {
     const oldRefreshToken = req.cookies?.refreshToken;
@@ -340,11 +419,9 @@ export class AuthService {
         staff.avatar = await this.uploadImageService.upload(file, 'profile');
       }
 
-      // Update Basic Information
       if (dto.name !== undefined) staff.name = dto.name;
       if (dto.phone !== undefined) staff.phone = dto.phone;
 
-      // Handle Password Change Logic
       if (dto.password) {
         if (!dto.currentPassword) {
           throw new BadRequestException('Current password is required');
