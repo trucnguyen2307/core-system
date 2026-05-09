@@ -37,7 +37,6 @@ export class AuthController {
     return this.authService.login(dto, req, res);
   }
 
-  @Public()
   @Post('login-staff')
   async loginStaff(
     @Body() dto: StaffLoginDto,

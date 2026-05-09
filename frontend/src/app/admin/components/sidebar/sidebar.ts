@@ -126,7 +126,13 @@ export class SidebarComponent {
     },
     { icon: 'heroUsers', label: 'Staff', route: '/admin/staffs', module: 'staffs' },
     { icon: 'heroShieldCheck', label: 'Roles', route: '/admin/roles', module: 'roles' },
-    { icon: 'heroUser', label: 'Users', route: '/admin/users', module: 'users' },
+    { icon: 'heroUserGroup', label: 'Users', route: '/admin/users', module: 'users' },
+    {
+      icon: 'heroChatBubbleOvalLeftEllipsis',
+      label: 'Chat',
+      route: '/admin/chats',
+      module: 'adminchat',
+    },
   ];
 
   constructor() {

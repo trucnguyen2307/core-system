@@ -16,21 +16,19 @@ import { Order } from 'src/modules/admin/orders/orders.entity';
 import { Staff } from 'src/modules/admin/staffs/staffs.entity';
 
 @Entity('chat_rooms')
-// Ràng buộc: Một User chỉ có 1 phòng CSKH tổng quát (khi order_id là null)
 @Index(['customerId', 'type'], {
   unique: true,
   where: "order_id IS NULL AND type = 'GENERAL'",
 })
-// Ràng buộc: Một Đơn hàng chỉ có duy nhất 1 phòng chat
+
 @Index(['orderId'], { unique: true, where: 'order_id IS NOT NULL' })
 export class ChatRoom {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'varchar', default: 'GENERAL' }) // 'GENERAL' hoặc 'ORDER'
+  @Column({ type: 'varchar', default: 'GENERAL' })
   type: string;
 
-  // Nối với khách hàng
   @Column({ name: 'customer_id', type: 'uuid' })
   customerId: string;
 
@@ -38,7 +36,6 @@ export class ChatRoom {
   @JoinColumn({ name: 'customer_id' })
   customer: User;
 
-  // Nối với đơn hàng (Có thể null nếu là chat CSKH)
   @Column({ name: 'order_id', type: 'uuid', nullable: true })
   orderId: string | null;
 
@@ -46,7 +43,6 @@ export class ChatRoom {
   @JoinColumn({ name: 'order_id' })
   order: Order;
 
-  // Nối với nhân viên đang trực phòng này
   @Column({ name: 'assigned_staff_id', type: 'uuid', nullable: true })
   assignedStaffId: string | null;
 

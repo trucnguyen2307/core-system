@@ -1,18 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { ChatRoom } from '../chat/entities/chat-room.entity';
-import { ChatRoomStatus } from 'src/common/enums/chat-room-status.enum';
 
 @Injectable()
 export class SocketService {
   public server: Server = null;
-
-  constructor(
-    @InjectRepository(ChatRoom)
-    private readonly chatRoomRepo: Repository<ChatRoom>,
-  ) {}
+  private onConnectedCallbacks: Array<(user: any) => Promise<void>> = [];
+  private onDisconnectedCallbacks: Array<(user: any) => Promise<void>> = [];
 
   /**
    * Assigns a connected client to appropriate Socket.IO rooms based on:
@@ -31,13 +24,10 @@ export class SocketService {
     // Join personal room (used for direct messages to a specific user)
     client.join(`user_${userId}`);
 
-    const expectedRooms: string[] = [`user_${userId}`];
-
     // Join role-based room (e.g., admin, staff, etc.)
     if (payload.type) {
       const roleRoom = `room_role_${payload.type.toLowerCase()}`;
       client.join(roleRoom);
-      expectedRooms.push(roleRoom);
     }
 
     // Join module-based rooms (e.g., delivery, orders, etc.)
@@ -45,64 +35,7 @@ export class SocketService {
       payload.modules.forEach((moduleName: string) => {
         const moduleRoom = `room_module_${moduleName.toLowerCase()}`;
         client.join(moduleRoom);
-        expectedRooms.push(moduleRoom);
       });
-    }
-
-    try {
-      const joinedRooms =
-        client?.rooms instanceof Set ? Array.from(client.rooms) : undefined;
-      console.log('[Socket] joinUserToRooms:', {
-        userId,
-        type: payload?.type,
-        modules: payload?.modules,
-        expectedRooms,
-        joinedRooms,
-      });
-    } catch {
-      // no-op (avoid breaking connection flow due to logging)
-    }
-  }
-
-  async updateCustomerChatPresenceIfNeeded(
-    payload: any,
-    isOnline: boolean,
-  ): Promise<void> {
-    const type = String(payload?.type || '').toUpperCase();
-    if (type !== 'USER') return;
-
-    const userId = payload?.id;
-    if (!userId) return;
-
-    const nextStatus = isOnline
-      ? ChatRoomStatus.ONLINE
-      : ChatRoomStatus.OFFLINE;
-
-    let room = await this.chatRoomRepo.findOne({
-      where: {
-        customerId: userId,
-        type: 'GENERAL',
-      },
-    });
-
-    if (!room) {
-      try {
-        const newRoom = this.chatRoomRepo.create({
-          customerId: userId,
-          type: 'GENERAL',
-          status: nextStatus,
-        });
-        await this.chatRoomRepo.save(newRoom);
-      } catch (error) {
-        console.error('Lỗi khi tạo phòng chat mới:', error.message);
-      }
-      return;
-    }
-
-    if (room.status === ChatRoomStatus.BLOCK) return;
-
-    if (room.status !== nextStatus) {
-      await this.chatRoomRepo.update(room.id, { status: nextStatus });
     }
   }
 
@@ -171,6 +104,26 @@ export class SocketService {
   emitToAll(event: string, payload: any) {
     if (this.server) {
       this.server.emit(event, payload);
+    }
+  }
+
+  registerOnConnected(callback: (user: any) => Promise<void>) {
+    this.onConnectedCallbacks.push(callback);
+  }
+
+  registerOnDisconnected(callback: (user: any) => Promise<void>) {
+    this.onDisconnectedCallbacks.push(callback);
+  }
+
+  async triggerConnected(user: any) {
+    for (const callback of this.onConnectedCallbacks) {
+      await callback(user);
+    }
+  }
+
+  async triggerDisconnected(user: any) {
+    for (const callback of this.onDisconnectedCallbacks) {
+      await callback(user);
     }
   }
 }

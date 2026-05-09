@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  HttpException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -134,7 +135,7 @@ export class AuthService {
       }
 
       if (staff.type !== 'admin') {
-        throw new InternalServerErrorException('Unauthorized access');
+        throw new UnauthorizedException('Unauthorized access');
       }
 
       const isValid = await bcrypt.compare(dto.password, staff.password);
@@ -178,10 +179,13 @@ export class AuthService {
         user: payload,
       };
     } catch (error) {
-      if (error.message) {
-        throw new InternalServerErrorException(error.message);
+      if (error instanceof HttpException) {
+        throw error;
       }
-      throw new InternalServerErrorException('An error occurred during login');
+
+      throw new InternalServerErrorException(
+        error.message || 'An error occurred during login',
+      );
     }
   }
 

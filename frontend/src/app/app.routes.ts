@@ -16,7 +16,7 @@ export const routes: Routes = [
     loadChildren: () => import('@client/client.routes').then((m) => m.CLIENT_ROUTES),
   },
   {
-    path: 'admin/login-staff',
+    path: 'staff/login',
     canActivate: [guestGuard],
     loadComponent: () => import('./staff/login/login').then((m) => m.StaffLogin),
   },
