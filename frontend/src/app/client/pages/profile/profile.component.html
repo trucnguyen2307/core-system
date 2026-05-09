@@ -11,7 +11,7 @@
           <div class="avatar-frame" (click)="fileInput.click()">
             <img
               *ngIf="avatarPreview() || user.avatar"
-              [src]="avatarPreview() || 'http://localhost:3000/' + user.avatar"
+              [src]="avatarPreview() || avatarUrl(user.avatar)"
               alt="avatar"
             />
             <div *ngIf="!avatarPreview() && !user.avatar" class="avatar-placeholder-lg">

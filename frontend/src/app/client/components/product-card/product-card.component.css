@@ -60,6 +60,26 @@
   color: #fff;
 }
 
+.grid-view .add-crt .btn-add-cart-grid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 170px;
+  padding: 13px 22px;
+  background: #2f4056;
+  color: #fff !important;
+  cursor: pointer;
+  font-weight: 700;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.grid-view .add-crt .btn-add-cart-grid:hover {
+  background: #111827;
+  color: #fff !important;
+  transform: translateY(-1px);
+}
+
 .grid-view .add-crt a.adding {
   opacity: 0.7;
   cursor: wait;
@@ -122,6 +142,46 @@
   color: #333;
   display: block;
   margin-bottom: 15px;
+}
+
+.list-view .stras {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.list-view .rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #ffd400;
+}
+
+.list-view .wsh-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155 !important;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.list-view .wsh-list:hover,
+.list-view .wsh-list.active {
+  border-color: #ffd400;
+  background: #fff8cc;
+  color: #111827 !important;
 }
 
 .btn-add-cart-list {

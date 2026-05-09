@@ -27,6 +27,10 @@ export class ClientFeedbackService extends BaseService<Feedback, number> {
       images?: string[];
     },
   ): Promise<Feedback> {
+    if (!dto) {
+      throw new BadRequestException('Feedback payload is required');
+    }
+
     const productId = Number(dto.product_id);
     const orderItemId = dto.order_item_id ? Number(dto.order_item_id) : null;
     const rating = Number(dto.rating);
@@ -42,7 +46,11 @@ export class ClientFeedbackService extends BaseService<Feedback, number> {
     const query = this.orderItemRepository
       .createQueryBuilder('orderItem')
       .innerJoin('orderItem.order', 'customerOrder')
-      .leftJoin('orderItem.feedbacks', 'feedback')
+      .leftJoin(
+        'orderItem.feedbacks',
+        'feedback',
+        'feedback.staff_id IS NULL',
+      )
       .where('customerOrder.user_id = :userId', { userId })
       .andWhere('orderItem.product_id = :productId', { productId })
       .andWhere('feedback.id IS NULL');
@@ -71,6 +79,7 @@ export class ClientFeedbackService extends BaseService<Feedback, number> {
       rating,
       comment: dto.comment,
       images: dto.images || [],
+      status: false,
     });
 
     return this.feedbackRepository.save(feedback);

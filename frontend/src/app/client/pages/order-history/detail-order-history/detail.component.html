@@ -329,7 +329,7 @@
             <!-- SINGLE ITEM FEEDBACK FORM -->
             @if (activeFeedbackItemId() === item.id) {
               <div class="action-box">
-                <div class="action-content">
+                <div class="action-content feedback-action-content">
                   <div class="form-left">
                     <textarea
                       [(ngModel)]="item.feedbackContent"
@@ -356,17 +356,18 @@
                       }
                     </div>
                   </div>
-                  <div class="form-right">
+                  <div class="form-right feedback-form-right">
                     <div class="custom-image-upload">
                       <input
                         #feedbackInput
                         type="file"
                         accept="image/jpeg,image/jpg,image/png"
+                        multiple
                         class="hidden-input"
                         (change)="onFileSelected($event, item, 'feedback')"
                         [disabled]="item.hasFeedback || submittingFeedbackItemId() === item.id"
                       />
-                      <div class="image-wrapper-item">
+                      <div class="image-wrapper-item feedback-image-wrapper">
                         @if (!item.feedbackImages?.length) {
                           <div
                             class="upload-placeholder"

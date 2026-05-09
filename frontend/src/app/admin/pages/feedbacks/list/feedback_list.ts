@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild, inject } from '@angular/core';
+import { Component, ViewChild, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TableListComponent } from '@admin/components/table-list/table-list';
 import {
   TableActionEvent,
   TableColumn,
+  TableFilterOption,
 } from '@admin/components/table-list/model/table-list.interface';
 import { PaginatedResponse } from '@models/pagination-model';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { ActionHelper } from '@core/utils/action.helper';
 import { Feedback } from '../model/feedback.model';
 import { AdminFeedbackService } from '../service/feedback.service';
@@ -23,6 +24,32 @@ export class FeedbackList {
   private router = inject(Router);
 
   @ViewChild(TableListComponent) private table?: TableListComponent<Feedback>;
+
+  readonly filters = signal<TableFilterOption[]>([
+    {
+      key: 'product_id',
+      label: 'Product',
+      options: [],
+    },
+    {
+      key: 'user_id',
+      label: 'Customer',
+      options: [],
+    },
+    {
+      key: 'staff_id',
+      label: 'Staff',
+      options: [],
+    },
+    {
+      key: 'status',
+      label: 'Approval',
+      options: [
+        { label: 'Approved', value: 1 },
+        { label: 'Pending', value: 0 },
+      ],
+    },
+  ]);
 
   readonly feedbackColumns: TableColumn<Feedback>[] = [
     { key: 'sort', label: '#', type: 'sort', align: 'center' },
@@ -42,6 +69,17 @@ export class FeedbackList {
       statusConfig: [
         { value: 'CUSTOMER', label: 'Customer', class: 'text-blue-600' },
         { value: 'STAFF', label: 'Staff', class: 'text-emerald-600' },
+      ],
+    },
+    {
+      key: 'status',
+      label: 'Approval',
+      type: 'status',
+      align: 'center',
+      value: (row) => (row.status ? 'APPROVED' : 'PENDING'),
+      statusConfig: [
+        { value: 'APPROVED', label: 'Approved', class: 'text-emerald-600' },
+        { value: 'PENDING', label: 'Pending', class: 'text-yellow-500' },
       ],
     },
     {
@@ -90,14 +128,78 @@ export class FeedbackList {
       align: 'center',
       value: (row) => new Date(row.createdAt).toLocaleDateString('vi-VN'),
     },
-    { key: 'actions', label: 'Actions', type: 'action', align: 'center' },
+    {
+      key: 'actions',
+      label: 'Actions',
+      type: 'action',
+      align: 'center',
+    },
   ];
 
   listFeedbacks: (params: any) => Observable<PaginatedResponse<Feedback>> = (params) =>
-    this.feedbackService.paginate(params);
+    this.feedbackService.paginate(params).pipe(
+      tap((res) => {
+        if (!res.data) return;
+
+        const productMap = new Map<number, { label: string; value: any }>();
+        const customerMap = new Map<string, { label: string; value: any }>();
+        const staffMap = new Map<string, { label: string; value: any }>();
+
+        res.data.forEach((feedback) => {
+          const productId = feedback.product?.id ?? feedback.product_id;
+          if (productId) {
+            productMap.set(productId, {
+              label:
+                feedback.product?.name ||
+                feedback.product?.product_code ||
+                `Product #${productId}`,
+              value: productId,
+            });
+          }
+
+          if (feedback.user_id) {
+            customerMap.set(feedback.user_id, {
+              label: feedback.user?.fullName || feedback.user?.email || feedback.user_id,
+              value: feedback.user_id,
+            });
+          }
+
+          if (feedback.staff_id) {
+            staffMap.set(feedback.staff_id, {
+              label: feedback.staff?.name || feedback.staff?.email || feedback.staff_id,
+              value: feedback.staff_id,
+            });
+          }
+        });
+
+        this.mergeFilterOptions('product_id', Array.from(productMap.values()));
+        this.mergeFilterOptions('user_id', Array.from(customerMap.values()));
+        this.mergeFilterOptions('staff_id', Array.from(staffMap.values()));
+      }),
+    );
 
   private truncate(value: string, maxLength: number) {
     return value.length > maxLength ? `${value.slice(0, maxLength)}...` : value;
+  }
+
+  private mergeFilterOptions(key: string, options: { label: string; value: any }[]) {
+    if (!options.length) return;
+
+    this.filters.update((filters) =>
+      filters.map((filter) => {
+        if (filter.key !== key) return filter;
+
+        return {
+          ...filter,
+          options: [
+            ...filter.options,
+            ...options.filter(
+              (newOption) => !filter.options.some((option) => option.value === newOption.value),
+            ),
+          ],
+        };
+      }),
+    );
   }
 
   handleTableAction(event: TableActionEvent<Feedback>) {
@@ -121,6 +223,13 @@ export class FeedbackList {
       case 'reply':
         if (item?.id) {
           this.router.navigate(['/admin/feedbacks/reply', item.id]);
+        }
+        break;
+      case 'toggle':
+        if (item?.id) {
+          this.feedbackService.edit(item.id, { status: !item.status }).subscribe(() => {
+            this.table?.refresh();
+          });
         }
         break;
       case 'edit':

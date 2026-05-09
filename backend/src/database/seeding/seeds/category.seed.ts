@@ -20,28 +20,38 @@ export class CategoriesSeed {
       {
         category_code: 'GA', // Gift Articles
         name: 'Gift Articles',
-        description: 'Quà lưu niệm và các vật phẩm nghệ thuật.',
+        description: 'Souvenir.',
       },
       {
         category_code: 'GC', // Greeting Cards
         name: 'Greeting Cards',
-        description: 'Thiệp chúc mừng cho các dịp lễ, sinh nhật.',
+        description: 'Card for holiday, happybirthday.',
       },
       {
         category_code: 'HB', // Hand Bags
         name: 'Hand Bags',
-        description: 'Túi xách thời trang cao cấp.',
+        description: 'Hand bag qualitys.',
       },
       {
         category_code: 'BP', // Beauty Products
         name: 'Beauty Products',
-        description: 'Sản phẩm chăm sóc sắc đẹp và mỹ phẩm.',
+        description: 'Skin care products.',
       },
       {
         category_code: 'ST', // Stationery (Files, Wallets...)
         name: 'Stationery',
-        description: 'Văn phòng phẩm, tệp hồ sơ và ví da.',
-      }
+        description: 'Stationery',
+      },
+      {
+        category_code: 'PR',
+        name: 'Perfume',
+        description: 'Perfume woman and man',
+      },
+      {
+        category_code: 'LW',
+        name: 'Leather wallet',
+        description: 'Leather wallet high quality',
+      },
     ];
 
     const categoryData = rawCategories.map((c) => ({
@@ -49,7 +59,7 @@ export class CategoriesSeed {
     }));
 
     await this.categoryRepo.save(this.categoryRepo.create(categoryData));
-    
+
     console.log('✅ Seed Categories cho Arts Shop thành công!');
   }
 }

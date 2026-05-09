@@ -17,6 +17,18 @@ export class FeedbackService extends BaseService<Feedback, number> {
     super(feedbackRepository);
   }
 
+  protected override applyFilters(filters: Record<string, any>) {
+    const normalizedFilters = { ...filters };
+
+    if (normalizedFilters.status !== undefined && normalizedFilters.status !== '') {
+      normalizedFilters.status = ['true', '1', true, 1].includes(
+        normalizedFilters.status,
+      );
+    }
+
+    return super.applyFilters(normalizedFilters);
+  }
+
   async replyToFeedback(feedbackId: number, staffId: string, dto: ReplyFeedbackDto) {
     const customerFeedback = await this.feedbackRepository.findOne({
       where: { id: feedbackId },
@@ -39,6 +51,7 @@ export class FeedbackService extends BaseService<Feedback, number> {
       product_id: customerFeedback.product_id,
       user_id: customerFeedback.user_id,
       staff_id: staffId,
+      status: true,
     });
 
     return this.feedbackRepository.save(reply);

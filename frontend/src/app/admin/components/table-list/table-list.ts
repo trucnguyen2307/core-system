@@ -227,7 +227,7 @@ export class TableListComponent<T extends Record<string, any> = any> {
   };
 
   handleAction(
-    type: 'edit' | 'delete' | 'add' | 'block' | 'cancel' | 'accept' | 'reply',
+    type: 'edit' | 'delete' | 'add' | 'block' | 'cancel' | 'accept' | 'reply' | 'toggle',
     item?: T,
   ) {
     const allColumns = this.columns();

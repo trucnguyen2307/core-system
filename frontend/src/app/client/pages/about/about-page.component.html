@@ -13,10 +13,11 @@
 <div id="content">
   <section *ngIf="aboutArticle() as about" class="about-story-section padding-top-100 padding-bottom-100">
     <div class="container">
-      <div class="row">
+      <div [class]="about.image ? 'about-story-grid' : 'about-story-grid no-image'">
         <!-- Nếu có ảnh thì chia cột 50/50, không có thì chữ chiếm 100% -->
-        <div [class]="about.image ? 'col-xs-12 col-md-6' : 'col-xs-12'">
-          <div class="heading-block">
+        <div class="about-story-copy">
+          <span class="about-eyebrow">Our Story</span>
+          <div class="about-heading">
             <!-- Đổ Tên bài viết (Ví dụ: A Brief History of the BoShop) -->
             <h2>{{ about.name }}</h2>
           </div>
@@ -24,7 +25,7 @@
         </div>
 
         <div *ngIf="about.image" class="about-story-media">
-          <img [src]="about.image" alt="{{ about.name }}" class="img-responsive">
+          <img [src]="about.image" alt="{{ about.name }}" class="img-responsive" />
         </div>
       </div>
     </div>
@@ -79,19 +80,7 @@
     </div>
   </section>
 
-  <app-section-team></app-section-team>
   <app-section-facts></app-section-facts>
 
-
-  <section class="clients-img padding-top-100 padding-bottom-100">
-    <div class="container">
-      <ul class="row">
-        <li> <img src="/images/c-img-1.jpg" alt="" ></li>
-        <li> <img src="/images/c-img-2.jpg" alt="" ></li>
-        <li> <img src="/images/c-img-3.jpg" alt="" ></li>
-        <li> <img src="/images/c-img-4.jpg" alt="" ></li>
-      </ul>
-    </div>
-  </section>
 
 </div>

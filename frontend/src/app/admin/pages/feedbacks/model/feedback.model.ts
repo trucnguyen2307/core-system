@@ -23,6 +23,7 @@ export interface Feedback {
   rating: number | null;
   comment?: string;
   images?: string[];
+  status: boolean;
   order_item_id: number;
   product_id: number;
   user_id: string;
