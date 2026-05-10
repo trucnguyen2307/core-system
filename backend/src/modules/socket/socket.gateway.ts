@@ -78,6 +78,7 @@ export class SocketGateway
       this.activeUsers.set(userId, currentCount + 1);
 
       if (currentCount === 0) {
+        await this.socketService.triggerConnected(payload);
         console.log(
           `🌐 [${payload.type.toUpperCase()}] ${payload.name} is ONLINE`,
         );
@@ -88,12 +89,23 @@ export class SocketGateway
   }
 
   handleDisconnect(client: IAuthenticatedSocket) {
+    console.log('❌ SOCKET DISCONNECT');
+
     if (client.user) {
+      console.log('Disconnected User:', client.user);
+
       const userId = String(client.user.id);
       const currentCount = this.activeUsers.get(userId) || 1;
 
+      console.log('Current Count:', currentCount);
+
       if (currentCount <= 1) {
         this.activeUsers.delete(userId);
+
+        console.log('TRIGGER DISCONNECTED');
+
+        this.socketService.triggerDisconnected(client.user);
+
         console.log(
           `🔌 [${client.user.type.toUpperCase()}] ${client.user.name} is OFFLINE`,
         );

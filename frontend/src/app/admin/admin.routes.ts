@@ -77,6 +77,10 @@ export const ADMIN_ROUTES: Routes = [
         loadChildren: () => import('./pages/users/user.routes').then((m) => m.USER_ROUTES),
       },
       {
+        path: 'chats',
+        loadChildren: () => import('./pages/chat/chat.routes').then((m) => m.CHAT_ROUTES),
+      },
+      {
         path: 'feedbacks',
         loadChildren: () =>
           import('./pages/feedbacks/feedback.routes').then((m) => m.FEEDBACK_ROUTES),

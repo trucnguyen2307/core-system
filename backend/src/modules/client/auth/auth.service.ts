@@ -21,6 +21,8 @@ import { Staff } from 'src/modules/admin/staffs/staffs.entity';
 import { AccountStatus } from 'src/common/enums/account-status.enum';
 import { MailService } from 'src/modules/admin/mail/mail.service';
 import { UploadImageService } from 'src/modules/upload-image/upload-image.service';
+import { ChatService } from 'src/modules/chat/chat.service';
+import { ChatRoomStatus } from 'src/common/enums/chat-room-status.enum';
 
 @Injectable()
 export class AuthService {
@@ -35,6 +37,7 @@ export class AuthService {
     private readonly staffRepository: Repository<Staff>,
     private readonly mailService: MailService,
     private readonly uploadImageService: UploadImageService,
+    private readonly chatService: ChatService,
   ) {}
 
   // ─── Private Helpers ──────────────────────────────────────────────────────
@@ -147,6 +150,8 @@ export class AuthService {
         this.getCookieOptions(refreshMaxAge),
       );
 
+      await this.chatService.createGeneralRoom(user.id);
+
       return { user: payload };
     } catch (error) {
       throw error instanceof UnauthorizedException
@@ -252,6 +257,8 @@ export class AuthService {
 
     res.clearCookie('user_access_token', this.clearCookieOptions);
     res.clearCookie('user_refresh_token', this.clearCookieOptions);
+
+    await this.chatService.setRoomOffline(req.cookies?.id);
 
     return { message: 'Logged out successfully' };
   }

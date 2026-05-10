@@ -103,7 +103,7 @@
 
             <div *ngIf="authService.currentUser() as user" class="user-avatar-wrapper">
               <div class="avatar-circle">
-                <img *ngIf="user.avatar" [src]="avatarUrl(user.avatar)" />
+                <img *ngIf="user.avatar" [src]="user.avatar" />
 
                 <span *ngIf="!user.avatar">{{
                   authService.getInitials(user.fullName || user.name)

@@ -65,6 +65,8 @@ export class LoginComponent implements OnInit {
 
   login(): void {
     if (!this.validateLogin()) return;
+    // console.log('EMAIL:', this.email);
+    // console.log('PASSWORD:', this.password);
     this.loading = true;
     this.authService
       .login('/auth/login', { email: this.email, password: this.password }, '/')

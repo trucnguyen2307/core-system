@@ -21,9 +21,9 @@ import { QuickViewComponent } from '@client/components/quickview/quickview.compo
   templateUrl: './main-layout.component.html',
 })
 export class MainLayoutComponent implements OnInit, OnDestroy {
-  // Paths map to the /public directory.
-  // Files in /public are served at the root path, so we use leading slashes.
   public quickViewService = inject(QuickViewService);
+  public isChatOpen = false;
+
   private cssAssets: string[] = [
     '/rs-plugin/css/settings.css',
     '/css/bootstrap.min.css',
@@ -34,13 +34,16 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     '/css/responsive.css',
     '/font/flaticon.css',
   ];
-
   private jsAssets: string[] = ['/js/modernizr.js'];
 
   constructor(
     private renderer: Renderer2,
     @Inject(DOCUMENT) private document: Document,
   ) {}
+
+  toggleChat(): void {
+    this.isChatOpen = !this.isChatOpen;
+  }
 
   ngOnInit(): void {
     this.loadStyles();

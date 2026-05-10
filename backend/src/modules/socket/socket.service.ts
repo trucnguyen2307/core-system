@@ -4,6 +4,8 @@ import { Server } from 'socket.io';
 @Injectable()
 export class SocketService {
   public server: Server = null;
+  private onConnectedCallbacks: Array<(user: any) => Promise<void>> = [];
+  private onDisconnectedCallbacks: Array<(user: any) => Promise<void>> = [];
 
   /**
    * Assigns a connected client to appropriate Socket.IO rooms based on:
@@ -59,9 +61,7 @@ export class SocketService {
         `[Socket] Broadcast to Module [${moduleName.toUpperCase()}]: Event [${event}]`,
       );
     } else {
-      console.warn(
-        '[SocketService] Server instance is not initialized yet.',
-      );
+      console.warn('[SocketService] Server instance is not initialized yet.');
     }
   }
 
@@ -104,6 +104,26 @@ export class SocketService {
   emitToAll(event: string, payload: any) {
     if (this.server) {
       this.server.emit(event, payload);
+    }
+  }
+
+  registerOnConnected(callback: (user: any) => Promise<void>) {
+    this.onConnectedCallbacks.push(callback);
+  }
+
+  registerOnDisconnected(callback: (user: any) => Promise<void>) {
+    this.onDisconnectedCallbacks.push(callback);
+  }
+
+  async triggerConnected(user: any) {
+    for (const callback of this.onConnectedCallbacks) {
+      await callback(user);
+    }
+  }
+
+  async triggerDisconnected(user: any) {
+    for (const callback of this.onDisconnectedCallbacks) {
+      await callback(user);
     }
   }
 }

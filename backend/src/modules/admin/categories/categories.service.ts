@@ -108,9 +108,6 @@ export class CategoriesService extends BaseService<Category, number> {
     // Chạy lệnh SQL thuần
     const rawData = await this.categoryRepository.query(sql);
 
-    // Log ra để kiểm chứng xem productCount đã xuất hiện chưa
-    console.log('DỮ LIỆU ĐÃ CÓ PRODUCT COUNT:', rawData);
-
     // Ép kiểu cho chắc ăn
     return rawData.map((item) => ({
       ...item,
