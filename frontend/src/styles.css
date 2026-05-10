@@ -96,3 +96,12 @@ input[type='number'] {
   animation: pulse-ring 2s infinite;
   background-color: currentColor;
 }
+
+.chat-scrollbar::-webkit-scrollbar {
+  width: 0px;
+}
+
+.chat-scrollbar {
+  scrollbar-width: none;
+  scrollbar-color: #cbd5e1 transparent;
+}

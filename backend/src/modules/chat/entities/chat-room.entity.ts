@@ -20,7 +20,6 @@ import { Staff } from 'src/modules/admin/staffs/staffs.entity';
   unique: true,
   where: "order_id IS NULL AND type = 'GENERAL'",
 })
-
 @Index(['orderId'], { unique: true, where: 'order_id IS NOT NULL' })
 export class ChatRoom {
   @PrimaryGeneratedColumn('uuid')
@@ -56,6 +55,9 @@ export class ChatRoom {
     default: ChatRoomStatus.ONLINE,
   })
   status: ChatRoomStatus;
+
+  @Column({ default: false })
+  blocked: boolean;
 
   @OneToMany(() => ChatMessage, (message) => message.room)
   messages: ChatMessage[];

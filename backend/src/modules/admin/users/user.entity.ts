@@ -9,6 +9,7 @@ import {
   DeleteDateColumn,
   Index,
   OneToMany,
+  AfterLoad,
 } from 'typeorm';
 import { UserRefreshToken } from '../refresh-token/user_refresh-token.entity';
 import { Order } from '../orders/orders.entity';
@@ -28,6 +29,18 @@ export class User {
 
   @Column({ name: 'avatar', nullable: true, length: 255 })
   avatar: string;
+
+  @AfterLoad()
+  updateImageUrl() {
+    const baseUrl = 'http://localhost:3000';
+    if (!this.avatar) {
+      this.avatar = `${baseUrl}/assets/images/noimage.png`;
+      return;
+    }
+    if (!this.avatar.startsWith('http')) {
+      this.avatar = `${baseUrl}/${this.avatar}`;
+    }
+  }
 
   @Index({ unique: true })
   @Column({ name: 'email', length: 255 })
@@ -76,7 +89,7 @@ export class User {
   deletedAt: Date;
 
   @Column({ name: 'otp', nullable: true, length: 64 })
-  @Exclude() 
+  @Exclude()
   otp: string;
 
   @Column({ name: 'otp_expires', type: 'timestamp', nullable: true })

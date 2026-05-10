@@ -1,21 +1,20 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
-
 import { BaseService } from 'src/app/core/services/base.service';
-
 import { PaginatedResponse } from '@models/pagination-model';
-
-import { ChatRoom } from '../model/chat-room.model';
+import { ChatRoom, ChatRoomStatus } from '../model/chat-room.model';
+import { ChatMessage } from '../model/chat-message.model';
 
 @Injectable({ providedIn: 'root' })
 export class ChatService extends BaseService {
-  private readonly endpoint = '/admin/chat';
+  private readonly endpoint = '/admin/chat/rooms';
 
   private readonly _chatRooms$ = new BehaviorSubject<ChatRoom[]>([]);
-
   public readonly chatRooms$ = this._chatRooms$.asObservable();
 
-  paginate(params: {
+  private isBootstrapped = false;
+
+  public paginate(params: {
     page?: number;
     limit?: number;
     [key: string]: any;
@@ -25,103 +24,147 @@ export class ChatService extends BaseService {
       orderBy: JSON.stringify([{ updatedAt: 'DESC' }]),
     };
 
-    return this.getPaginated<ChatRoom>(this.endpoint + '/rooms', finalParams).pipe(
+    return this.getPaginated<ChatRoom>(this.endpoint, finalParams).pipe(
       tap((res: PaginatedResponse<ChatRoom>) => {
         this.setRooms(res.data);
+        this.isBootstrapped = true;
       }),
     );
   }
 
-  getById(id: string): Observable<ChatRoom> {
-    return this.getOne<ChatRoom>(this.endpoint, id);
+  public sendMessage(roomId: string, content: string): Observable<ChatMessage> {
+    return this.create<ChatMessage>(`${this.endpoint}/messages/${roomId}`, {
+      content,
+    });
   }
 
-  remove(id: string): Observable<{
-    id: string;
-    softDeleted?: boolean;
-    hardDeleted?: boolean;
+  public getMessages(
+    roomId: string,
+    cursor?: string,
+  ): Observable<{
+    data: ChatMessage[];
+    nextCursor: string | null;
+    hasMore: boolean;
   }> {
-    return this.delete<{
-      id: string;
-      softDeleted?: boolean;
-      hardDeleted?: boolean;
-    }>(this.endpoint, id).pipe(
-      tap(() => {
-        this.removeRoom(id);
-      }),
-    );
+    const params: any = cursor ? { cursor } : {};
+
+    return this.http.get<{
+      data: ChatMessage[];
+      nextCursor: string | null;
+      hasMore: boolean;
+    }>(`${this.baseUrl}${this.endpoint}/messages/${roomId}`, {
+      params,
+    });
   }
 
-  toggleBlock(id: string): Observable<ChatRoom> {
-    return this.patch<ChatRoom>('/admin/ChatRooms/block', id, {}).pipe(
-      tap((updatedRoom: ChatRoom) => {
-        this.upsertRoom(updatedRoom);
-      }),
-    );
+  public remove(id: string): Observable<any> {
+    return this.delete(this.endpoint, id).pipe(tap(() => this.removeRoom(id)));
   }
 
-  setRooms(rooms: ChatRoom[]): void {
-    const sortedRooms = this.sortRooms([...rooms]);
-
-    this._chatRooms$.next(sortedRooms);
+  public toggleBlock(room: ChatRoom): Observable<ChatRoom> {
+    return this.patch<ChatRoom>(`${this.endpoint}/block`, room.id, {
+      blocked: !room.blocked,
+    }).pipe(tap((updatedRoom: ChatRoom) => this.upsertRoom(updatedRoom)));
   }
 
-  upsertRoom(room: ChatRoom): void {
-    const currentRooms = this._chatRooms$.value;
+  public setRooms(rooms: ChatRoom[]): void {
+    const current = this._chatRooms$.value;
 
-    const exists = currentRooms.some((item: ChatRoom) => item.id === room.id);
-
-    let updatedRooms: ChatRoom[];
-
-    if (exists) {
-      updatedRooms = currentRooms.map((item: ChatRoom) =>
-        item.id === room.id
-          ? {
-              ...item,
-              ...room,
-            }
-          : item,
-      );
-    } else {
-      updatedRooms = [room, ...currentRooms];
+    if (!this.isBootstrapped) {
+      this._chatRooms$.next(this.sortRooms(rooms));
+      return;
     }
 
-    this._chatRooms$.next(this.sortRooms(updatedRooms));
+    const merged = this.mergeRoomArrays(current, rooms);
+    this._chatRooms$.next(this.sortRooms(merged));
   }
 
-  removeRoom(id: string): void {
-    const currentRooms = this._chatRooms$.value;
+  public upsertRoom(room: ChatRoom): void {
+    const current = this._chatRooms$.value;
 
-    const updatedRooms = currentRooms.filter((room: ChatRoom) => room.id !== id);
+    const index = current.findIndex((r) => r.id === room.id);
 
-    this._chatRooms$.next(updatedRooms);
+    let next: ChatRoom[];
+
+    if (index === -1) {
+      next = [room, ...current];
+    } else {
+      const prev = current[index];
+
+      next = [...current];
+
+      next[index] = {
+        ...prev,
+        ...room,
+
+        customer: room.customer ?? prev.customer,
+        order: room.order ?? prev.order,
+        assignedStaff: room.assignedStaff ?? prev.assignedStaff,
+
+        messages: room.messages ?? prev.messages,
+        createdAt: room.createdAt ?? prev.createdAt,
+        updatedAt: room.updatedAt ?? prev.updatedAt,
+      };
+    }
+
+    this._chatRooms$.next(this.sortRooms(next));
   }
 
-  bumpRoom(roomId: string): void {
-    const currentRooms = this._chatRooms$.value;
+  public updateRoomStatus(id: string, status: ChatRoomStatus): void {
+    const updated = this._chatRooms$.value.map((room) => {
+      if (room.id === id || room.customerId === id || room.assignedStaffId === id) {
+        return { ...room, status };
+      }
+      return room;
+    });
 
-    const room = currentRooms.find((item: ChatRoom) => item.id === roomId);
+    this._chatRooms$.next(updated);
+  }
 
-    if (!room) return;
+  public removeRoom(id: string): void {
+    const filtered = this._chatRooms$.value.filter((room) => room.id !== id);
+    this._chatRooms$.next(filtered);
+  }
 
-    const updatedRoom: ChatRoom = {
+  public bumpRoom(message: ChatMessage): void {
+    const rooms = this._chatRooms$.value;
+    const index = rooms.findIndex((r) => r.id === message.roomId);
+
+    if (index === -1) return;
+
+    const room = rooms[index];
+
+    const updated: ChatRoom = {
       ...room,
-      updatedAt: new Date().toISOString(),
+      updatedAt: message.createdAt || new Date().toISOString(),
     };
 
-    const filteredRooms = currentRooms.filter((item: ChatRoom) => item.id !== roomId);
+    const next = [...rooms];
+    next[index] = updated;
 
-    this._chatRooms$.next([updatedRoom, ...filteredRooms]);
+    this._chatRooms$.next(this.sortRooms(next));
   }
 
-  clearRooms(): void {
-    this._chatRooms$.next([]);
+  private mergeRoomArrays(current: ChatRoom[], incoming: ChatRoom[]): ChatRoom[] {
+    const map = new Map<string, ChatRoom>();
+
+    for (const r of current) {
+      map.set(r.id, r);
+    }
+
+    for (const r of incoming) {
+      map.set(r.id, {
+        ...map.get(r.id),
+        ...r,
+      } as ChatRoom);
+    }
+
+    return Array.from(map.values());
   }
 
   private sortRooms(rooms: ChatRoom[]): ChatRoom[] {
-    return rooms.sort(
-      (a: ChatRoom, b: ChatRoom) =>
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+    return [...rooms].sort(
+      (a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime(),
     );
   }
 }

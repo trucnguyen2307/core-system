@@ -7,9 +7,4 @@ export const CHAT_ROUTES: Routes = [
     component: ChatListComponent,
     title: 'Chat List',
   },
-  //   {
-  //     path: 'details/:id',
-  //     component: ChatDetailComponent,
-  //     title: 'Chat Details',
-  //   },
 ];

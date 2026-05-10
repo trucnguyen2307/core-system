@@ -38,36 +38,12 @@ export class AdminChatController {
    */
   @Permissions('CHAT_ACCESS')
   @Get('rooms')
-  @ApiQuery({
-    name: 'page',
-    required: false,
-    type: Number,
-  })
-  @ApiQuery({
-    name: 'limit',
-    required: false,
-    type: Number,
-  })
-  @ApiQuery({
-    name: 'search',
-    required: false,
-    type: String,
-  })
-  @ApiQuery({
-    name: 'status',
-    required: false,
-    type: String,
-  })
-  @ApiQuery({
-    name: 'type',
-    required: false,
-    type: String,
-  })
-  @ApiQuery({
-    name: 'assignedStaffId',
-    required: false,
-    type: String,
-  })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiQuery({ name: 'status', required: false, type: String })
+  @ApiQuery({ name: 'type', required: false, type: String })
+  @ApiQuery({ name: 'assignedStaffId', required: false, type: String })
   async getAllRooms(
     @Query('page') page?: number,
     @Query('limit') limit?: number,
@@ -76,24 +52,25 @@ export class AdminChatController {
     @Query('type') type?: string,
     @Query('assignedStaffId') assignedStaffId?: string,
   ) {
-    return this.chatService.paginateRooms(page, limit, search, {
-      status,
-      type,
-      assignedStaffId,
-    });
+    return this.chatService.paginateRooms(
+      page ? Number(page) : 1,
+      limit ? Number(limit) : 10,
+      search,
+      {
+        status,
+        type,
+        assignedStaffId,
+      },
+    );
   }
 
   /**
    * Get room messages with cursor pagination
    */
-  @Permissions('CHAT_ACCESS')
-  @Get('rooms/:roomId/messages')
-  @ApiQuery({
-    name: 'cursor',
-    required: false,
-    type: String,
-  })
-  async getRoomMessages(
+  @Permissions('CHAT_GET_MESSAGE')
+  @Get('rooms/messages/:roomId')
+  @ApiQuery({ name: 'cursor', required: false, type: String })
+  async getMessages(
     @Param('roomId') roomId: string,
     @Query('cursor') cursor?: string,
   ) {
@@ -101,50 +78,49 @@ export class AdminChatController {
   }
 
   /**
-   * Assign current staff to chat room
+   * Assign current staff to chat room (Manual Claim)
    */
-  @Permissions('CHAT_ACCESS')
-  @Post('rooms/:roomId/claim')
+  @Permissions('CHAT_CLAIM_ROOM')
+  @Post('rooms/claim/:roomId/')
   @ApiOperation({
     summary: 'Assign current staff to chat room',
   })
   async claimRoom(@Param('roomId') roomId: string, @Req() req: any) {
     return this.chatService.claimRoom(roomId, {
       id: req.user.id,
-      name: req.user.fullName || req.user.name,
+      name: req.user.fullName || req.user.name || 'Staff',
     });
   }
 
   /**
    * Send message to chat room
+   * Logic: Auto-assigns staff if not already assigned.
    */
-  @Permissions('CHAT_ACCESS')
-  @Post('rooms/:roomId/messages')
+  @Permissions('CHAT_SEND_MESSAGE')
+  @Post('rooms/messages/:roomId')
   @ApiOperation({
-    summary: 'Send message to chat room',
+    summary: 'Send message to chat room (Auto-claims if staff)',
   })
   async sendMessage(
     @Param('roomId') roomId: string,
     @Body('content') content: string,
     @Req() req: any,
   ) {
-    return this.chatService.sendMessage(
-      roomId,
-      {
-        id: req.user.id,
-        name: req.user.fullName || req.user.name,
-        type: req.user.type || 'admin',
-        permissions: req.user.permissions || [],
-      },
-      content,
-    );
+    const sender = {
+      id: req.user.id,
+      name: req.user.fullName || req.user.name || 'Admin/Staff',
+      type: req.user.type,
+      permissions: req.user.permissions || [],
+    };
+
+    return this.chatService.sendMessage(roomId, sender, content);
   }
 
   /**
    * Update chat room status
    */
   @Permissions('CHAT_ACCESS')
-  @Patch('rooms/:roomId/status')
+  @Patch('rooms/status/:roomId/')
   @ApiOperation({
     summary: 'Update chat room status',
   })
@@ -158,12 +134,9 @@ export class AdminChatController {
   /**
    * Block chat room
    */
-  @Permissions('CHAT_ACCESS')
-  @Patch('rooms/:roomId/block')
-  @ApiOperation({
-    summary: 'Block chat room',
-  })
-  async blockRoom(@Param('roomId') roomId: string) {
-    return this.chatService.blockRoom(roomId);
+  @Permissions('CHAT_BLOCK')
+  @Patch('rooms/block/:id')
+  async blockRoom(@Param('id') id: string, @Body('blocked') blocked: boolean) {
+    return this.chatService.blockRoom(id, blocked);
   }
 }

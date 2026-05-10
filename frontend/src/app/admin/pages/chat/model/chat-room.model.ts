@@ -65,6 +65,7 @@ export interface ChatRoom {
   assignedStaff?: ChatStaff | null;
 
   status: ChatRoomStatus;
+  blocked: boolean;
 
   messages?: ChatMessage[];
 

@@ -43,8 +43,191 @@ export class ChatService {
   }
 
   /**
-   * Create or retrieve a GENERAL chat room for customer support
+   * Delegates message handling based on the sender's role resolved from request context
    */
+  async sendMessage(
+    roomId: string,
+    sender: { id: string; name: string; type: string; permissions?: string[] },
+    content: string,
+  ): Promise<ChatMessage> {
+    const senderRole = this.resolveSenderRole(sender);
+
+    if (senderRole === SenderRole.CUSTOMER) {
+      return this.clientSendMessages(roomId, sender, content);
+    }
+
+    return this.staffSendMessages(roomId, sender, content, senderRole);
+  }
+
+  /**
+   * Manages staff and admin messages with logic for automatic room claiming and permission validation
+   */
+  async staffSendMessages(
+    roomId: string,
+    sender: { id: string; name: string; type: string },
+    content: string,
+    role: SenderRole,
+  ): Promise<ChatMessage> {
+    return await this.roomRepo.manager.transaction(async (manager) => {
+      const room = await manager.findOne(ChatRoom, {
+        where: { id: roomId },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!room) throw new NotFoundException('Chat room not found');
+      if (room.blocked)
+        throw new ForbiddenException(
+          'This chat has been blocked by the administrator',
+        );
+
+      let isNewClaim = false;
+      const normalizedType = sender.type?.toLowerCase();
+
+      if (normalizedType === 'staff') {
+        if (room.assignedStaffId && room.assignedStaffId !== sender.id) {
+          throw new ForbiddenException(
+            'This room is already handled by another staff',
+          );
+        }
+
+        if (!room.assignedStaffId) {
+          room.assignedStaffId = sender.id;
+          isNewClaim = true;
+        }
+      }
+
+      const message = manager.create(ChatMessage, {
+        roomId,
+        senderId: sender.id,
+        senderName: sender.name,
+        senderRole: role,
+        content: content.trim(),
+      });
+
+      const savedMessage = await manager.save(message);
+      room.updatedAt = new Date();
+      await manager.save(room);
+
+      if (isNewClaim) {
+        const roomWithInfo = await manager.findOne(ChatRoom, {
+          where: { id: roomId },
+          relations: ['customer', 'order', 'assignedStaff'],
+        });
+
+        this.socketService.emitToModule(
+          'adminchat',
+          SocketEvents.CHAT_ROOM_CLAIMED,
+          this.serializeRoom(roomWithInfo),
+        );
+      }
+
+      this.broadcastMessage(roomId, savedMessage);
+      return savedMessage;
+    });
+  }
+
+  /**
+   * Processes client messages and ensures the sender owns the chat room
+   */
+  async clientSendMessages(
+    roomId: string,
+    sender: { id: string; name: string },
+    content: string,
+  ): Promise<ChatMessage> {
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+
+    if (!room) throw new NotFoundException('Chat room not found');
+
+    if (room.blocked) {
+      throw new ForbiddenException(
+        'This chat has been blocked by the administrator',
+      );
+    }
+
+    if (room.customerId !== sender.id)
+      throw new ForbiddenException('Unauthorized access to this room');
+
+    const message = this.messageRepo.create({
+      roomId,
+      senderId: sender.id,
+      senderName: sender.name,
+      senderRole: SenderRole.CUSTOMER,
+      content: content.trim(),
+    });
+
+    const saved = await this.messageRepo.save(message);
+    room.updatedAt = new Date();
+    await this.roomRepo.save(room);
+
+    this.broadcastMessage(roomId, saved);
+    return saved;
+  }
+
+  /**
+   * Emits message events via sockets to the room and administrative oversight module
+   */
+  private broadcastMessage(roomId: string, message: ChatMessage): void {
+    const payload = this.serializeMessage(message);
+
+    this.socketService.emitToRoom(
+      `chat_room_${roomId}`,
+      SocketEvents.CHAT_MESSAGE,
+      payload,
+    );
+
+    this.socketService.emitToModule(
+      'adminchat',
+      SocketEvents.CHAT_MESSAGE,
+      payload,
+    );
+  }
+
+  /**
+   * Assigns a staff member to a chat room using a pessimistic write lock to handle concurrent claims
+   */
+  async claimRoom(
+    roomId: string,
+    staff: { id: string; name: string },
+  ): Promise<ChatRoom> {
+    return this.roomRepo.manager.transaction(async (manager) => {
+      const room = await manager.findOne(ChatRoom, {
+        where: { id: roomId },
+        relations: ['customer', 'order', 'assignedStaff'],
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!room) throw new NotFoundException('Chat room not found');
+
+      if (room.blocked) {
+        throw new BadRequestException(
+          'This chat has been blocked by the administrator',
+        );
+      }
+
+      if (room.assignedStaffId)
+        throw new BadRequestException('Room already claimed by another staff');
+
+      room.assignedStaffId = staff.id;
+
+      const saved = await manager.save(room);
+      const payload = this.serializeRoom(saved);
+
+      this.socketService.emitToModule(
+        'adminchat',
+        SocketEvents.CHAT_ROOM_CLAIMED,
+        payload,
+      );
+
+      this.socketService.emitToUser(
+        saved.customerId,
+        SocketEvents.CHAT_ROOM_UPDATED,
+        payload,
+      );
+
+      return saved;
+    });
+  }
+
   async createGeneralRoom(customerId: string): Promise<ChatRoom> {
     return this.findOrCreateRoom({
       customerId,
@@ -52,9 +235,6 @@ export class ChatService {
     });
   }
 
-  /**
-   * Create or retrieve an ORDER chat room
-   */
   async createOrderRoom(
     customerId: string,
     orderId: string,
@@ -67,9 +247,64 @@ export class ChatService {
   }
 
   /**
-   * Retrieve messages for a room with cursor-based pagination
+   * Retrieves or creates a chat room based on customer and context (General or Order)
    */
-  async getMessages(roomId: string, cursor?: string): Promise<ChatMessage[]> {
+  private async findOrCreateRoom(payload: {
+    customerId: string;
+    type: string;
+    orderId?: string;
+  }): Promise<ChatRoom> {
+    const where: any = {
+      customerId: payload.customerId,
+      type: payload.type,
+    };
+
+    if (payload.type === 'ORDER') {
+      where.orderId = payload.orderId;
+    }
+
+    let room = await this.roomRepo.findOne({
+      where,
+      relations: ['customer', 'order', 'assignedStaff'],
+    });
+
+    if (room) {
+      room.status = ChatRoomStatus.ONLINE;
+      room = await this.roomRepo.save(room);
+
+      this.broadcastRoomUpdate(room, SocketEvents.CHAT_ROOM_UPDATED);
+
+      return room;
+    }
+
+    const created = this.roomRepo.create({
+      customerId: payload.customerId,
+      type: payload.type,
+      orderId: payload.orderId || null,
+      status: ChatRoomStatus.ONLINE,
+      blocked: false,
+    });
+
+    const saved = await this.roomRepo.save(created);
+
+    const roomWithRelations = await this.roomRepo.findOne({
+      where: { id: saved.id },
+      relations: ['customer', 'order', 'assignedStaff'],
+    });
+
+    this.socketService.emitToModule(
+      'adminchat',
+      SocketEvents.CHAT_ROOM_NEW,
+      this.serializeRoom(roomWithRelations),
+    );
+
+    return roomWithRelations;
+  }
+
+  /**
+   * Retrieves historical messages for a room with support for cursor-based pagination
+   */
+  async getMessages(roomId: string, cursor?: string) {
     const room = await this.roomRepo.findOne({
       where: { id: roomId },
     });
@@ -90,74 +325,27 @@ export class ChatService {
 
     const messages = await query
       .orderBy('msg.createdAt', 'DESC')
-      .take(MESSAGE_LIMIT)
+      .take(MESSAGE_LIMIT + 1)
       .getMany();
 
-    return messages.reverse();
+    const hasMore = messages.length > MESSAGE_LIMIT;
+
+    const finalMessages = hasMore ? messages.slice(0, MESSAGE_LIMIT) : messages;
+
+    return {
+      data: finalMessages
+        .reverse()
+        .map((message) => this.serializeMessage(message)),
+
+      nextCursor: hasMore
+        ? finalMessages[finalMessages.length - 1].createdAt
+        : null,
+
+      hasMore,
+    };
   }
-
   /**
-   * Handle sending a new message and notifying relevant parties
-   */
-  async sendMessage(
-    roomId: string,
-    sender: {
-      id: string;
-      name: string;
-      type: string;
-      permissions?: string[];
-    },
-    content: string,
-  ): Promise<ChatMessage> {
-    const room = await this.roomRepo.findOne({
-      where: { id: roomId },
-    });
-
-    if (!room) {
-      throw new NotFoundException('Chat room not found');
-    }
-
-    if (room.status === ChatRoomStatus.BLOCK) {
-      throw new ForbiddenException('Room is blocked');
-    }
-
-    const senderRole = this.resolveSenderRole(sender);
-
-    this.validateParticipation(room, sender.id, senderRole);
-
-    const message = this.messageRepo.create({
-      roomId,
-      senderId: sender.id,
-      senderName: sender.name,
-      senderRole,
-      content: content.trim(),
-    });
-
-    const saved = await this.messageRepo.save(message);
-
-    room.updatedAt = new Date();
-
-    await this.roomRepo.save(room);
-
-    const payload = this.serializeMessage(saved);
-
-    this.socketService.emitToRoom(
-      `chat_room_${roomId}`,
-      SocketEvents.CHAT_MESSAGE,
-      payload,
-    );
-
-    this.socketService.emitToModule(
-      'adminchat',
-      SocketEvents.CHAT_MESSAGE,
-      payload,
-    );
-
-    return saved;
-  }
-
-  /**
-   * Change room status
+   * Updates the lifecycle status of a chat room
    */
   async updateRoomStatus(
     roomId: string,
@@ -174,45 +362,27 @@ export class ChatService {
 
     room.status = status;
 
-    const saved = await this.roomRepo.save(room);
+    await this.roomRepo.save(room);
 
-    const payload = this.serializeRoom(saved);
-
-    /**
-     * Emit room status event
-     */
-    this.socketService.emitToModule(
-      'adminchat',
-      SocketEvents.CHAT_ROOM_UPDATED,
-      payload,
-    );
-
-    this.socketService.emitToUser(
-      saved.customerId,
-      SocketEvents.CHAT_ROOM_UPDATED,
-      payload,
-    );
-
-    return saved;
-  }
-
-  /**
-   * Mark customer support room as online
-   */
-  async setRoomOnline(customerId: string): Promise<void> {
-    const room = await this.roomRepo.findOne({
-      where: {
-        customerId,
-        type: 'GENERAL',
-      },
+    const fullRoom = await this.roomRepo.findOne({
+      where: { id: roomId },
       relations: ['customer', 'order', 'assignedStaff'],
     });
 
-    if (!room) {
-      return;
-    }
+    this.broadcastRoomUpdate(fullRoom, SocketEvents.CHAT_ROOM_UPDATED);
 
-    if (room.status === ChatRoomStatus.BLOCK) {
+    return fullRoom;
+  }
+
+  /**
+   * Switches a general chat room to online status
+   */
+  async setRoomOnline(customerId: string): Promise<void> {
+    const room = await this.roomRepo.findOne({
+      where: { customerId, type: 'GENERAL' },
+    });
+
+    if (!room) {
       return;
     }
 
@@ -224,22 +394,14 @@ export class ChatService {
   }
 
   /**
-   * Mark customer support room as offline
+   * Switches a general chat room to offline status
    */
   async setRoomOffline(customerId: string): Promise<void> {
     const room = await this.roomRepo.findOne({
-      where: {
-        customerId,
-        type: 'GENERAL',
-      },
-      relations: ['customer', 'order', 'assignedStaff'],
+      where: { customerId, type: 'GENERAL' },
     });
 
     if (!room) {
-      return;
-    }
-
-    if (room.status === ChatRoomStatus.BLOCK) {
       return;
     }
 
@@ -251,73 +413,51 @@ export class ChatService {
   }
 
   /**
-   * Block a chat room
+   * Transitions a chat room to the blocked state
    */
-  async blockRoom(roomId: string): Promise<ChatRoom> {
-    return this.updateRoomStatus(roomId, ChatRoomStatus.BLOCK);
-  }
-
-  /**
-   * Assign a staff member to a chat room using transaction lock
-   */
-  async claimRoom(
-    roomId: string,
-    staff: {
-      id: string;
-      name: string;
-    },
-  ): Promise<ChatRoom> {
-    return this.roomRepo.manager.transaction(async (manager) => {
-      const room = await manager.findOne(ChatRoom, {
-        where: { id: roomId },
-        relations: ['customer', 'order', 'assignedStaff'],
-        lock: {
-          mode: 'pessimistic_write',
-        },
-      });
-
-      if (!room) {
-        throw new NotFoundException('Chat room not found');
-      }
-
-      if (room.status === ChatRoomStatus.BLOCK) {
-        throw new BadRequestException('Room is blocked');
-      }
-
-      if (room.assignedStaffId) {
-        throw new BadRequestException('Room already claimed by another staff');
-      }
-
-      room.assignedStaffId = staff.id;
-
-      const saved = await manager.save(room);
-
-      const payload = this.serializeRoom(saved);
-
-      /**
-       * Notify admin module
-       */
-      this.socketService.emitToModule(
-        'adminchat',
-        SocketEvents.CHAT_ROOM_CLAIMED,
-        payload,
-      );
-
-      /**
-       * Notify customer
-       */
-      this.socketService.emitToUser(
-        saved.customerId,
-        SocketEvents.CHAT_ROOM_UPDATED,
-        payload,
-      );
-
-      return saved;
+  async blockRoom(roomId: string, blocked: boolean): Promise<ChatRoom> {
+    const room = await this.roomRepo.findOne({
+      where: { id: roomId },
+      relations: ['customer', 'order', 'assignedStaff'],
     });
+
+    if (!room) {
+      throw new NotFoundException('Chat room not found');
+    }
+
+    room.blocked = blocked;
+
+    const saved = await this.roomRepo.save(room);
+
+    this.broadcastRoomUpdate(saved, SocketEvents.CHAT_ROOM_UPDATED);
+
+    return saved;
   }
 
   /**
-   * Paginate chat rooms with filters and search
+   * Removes blocked state from a chat room
+   */
+  async unblockRoom(roomId: string): Promise<ChatRoom> {
+    const room = await this.roomRepo.findOne({
+      where: { id: roomId },
+      relations: ['customer', 'order', 'assignedStaff'],
+    });
+
+    if (!room) {
+      throw new NotFoundException('Chat room not found');
+    }
+
+    room.blocked = false;
+
+    const saved = await this.roomRepo.save(room);
+
+    this.broadcastRoomUpdate(saved, SocketEvents.CHAT_ROOM_UPDATED);
+
+    return saved;
+  }
+
+  /**
+   * Fetches chat rooms using filtered and searchable pagination
    */
   async paginateRooms(
     page = 1,
@@ -328,11 +468,7 @@ export class ChatService {
     const query = this.roomRepo
       .createQueryBuilder('room')
       .leftJoinAndSelect('room.customer', 'customer')
-      .leftJoinAndSelect('customer.orders', 'customerOrders')
       .leftJoinAndSelect('room.order', 'order')
-      .leftJoinAndSelect('order.payment_method', 'paymentMethod')
-      .leftJoinAndSelect('order.delivery_method', 'deliveryMethod')
-      .leftJoinAndSelect('order.payments', 'payments')
       .leftJoinAndSelect('room.assignedStaff', 'staff');
 
     if (filters.status) {
@@ -350,6 +486,12 @@ export class ChatService {
     if (filters.assignedStaffId) {
       query.andWhere('room.assignedStaffId = :staffId', {
         staffId: filters.assignedStaffId,
+      });
+    }
+
+    if (typeof filters.blocked === 'boolean') {
+      query.andWhere('room.blocked = :blocked', {
+        blocked: filters.blocked,
       });
     }
 
@@ -383,100 +525,25 @@ export class ChatService {
   }
 
   /**
-   * Create or retrieve a chat room
-   */
-  private async findOrCreateRoom(payload: {
-    customerId: string;
-    type: string;
-    orderId?: string;
-  }): Promise<ChatRoom> {
-    const where: any = {
-      customerId: payload.customerId,
-      type: payload.type,
-    };
-
-    if (payload.type === 'ORDER') {
-      where.orderId = payload.orderId;
-    }
-
-    let room = await this.roomRepo.findOne({
-      where,
-      relations: ['customer', 'order', 'assignedStaff'],
-    });
-
-    if (room) {
-      if (room.status !== ChatRoomStatus.BLOCK) {
-        room.status = ChatRoomStatus.ONLINE;
-
-        room = await this.roomRepo.save(room);
-
-        this.broadcastRoomUpdate(room, SocketEvents.CHAT_ROOM_UPDATED);
-      }
-
-      return room;
-    }
-
-    const created = this.roomRepo.create({
-      customerId: payload.customerId,
-      type: payload.type,
-      orderId: payload.orderId || null,
-      status: ChatRoomStatus.ONLINE,
-    });
-
-    const saved = await this.roomRepo.save(created);
-
-    const roomWithRelations = await this.roomRepo.findOne({
-      where: {
-        id: saved.id,
-      },
-      relations: ['customer', 'order', 'assignedStaff'],
-    });
-
-    this.socketService.emitToModule(
-      'adminchat',
-      SocketEvents.CHAT_ROOM_NEW,
-      this.serializeRoom(roomWithRelations),
-    );
-
-    return roomWithRelations;
-  }
-
-  /**
-   * Resolve sender role
+   * Resolves the SenderRole enum from the raw identity properties
    */
   private resolveSenderRole(sender: any): SenderRole {
     if (sender.type === 'admin') {
       return SenderRole.ADMIN;
     }
 
-    return sender.permissions?.includes('CHAT_ACCESS')
-      ? SenderRole.STAFF
-      : SenderRole.CUSTOMER;
+    if (
+      sender.type === 'STAFF' ||
+      sender.permissions?.includes('CHAT_ACCESS')
+    ) {
+      return SenderRole.STAFF;
+    }
+
+    return SenderRole.CUSTOMER;
   }
 
   /**
-   * Validate room participation
-   */
-  private validateParticipation(
-    room: ChatRoom,
-    senderId: string,
-    role: SenderRole,
-  ): void {
-    if (role === SenderRole.ADMIN) {
-      return;
-    }
-
-    if (role === SenderRole.CUSTOMER && room.customerId !== senderId) {
-      throw new ForbiddenException();
-    }
-
-    if (role === SenderRole.STAFF && room.assignedStaffId !== senderId) {
-      throw new ForbiddenException();
-    }
-  }
-
-  /**
-   * Broadcast room update event
+   * Broadcast room update event to relevant modules and users
    */
   private broadcastRoomUpdate(room: ChatRoom, event: SocketEvents): void {
     const payload = this.serializeRoom(room);
@@ -484,14 +551,8 @@ export class ChatService {
     this.socketService.emitToModule('adminchat', event, payload);
 
     this.socketService.emitToUser(room.customerId, event, payload);
-
-    console.log(`[ChatService] Broadcast Room Update -> Event: ${event}`, {
-      roomId: room.id,
-      customerId: room.customerId,
-      type: room.type,
-      status: room.status,
-    });
   }
+
   /**
    * Serialize room response
    */
@@ -499,11 +560,9 @@ export class ChatService {
     return {
       id: room.id,
       type: room.type,
-
       status: room.status,
-
+      blocked: room.blocked,
       customerId: room.customerId,
-
       customer: room.customer
         ? {
             id: room.customer.id,
@@ -512,7 +571,6 @@ export class ChatService {
             phone: room.customer.phone,
             avatar: room.customer.avatar,
             status: room.customer.status,
-
             orders:
               room.customer.orders?.map((order) => ({
                 id: order.id,
@@ -526,9 +584,7 @@ export class ChatService {
               })) || [],
           }
         : null,
-
       orderId: room.orderId,
-
       order: room.order
         ? {
             id: room.order.id,
@@ -541,21 +597,18 @@ export class ChatService {
             delivery_price: room.order.delivery_price,
             payment_method_id: room.order.payment_method_id,
             delivery_method_id: room.order.delivery_method_id,
-
             payment_method: room.order.payment_method
               ? {
                   id: room.order.payment_method.id,
                   name: room.order.payment_method.name,
                 }
               : null,
-
             delivery_method: room.order.delivery_method
               ? {
                   id: room.order.delivery_method.id,
                   name: room.order.delivery_method.name,
                 }
               : null,
-
             payments:
               room.order.payments?.map((payment) => ({
                 id: payment.id,
@@ -565,13 +618,10 @@ export class ChatService {
                 payment_method_id: payment.payment_method_id,
                 createdAt: payment.createdAt,
               })) || [],
-
             createdAt: room.order.createdAt,
           }
         : null,
-
       assignedStaffId: room.assignedStaffId,
-
       assignedStaff: room.assignedStaff
         ? {
             id: room.assignedStaff.id,
@@ -581,7 +631,6 @@ export class ChatService {
             status: room.assignedStaff.status,
           }
         : null,
-
       createdAt: room.createdAt,
       updatedAt: room.updatedAt,
     };

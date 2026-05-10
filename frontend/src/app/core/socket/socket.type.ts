@@ -12,6 +12,8 @@ export enum SocketEvents {
   CHAT_ROOM_UPDATED = 'CHAT_ROOM_UPDATED',
   CHAT_MESSAGE = 'CHAT_MESSAGE',
   CHAT_ERROR = 'CHAT_ERROR',
+
+  USER_PRESENCE_CHANGED = 'USER_PRESENCE_CHANGED',
 }
 
 export interface IDeliveryPayload {

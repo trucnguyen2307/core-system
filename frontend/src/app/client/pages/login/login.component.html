@@ -35,9 +35,8 @@
           <input
             type="email"
             [(ngModel)]="email"
-            name="loginEmail"
+            [ngModelOptions]="{ standalone: true }"
             placeholder="Email Address"
-            autocomplete="email"
           />
         </div>
         <div class="auth-input-group" style="position: relative">
