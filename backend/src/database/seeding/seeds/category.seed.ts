@@ -18,27 +18,37 @@ export class CategoriesSeed {
       {
         category_code: 'GA',
         name: 'Gift Articles',
-        description: 'Souvenirs and artistic items.',
+        description: 'Souvenir.',
       },
       {
         category_code: 'GC',
         name: 'Greeting Cards',
-        description: 'Greeting cards for holidays and birthdays.',
+        description: 'Card for holiday, happybirthday.',
       },
       {
         category_code: 'HB',
         name: 'Hand Bags',
-        description: 'High-end fashion handbags.',
+        description: 'Hand bag qualitys.',
       },
       {
         category_code: 'BP',
         name: 'Beauty Products',
-        description: 'Beauty care products and cosmetics.',
+        description: 'Skin care products.',
       },
       {
         category_code: 'ST',
         name: 'Stationery',
-        description: 'Office supplies, files, and leather wallets.',
+        description: 'Stationery',
+      },
+      {
+        category_code: 'PR',
+        name: 'Perfume',
+        description: 'Perfume woman and man',
+      },
+      {
+        category_code: 'LW',
+        name: 'Leather wallet',
+        description: 'Leather wallet high quality',
       },
     ];
 
@@ -48,6 +58,6 @@ export class CategoriesSeed {
 
     await this.categoryRepo.save(this.categoryRepo.create(categoryData));
 
-    console.log('Seed Categories for Arts Shop successfully!');
+    console.log('✅ Seed Categories cho Arts Shop thành công!');
   }
 }

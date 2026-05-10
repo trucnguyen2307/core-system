@@ -8,6 +8,7 @@ import {
   IsNotEmpty,
   IsNumber,
   IsUUID,
+  IsBoolean,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -72,4 +73,12 @@ export class CreateFeedbackDto {
   @IsUUID()
   @IsOptional()
   staff_id?: string | null;
+
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Approval status. Customer feedback is pending by default.',
+  })
+  @IsBoolean()
+  @IsOptional()
+  status?: boolean;
 }

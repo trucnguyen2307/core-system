@@ -14,7 +14,7 @@
           </div>
           <div class="add-crt">
             <a
-              style="cursor: pointer; color: #fff;"
+              class="btn-add-cart-grid"
               [class.adding]="isAddingToCart()"
               (click)="onAddToCart($event)"
             >
@@ -53,8 +53,18 @@
           <span class="price">{{ product.price | currency: 'USD' }}</span>
 
           <div class="stras">
-            <i class="fa fa-star"></i> <i class="fa fa-star"></i> <i class="fa fa-star"></i> <i class="fa fa-star"></i> <i class="fa fa-star-half-o"></i>
-            <a style="cursor: pointer" class="wsh-list"><i class="icon-heart"></i> ADD TO WISHLIST</a>
+            <span class="rating-stars">
+              <i class="fa fa-star"></i> <i class="fa fa-star"></i> <i class="fa fa-star"></i> <i class="fa fa-star"></i> <i class="fa fa-star-half-o"></i>
+            </span>
+            <a
+              href="javascript:void(0);"
+              class="wsh-list"
+              [class.active]="isInWishlist()"
+              (click)="onToggleWishlist($event)"
+            >
+              <i class="icon-heart"></i>
+              {{ isInWishlist() ? 'In Wishlist' : 'Add to Wishlist' }}
+            </a>
           </div>
 
           <p>{{ product.description || 'Không có mô tả cho sản phẩm này.' }}</p>

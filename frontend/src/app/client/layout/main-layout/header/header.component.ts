@@ -148,6 +148,12 @@ export class HeaderComponent implements OnInit {
   logout() {
     this.authService.logout('/auth/logout', '/login').subscribe();
   }
+
+  avatarUrl(avatar?: string | null): string {
+    if (!avatar) return '';
+    return avatar.startsWith('http') ? avatar : `http://localhost:3000/${avatar}`;
+  }
+
   goToProfile() {
     this.router.navigate(['/profile']);
   }

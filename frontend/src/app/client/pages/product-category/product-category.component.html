@@ -109,12 +109,14 @@
               </div>
             </div>
 
-            <app-pagination
-              [currentPage]="currentPage()"
-              [totalPages]="totalPages()"
-              (pageChange)="loadProducts($event)"
-            >
-            </app-pagination>
+            <div class="product-pagination">
+              <app-pagination
+                [currentPage]="currentPage()"
+                [totalPages]="totalPages()"
+                (pageChange)="loadProducts($event)"
+              >
+              </app-pagination>
+            </div>
           </div>
         </div>
       </div>

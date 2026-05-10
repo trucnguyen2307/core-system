@@ -28,7 +28,9 @@ export class ProductsService extends BaseService<Product, number> {
 
     const productCode = await this.generateProductCode(category);
 
-    let imagePath: string | undefined;
+    let imagePath: string | undefined = this.normalizeUploadedImageUrl(
+      dto.image_url as unknown as string | undefined,
+    );
 
     if (
       dto.image_url &&
@@ -55,8 +57,9 @@ export class ProductsService extends BaseService<Product, number> {
     const existing = await this.productRepo.findOneBy({ id });
     if (!existing) throw new BadRequestException('Product not found');
 
-    let newImagePath = existing.image_url;
-    let oldImagePath = existing.image_url;
+    const oldImagePath =
+      this.normalizeUploadedImageUrl(existing.image_url) ?? existing.image_url;
+    let newImagePath = oldImagePath;
 
     if (
       dto.image_url &&
@@ -67,6 +70,8 @@ export class ProductsService extends BaseService<Product, number> {
         dto.image_url,
         folder,
       );
+    } else if (typeof dto.image_url === 'string') {
+      newImagePath = this.normalizeUploadedImageUrl(dto.image_url) ?? dto.image_url;
     }
 
     const saved = await this.productRepo.save({
@@ -74,10 +79,6 @@ export class ProductsService extends BaseService<Product, number> {
       ...dto,
       image_url: newImagePath,
     });
-
-    if (dto.image_url && oldImagePath && oldImagePath !== newImagePath) {
-      this.uploadImageService.deleteFile(oldImagePath);
-    }
 
     return saved;
   }
@@ -120,5 +121,18 @@ export class ProductsService extends BaseService<Product, number> {
     const padded = nextNumber.toString().padStart(5, '0');
 
     return `${category.category_code}${padded}`;
+  }
+
+  private normalizeUploadedImageUrl(value?: string): string | undefined {
+    if (!value || typeof value !== 'string') return undefined;
+
+    const withoutOrigin = value.replace(/^https?:\/\/[^/]+/i, '');
+    const normalized = withoutOrigin.replace(/^\/+/, '');
+
+    if (!normalized.startsWith('uploads/')) {
+      return value;
+    }
+
+    return normalized;
   }
 }

@@ -7,22 +7,31 @@ import {
   Post,
   Query,
   Req,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import { Public } from 'src/common/decorators/public.decorator';
 import { JwtUserAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-client.guard';
 import { Feedback } from 'src/modules/admin/feedbacks/feedback.entity';
+import { UploadImageService } from 'src/modules/upload-image/upload-image.service';
 import { ClientFeedbackService } from './feedback.service';
 
 @Controller('client/feedbacks')
 export class ClientFeedbackController {
-  constructor(private readonly feedbackService: ClientFeedbackService) {}
+  constructor(
+    private readonly feedbackService: ClientFeedbackService,
+    private readonly uploadImageService: UploadImageService,
+  ) {}
 
   @Public()
   @Get()
   async findAll(@Query() query: any) {
     const { page = 1, limit = 10, search, orderBy, ...filters } = query;
     const parsedOrderBy = orderBy ? JSON.parse(orderBy) : undefined;
+    const finalFilters = { ...filters, status: true };
 
     return this.feedbackService.paginate(
       { relations: ['user', 'product', 'staff'] },
@@ -30,7 +39,7 @@ export class ClientFeedbackController {
       limit,
       search,
       ['comment'],
-      filters,
+      finalFilters,
       parsedOrderBy,
     );
   }
@@ -46,7 +55,20 @@ export class ClientFeedbackController {
 
   @UseGuards(JwtUserAuthGuard)
   @Post()
-  async create(@Req() req, @Body() dto: any) {
-    return this.feedbackService.createForUser(req.user.id, dto);
+  @UseInterceptors(FilesInterceptor('images', 5, { storage: memoryStorage() }))
+  async create(
+    @Req() req,
+    @Body() dto: any,
+    @UploadedFiles() files?: Express.Multer.File[],
+  ) {
+    const payload = dto ?? req.body ?? {};
+
+    if (files?.length) {
+      payload.images = await Promise.all(
+        files.map((file) => this.uploadImageService.upload(file, 'feedbacks')),
+      );
+    }
+
+    return this.feedbackService.createForUser(req.user.id, payload);
   }
 }

@@ -74,6 +74,9 @@ import {
   heroChartBarSquare,
   heroCurrencyDollar,
   heroDocumentText,
+  heroEye,
+  heroEyeSlash,
+  heroPhoto,
 } from '@ng-icons/heroicons/outline';
 import { SocketIoModule } from 'ngx-socket-io';
 import { socketConfig } from '@core/socket/socket.config';
@@ -142,7 +145,10 @@ export const appConfig: ApplicationConfig = {
       heroReceiptPercent,
       heroClock,
       heroCurrencyDollar,
-      heroDocumentText
+      heroDocumentText,
+      heroEye,
+      heroEyeSlash,
+      heroPhoto,
     }),
 
     provideCharts(withDefaultRegisterables()),

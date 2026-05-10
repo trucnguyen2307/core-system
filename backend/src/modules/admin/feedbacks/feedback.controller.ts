@@ -8,7 +8,7 @@ import { FeedbackService } from './feedback.service';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAdminAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-admin.guard';
 import { PermissionGuard } from 'src/common/guard/admin/permission.guard';
-import type { FindManyOptions, FindOneOptions } from 'typeorm';
+import { ILike, type FindManyOptions, type FindOneOptions } from 'typeorm';
 import { Permissions } from 'src/common/decorators/permission.decorator';
 import { StaffInfo, IStaffInfo } from 'src/common/decorators/staff-info.decorator';
 
@@ -41,6 +41,24 @@ export class FeedbackController extends BaseController<
 
   protected override getSearchFields(): (keyof Feedback)[] {
     return ['comment'];
+  }
+
+  protected override buildSearchWhere(search: string): any[] | null {
+    const keyword = search?.trim();
+    if (!keyword) return null;
+
+    const like = ILike(`%${keyword}%`);
+
+    return [
+      { comment: like },
+      { product: { name: like } },
+      { product: { product_code: like } },
+      { user: { fullName: like } },
+      { user: { email: like } },
+      { staff: { name: like } },
+      { staff: { email: like } },
+      { staff: { staffCode: like } },
+    ];
   }
 
   @Permissions('CREATE')

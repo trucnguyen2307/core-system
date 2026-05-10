@@ -31,6 +31,7 @@ export class FeedbackDetail {
     product_id: null as number | null,
     user_id: '',
     staff_id: '',
+    status: false,
   };
 
   readonly fields = computed<GenericFormField<typeof this.formModelDefaults>[]>(() => [
@@ -82,6 +83,12 @@ export class FeedbackDetail {
       hint: 'Set this when the record is a shop/staff response.',
       hidden: this.isReply(),
     },
+    {
+      key: 'status',
+      label: 'Approved',
+      type: 'checkbox',
+      hidden: this.isReply(),
+    },
   ]);
 
   form = this.fb.group({
@@ -91,6 +98,7 @@ export class FeedbackDetail {
     product_id: [null as number | null, [Validators.required]],
     user_id: ['', [Validators.required]],
     staff_id: [''],
+    status: [false],
   });
 
   constructor() {
@@ -116,6 +124,7 @@ export class FeedbackDetail {
           product_id: feedback.product_id,
           user_id: feedback.user_id,
           staff_id: feedback.staff_id || '',
+          status: !!feedback.status,
         });
         this.loading.set(false);
       },

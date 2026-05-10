@@ -38,7 +38,7 @@
               <div class="rating-strs">
                 <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-half-o"></i>
               </div>
-              <span class="price">{{ product()?.price | number:'1.0-0' }}<small>VND </small></span>
+              <span class="price"><span class="currency-symbol">$</span>{{ product()?.price | number:'1.0-0' }}</span>
 
               <ul class="item-owner">
                 <li>Category:<span> <a href="javascript:void(0);">{{ product()?.category_id || 'N/A' }}</a></span></li>
@@ -185,6 +185,25 @@
             </div>
           </div>
         </div>
+
+        @if (relatedProducts().length) {
+          <section class="related-products margin-top-50">
+            <div class="related-products-header">
+              <span>Same Category</span>
+              <h4>Related Products</h4>
+            </div>
+
+            <div class="related-products-grid">
+              @for (item of relatedProducts(); track item.id) {
+                <app-product-card
+                  [product]="item"
+                  viewMode="grid"
+                  style="display: block; width: 100%;"
+                ></app-product-card>
+              }
+            </div>
+          </section>
+        }
       </div>
     </section>
   } @else {

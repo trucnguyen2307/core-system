@@ -376,6 +376,22 @@
                           </button>
                         }
 
+                        @if (actions.includes('toggle') && $any(item).status !== undefined) {
+                          @let isEnabled = !!$any(item).status;
+                          <button
+                            (click)="handleAction('toggle', item)"
+                            [title]="isEnabled ? 'Tắt comment' : 'Bật comment'"
+                            [class]="
+                              isEnabled
+                                ? 'text-orange-500 hover:bg-orange-500 hover:text-white cursor-pointer'
+                                : 'text-green-600 hover:bg-green-600 hover:text-white cursor-pointer'
+                            "
+                            class="relative w-9 h-9 flex items-center justify-center rounded-xl transition-all"
+                          >
+                            <ng-icon [name]="isEnabled ? 'heroEyeSlash' : 'heroEye'"></ng-icon>
+                          </button>
+                        }
+
                         @if (actions.includes('accept')) {
                           @let cfg = col.actionConfig?.accept;
                           @let isDisabled = checkDisabled(cfg?.disabled, item);

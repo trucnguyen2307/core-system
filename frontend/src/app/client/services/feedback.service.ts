@@ -33,7 +33,7 @@ export interface CreateFeedbackPayload {
   order_item_id?: number;
   rating: number;
   comment?: string;
-  images?: string[];
+  images?: File[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -53,7 +53,7 @@ export class ClientFeedbackService extends BaseService {
     return this.getPaginated<ClientFeedback>(this.endpoint, finalParams);
   }
 
-  createReview(payload: CreateFeedbackPayload): Observable<ClientFeedback> {
+  createReview(payload: CreateFeedbackPayload | FormData): Observable<ClientFeedback> {
     return this.create<ClientFeedback>(this.endpoint, payload);
   }
 }

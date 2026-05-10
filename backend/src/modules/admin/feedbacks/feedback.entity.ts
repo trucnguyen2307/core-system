@@ -1,4 +1,5 @@
 import {
+  AfterLoad,
   Entity,
   Column,
   JoinColumn,
@@ -20,6 +21,24 @@ export class Feedback extends BaseEntity {
 
   @Column({ type: 'json', nullable: true })
   images: string[];
+
+  @AfterLoad()
+  setImageUrls() {
+    if (!Array.isArray(this.images)) return;
+
+    const baseUrl = 'http://localhost:3000';
+
+    this.images = this.images.map((image) => {
+      if (!image || image.startsWith('http') || image.startsWith('data:')) {
+        return image;
+      }
+
+      return `${baseUrl}/${image}`;
+    });
+  }
+
+  @Column({ type: 'boolean', default: false })
+  status: boolean;
 
   @ManyToOne(() => OrderItem, (orderItem) => orderItem.feedbacks)
   @JoinColumn({ name: 'order_item_id' })

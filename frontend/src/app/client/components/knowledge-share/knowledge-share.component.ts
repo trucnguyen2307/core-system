@@ -8,7 +8,7 @@ import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-knowledge-share',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './knowledge-share.component.html',
   styleUrls: ['./knowledge-share.component.css'],
 })

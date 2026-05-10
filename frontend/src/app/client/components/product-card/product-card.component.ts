@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Product } from '@admin/pages/products/model/product.model';
 import { CartService } from '@client/services/cart.service';
+import { WishlistService } from '@client/services/wishtlist.service';
 import { toast } from 'ngx-sonner';
 
 @Component({
@@ -18,6 +19,7 @@ export class ProductCardComponent {
   @Input() viewMode: 'grid' | 'list' = 'grid';
 
   private cartService = inject(CartService);
+  private wishlistService = inject(WishlistService);
 
   isAddingToCart = signal(false);
 
@@ -44,5 +46,22 @@ export class ProductCardComponent {
         toast.error(err?.error?.message ?? 'Thêm vào giỏ hàng thất bại');
       },
     });
+  }
+
+  onToggleWishlist(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    this.wishlistService.toggleWishlist(this.product);
+
+    if (this.isInWishlist()) {
+      toast.success('Added to wishlist', { description: this.product.name });
+    } else {
+      toast.info('Removed from wishlist', { description: this.product.name });
+    }
+  }
+
+  isInWishlist(): boolean {
+    return this.wishlistService.isInWishlist(this.product.id);
   }
 }

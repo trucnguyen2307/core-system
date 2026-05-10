@@ -180,6 +180,8 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
         if (data.order_items) {
           data.order_items = data.order_items.map((item: any) => {
             const refund = item.refunds && item.refunds.length > 0 ? item.refunds[0] : null;
+            const feedbackList = this.normalizeFeedbacks(item);
+            const customerFeedback = feedbackList.find((feedback: any) => !feedback.staff_id) || null;
 
             return {
               ...item,
@@ -190,12 +192,13 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
               refundImages: refund?.evidence_image
                 ? [{ file: null, url: refund.evidence_image }]
                 : [],
-              hasFeedback: !!(item.feedbacks || item.feedback),
-              feedbackContent: item.feedbacks?.comment || item.feedback?.comment || '',
-              feedbackImages: (item.feedbacks?.images || item.feedback?.images || []).map(
+              feedbacks: feedbackList,
+              hasFeedback: !!customerFeedback,
+              feedbackContent: customerFeedback?.comment || '',
+              feedbackImages: (customerFeedback?.images || []).map(
                 (url: string) => ({ file: null, url }),
               ),
-              rating: item.feedbacks?.rating || item.feedback?.rating || 5,
+              rating: customerFeedback?.rating || 5,
             };
           });
         }
@@ -208,6 +211,13 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
         this.router.navigate(['/order-history']);
       },
     });
+  }
+
+  private normalizeFeedbacks(item: any): any[] {
+    if (Array.isArray(item.feedbacks)) return item.feedbacks;
+    if (item.feedbacks) return [item.feedbacks];
+    if (item.feedback) return [item.feedback];
+    return [];
   }
 
   private patchDelivery(data: any) {
@@ -382,31 +392,64 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
 
     if (!input.files?.length) return;
 
-    const file = input.files[0];
     const storageKey = type === 'feedback' ? 'feedbackImages' : 'refundImages';
     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+    const files = Array.from(input.files);
 
-    if (!allowedTypes.includes(file.type)) {
+    const invalidFile = files.find((file) => !allowedTypes.includes(file.type));
+    if (invalidFile) {
       toast.error('Only JPG, JPEG, and PNG formats are accepted');
       input.value = '';
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      item[storageKey] = [{ file, url: reader.result as string }];
-      this.order.set({ ...this.order() });
-    };
+    if (type === 'feedback') {
+      const currentImages = item[storageKey] || [];
+      const remainingSlots = Math.max(0, 5 - currentImages.length);
+      const selectedFiles = files.slice(0, remainingSlots);
 
-    reader.readAsDataURL(file);
+      if (remainingSlots === 0) {
+        toast.error('You can upload up to 5 feedback images');
+        input.value = '';
+        return;
+      }
+
+      if (files.length > remainingSlots) {
+        toast.info(`Only ${remainingSlots} more feedback image(s) can be added`);
+      }
+
+      Promise.all(selectedFiles.map((file) => this.readPreview(file))).then((images) => {
+        item[storageKey] = [...currentImages, ...images];
+        this.order.set({ ...this.order() });
+      });
+
+      input.value = '';
+      return;
+    }
+
+    const file = files[0];
+    this.readPreview(file).then((image) => {
+      item[storageKey] = [image];
+      this.order.set({ ...this.order() });
+    });
+
     input.value = '';
   }
 
-  removeImage(item: any, _index: number, type: 'feedback' | 'refund') {
+  private readPreview(file: File): Promise<{ file: File; url: string }> {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ file, url: reader.result as string });
+      reader.readAsDataURL(file);
+    });
+  }
+
+  removeImage(item: any, index: number, type: 'feedback' | 'refund') {
     if (type === 'refund' && item.hasRefund) return;
 
     const storageKey = type === 'feedback' ? 'feedbackImages' : 'refundImages';
-    item[storageKey] = [];
+    item[storageKey] =
+      type === 'feedback' ? (item[storageKey] || []).filter((_: any, i: number) => i !== index) : [];
     this.order.set({ ...this.order() });
   }
 
@@ -431,20 +474,25 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const formData = new FormData();
+    formData.append('product_id', String(productId));
+    formData.append('order_item_id', String(item.id));
+    formData.append('rating', String(rating));
+    formData.append('comment', comment);
+
+    (item.feedbackImages || [])
+      .map((image: any) => image.file)
+      .filter((file: any): file is File => file instanceof File)
+      .forEach((file: File) => formData.append('images', file));
+
     this.submittingFeedbackItemId.set(item.id);
     this.feedbackService
-      .createReview({
-        product_id: Number(productId),
-        order_item_id: Number(item.id),
-        rating,
-        comment,
-        images: (item.feedbackImages || []).map((image: any) => image.url).filter(Boolean),
-      })
+      .createReview(formData)
       .subscribe({
         next: (feedback) => {
           toast.success('Feedback submitted successfully');
           item.hasFeedback = true;
-          item.feedbacks = feedback;
+          item.feedbacks = [feedback, ...this.normalizeFeedbacks(item)];
           item.feedbackContent = feedback.comment || comment;
           item.rating = feedback.rating || rating;
           item.feedbackImages = (feedback.images || []).map((url: string) => ({

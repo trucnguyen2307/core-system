@@ -38,7 +38,7 @@ export interface TableColumn<T = any> {
 }
 
 export interface TableActionEvent<T = any> {
-  action: 'edit' | 'delete' | 'add' | 'block' | 'sort' | 'accept' | 'cancel' | 'reply';
+  action: 'edit' | 'delete' | 'add' | 'block' | 'sort' | 'accept' | 'cancel' | 'reply' | 'toggle';
   item?: T;
   value?: number;
 }

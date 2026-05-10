@@ -2,10 +2,11 @@
   [breadcrumbs]="[{ label: 'Dashboard', link: '/admin' }, { label: 'Feedbacks' }]"
   [title]="'Feedback Management'"
   [subtitle]="'Manage customer feedback and staff responses'"
-  [searchPlaceholder]="'Search comment...'"
+  [searchPlaceholder]="'Search comment, product, customer, staff...'"
   [columns]="feedbackColumns"
   [fetch]="listFeedbacks"
-  [enabledActions]="['reply', 'edit', 'delete']"
+  [filterConfigs]="filters()"
+  [enabledActions]="['toggle', 'reply', 'edit', 'delete']"
   [addLabel]="'Add Staff Feedback'"
   (actionClick)="handleTableAction($event)"
 >

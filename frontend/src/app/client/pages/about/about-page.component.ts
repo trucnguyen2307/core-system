@@ -4,7 +4,6 @@ import { RouterModule } from '@angular/router';
 import { Article, ArticleType } from '@admin/pages/articles/model/article.model';
 import { ClientArticleService } from '@client/services/article.service';
 import { SectionFactsComponent } from './components/section-facts/section-facts.component';
-import { SectionTeamComponent } from './components/section-team/section-team.component';
 
 interface TimelineMilestone {
   marker: string;
@@ -14,7 +13,7 @@ interface TimelineMilestone {
 @Component({
   selector: 'app-about-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, SectionTeamComponent, SectionFactsComponent],
+  imports: [CommonModule, RouterModule, SectionFactsComponent],
   templateUrl: './about-page.component.html',
   styleUrls: ['./about-page.component.css'],
 })

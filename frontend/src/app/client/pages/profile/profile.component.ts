@@ -43,6 +43,11 @@ export class ProfileComponent implements OnInit {
     this.form.address = user.address || '';
   }
 
+  avatarUrl(avatar?: string | null): string {
+    if (!avatar) return '';
+    return avatar.startsWith('http') ? avatar : `http://localhost:3000/${avatar}`;
+  }
+
   /** Process profile updates and password changes */
   saveProfile() {
     if (!this.form.fullName.trim()) {

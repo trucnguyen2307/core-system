@@ -6,6 +6,7 @@ import {
   BreadcrumbComponent,
   BreadcrumbItem,
 } from '@client/components/breadcrumb/breadcrumb.component';
+import { ProductCardComponent } from '@client/components/product-card/product-card.component';
 import { ClientFeedback, ClientFeedbackService } from '@client/services/feedback.service';
 import { CartService } from '@client/services/cart.service';
 import { ClientProductService } from '@client/services/product.service';
@@ -20,7 +21,7 @@ interface ReviewThread {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, BreadcrumbComponent],
+  imports: [CommonModule, RouterLink, BreadcrumbComponent, ProductCardComponent],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.css',
 })
@@ -31,6 +32,7 @@ export class ProductDetailComponent implements OnInit {
   mainImage = signal<string>('');
   galleryImages = signal<string[]>([]);
   reviews = signal<ClientFeedback[]>([]);
+  relatedProducts = signal<Product[]>([]);
   reviewThreads = computed<ReviewThread[]>(() => this.groupReviewThreads(this.reviews()));
   activeTab = signal<'description' | 'review'>('description');
   isAddingToCart = signal<boolean>(false);
@@ -73,10 +75,12 @@ export class ProductDetailComponent implements OnInit {
           this.mainImage.set(uniqueGalleryImages[0] || '/images/no-image.jpg');
           this.breadcrumbData.set(this.createBreadcrumbData(productData));
           this.loadReviews(productData.id);
+          this.loadRelatedProducts(productData);
         } else {
           this.product.set(null);
           this.galleryImages.set([]);
           this.reviews.set([]);
+          this.relatedProducts.set([]);
         }
         this.isLoading.set(false);
       },
@@ -85,6 +89,7 @@ export class ProductDetailComponent implements OnInit {
         this.product.set(null);
         this.galleryImages.set([]);
         this.reviews.set([]);
+        this.relatedProducts.set([]);
         this.isLoading.set(false);
       },
     });
@@ -111,6 +116,26 @@ export class ProductDetailComponent implements OnInit {
       next: (res) => this.reviews.set(res.data),
       error: () => this.reviews.set([]),
     });
+  }
+
+  loadRelatedProducts(productData: Product) {
+    const categoryId = productData.category?.id ?? productData.category_id;
+    if (!categoryId) {
+      this.relatedProducts.set([]);
+      return;
+    }
+
+    this.productService
+      .paginate({ page: 1, limit: 8, categoryId, sortBy: 'createdAt', order: 'DESC' })
+      .subscribe({
+        next: (res) => {
+          const related = res.data
+            .filter((item) => item.id !== productData.id)
+            .slice(0, 4);
+          this.relatedProducts.set(related);
+        },
+        error: () => this.relatedProducts.set([]),
+      });
   }
 
   private groupReviewThreads(reviews: ClientFeedback[]): ReviewThread[] {

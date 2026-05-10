@@ -6,6 +6,7 @@ export interface CreateFeedbackPayload {
   product_id: number;
   user_id: string;
   staff_id?: string | null;
+  status?: boolean;
 }
 
 export type UpdateFeedbackPayload = Partial<CreateFeedbackPayload>;
