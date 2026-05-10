@@ -118,6 +118,12 @@ export class SidebarComponent {
       route: '/admin/articles',
       module: 'articles',
     },
+    {
+      icon: 'heroPhoto',
+      label: 'Library',
+      route: '/admin/library',
+      module: 'library',
+    },
     { icon: 'heroUsers', label: 'Staff', route: '/admin/staffs', module: 'staffs' },
     { icon: 'heroShieldCheck', label: 'Roles', route: '/admin/roles', module: 'roles' },
     { icon: 'heroUser', label: 'Users', route: '/admin/users', module: 'users' },
@@ -139,7 +145,7 @@ export class SidebarComponent {
    */
   menuItems = computed(() => {
     const userModules = this.authService.userModules() || [];
-    const publicModules = ['dashboard'];
+    const publicModules = ['dashboard', 'library'];
 
     const hasPermission = (moduleName: string) =>
       publicModules.includes(moduleName) || userModules.includes(moduleName);

@@ -11,7 +11,8 @@ import {
   heroEllipsisHorizontal,
   heroPencil,
   heroTrash,
-  heroPlus
+  heroPlus,
+  heroPhoto
 } from '@ng-icons/heroicons/outline';
 
 bootstrapApplication(App, {
@@ -26,7 +27,8 @@ bootstrapApplication(App, {
       heroEllipsisHorizontal,
       heroPencil,
       heroTrash,
-      heroPlus
+      heroPlus,
+      heroPhoto
     })
   ]
 }).catch(err => console.error(err));

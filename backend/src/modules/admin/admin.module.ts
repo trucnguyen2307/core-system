@@ -20,6 +20,7 @@ import { FeedbackModule } from './feedbacks/feedback.module';
 import { ArticlesModule } from './articles/article.module';
 import { ProductImagesModule } from './product-images/product-images.module';
 import { PaymentRefundsModule } from './payment-refunds/payment-refund.module';
+import { LibraryModule } from './library/library.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { PaymentRefundsModule } from './payment-refunds/payment-refund.module';
     ArticlesModule,
     ProductImagesModule,
     PaymentRefundsModule,
+    LibraryModule,
   ],
   exports: [
     AuthModule,

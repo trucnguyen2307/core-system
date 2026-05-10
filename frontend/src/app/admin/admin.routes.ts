@@ -96,6 +96,10 @@ export const ADMIN_ROUTES: Routes = [
             (m) => m.FINANCIAL_REPORT_ROUTES,
           ),
       },
+      {
+        path: 'library',
+        loadChildren: () => import('./pages/library/library.routes').then((m) => m.LIBRARY_ROUTES),
+      },
     ],
   },
 ];

@@ -1,4 +1,9 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { BaseService } from 'src/common/base/base.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { REQUEST } from '@nestjs/core';
@@ -20,7 +25,10 @@ export class FeedbackService extends BaseService<Feedback, number> {
   protected override applyFilters(filters: Record<string, any>) {
     const normalizedFilters = { ...filters };
 
-    if (normalizedFilters.status !== undefined && normalizedFilters.status !== '') {
+    if (
+      normalizedFilters.status !== undefined &&
+      normalizedFilters.status !== ''
+    ) {
       normalizedFilters.status = ['true', '1', true, 1].includes(
         normalizedFilters.status,
       );
@@ -29,7 +37,11 @@ export class FeedbackService extends BaseService<Feedback, number> {
     return super.applyFilters(normalizedFilters);
   }
 
-  async replyToFeedback(feedbackId: number, staffId: string, dto: ReplyFeedbackDto) {
+  async replyToFeedback(
+    feedbackId: number,
+    staffId: string,
+    dto: ReplyFeedbackDto,
+  ) {
     const customerFeedback = await this.feedbackRepository.findOne({
       where: { id: feedbackId },
       relations: ['product', 'user', 'orderItem'],
@@ -40,7 +52,9 @@ export class FeedbackService extends BaseService<Feedback, number> {
     }
 
     if (customerFeedback.staff_id) {
-      throw new BadRequestException('Staff responses cannot be replied to here');
+      throw new BadRequestException(
+        'Staff responses cannot be replied to here',
+      );
     }
 
     const reply = this.feedbackRepository.create({

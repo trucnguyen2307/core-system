@@ -1,15 +1,18 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GenericFormComponent } from '@admin/components/generic-form/generic-form';
 import { GenericFormField } from '@admin/components/generic-form/model/generic-form.interface';
+import { NgIconsModule } from '@ng-icons/core';
 import Swal from 'sweetalert2';
 import { ProductService } from '../service/product.service';
 import { Product, ProductImage } from '../model/product.model';
 import { CategoryService } from '@admin/pages/categories/service/category.service';
 import { ProductImageService } from '../service/product-image.service';
 import { finalize, forkJoin, of, switchMap } from 'rxjs';
+import { LibraryImage } from '@admin/pages/library/model/library-image.model';
+import { LibraryService } from '@admin/pages/library/service/library.service';
 
 interface PendingProductImage {
   file: File;
@@ -19,7 +22,7 @@ interface PendingProductImage {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, GenericFormComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, NgIconsModule, GenericFormComponent],
   templateUrl: './product_detail.html',
 })
 export class ProductDetail implements OnDestroy {
@@ -27,6 +30,7 @@ export class ProductDetail implements OnDestroy {
   private productService = inject(ProductService);
   private productImageService = inject(ProductImageService);
   private categoryService = inject(CategoryService);
+  private libraryService = inject(LibraryService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
@@ -37,6 +41,11 @@ export class ProductDetail implements OnDestroy {
   categories = signal<any[]>([]);
   existingProductImages = signal<ProductImage[]>([]);
   pendingProductImages = signal<PendingProductImage[]>([]);
+  libraryImages = signal<LibraryImage[]>([]);
+  libraryLoading = signal(false);
+  showLibrary = signal(false);
+  librarySearch = signal('');
+  selectedLibraryFolder = signal('all');
 
   private readonly formModelDefaults = {
     product_code: '',
@@ -106,6 +115,26 @@ export class ProductDetail implements OnDestroy {
     price: [0, [Validators.required, Validators.min(0)]],
     stock: [0, [Validators.min(0)]],
     category_id: [null as number | null, [Validators.required]],
+  });
+
+  libraryFolders = computed(() => {
+    const folders = new Set(this.libraryImages().map((image) => image.folder || 'root'));
+    return ['all', ...Array.from(folders).sort()];
+  });
+
+  filteredLibraryImages = computed(() => {
+    const keyword = this.librarySearch().trim().toLowerCase();
+    const folder = this.selectedLibraryFolder();
+
+    return this.libraryImages().filter((image) => {
+      const matchesFolder = folder === 'all' || image.folder === folder;
+      const matchesKeyword =
+        !keyword ||
+        image.name.toLowerCase().includes(keyword) ||
+        image.path.toLowerCase().includes(keyword);
+
+      return matchesFolder && matchesKeyword;
+    });
   });
 
   constructor() {
@@ -222,6 +251,36 @@ export class ProductDetail implements OnDestroy {
         },
       });
     });
+  }
+
+  openLibrary() {
+    this.showLibrary.set(true);
+
+    if (this.libraryImages().length > 0 || this.libraryLoading()) return;
+
+    this.libraryLoading.set(true);
+    this.libraryService.getAllImages().subscribe({
+      next: (res) => {
+        this.libraryImages.set(res.data);
+        this.libraryLoading.set(false);
+      },
+      error: () => {
+        this.libraryLoading.set(false);
+        Swal.fire('Error', 'Could not load image library', 'error');
+      },
+    });
+  }
+
+  closeLibrary() {
+    this.showLibrary.set(false);
+  }
+
+  selectLibraryImage(image: LibraryImage) {
+    const ctrl = this.form.get('image_url');
+    ctrl?.setValue(image.url);
+    ctrl?.markAsDirty();
+    ctrl?.markAsTouched();
+    this.closeLibrary();
   }
 
   onSubmit(payload: any) {
