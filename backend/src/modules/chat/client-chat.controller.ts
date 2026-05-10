@@ -17,7 +17,6 @@ import {
 } from '@nestjs/swagger';
 
 import { ChatService } from './chat.service';
-
 import { JwtUserAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-client.guard';
 
 @ApiTags('Client Chat')
@@ -27,20 +26,24 @@ import { JwtUserAuthGuard } from 'src/common/guard/jwt-auth/jwt-auth-client.guar
 export class ClientChatController {
   constructor(private readonly chatService: ChatService) {}
 
-  /**
-   * Get or create customer support room
-   */
-  @Get('general-room')
+  @Get('my-rooms')
   @ApiOperation({
-    summary: 'Get or create customer support room',
+    summary: 'Get list of my chat rooms',
   })
-  async getGeneralRoom(@Req() req: any) {
-    return this.chatService.createGeneralRoom(req.user.id);
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  async getMyRooms(
+    @Req() req: any,
+    @Query('page') page: number = 1,
+    @Query('limit') limit: number = 10,
+    @Query('search') search?: string,
+  ) {
+    return this.chatService.paginateRooms(+page, +limit, search, {
+      customerId: req.user.id,
+    });
   }
 
-  /**
-   * Get or create order support room
-   */
   @Get('order-room')
   @ApiOperation({
     summary: 'Get or create order support room',
@@ -58,9 +61,6 @@ export class ClientChatController {
     return this.chatService.createOrderRoom(req.user.id, orderId);
   }
 
-  /**
-   * Get room messages with cursor pagination
-   */
   @Get('messages')
   @ApiOperation({
     summary: 'Get room messages',
@@ -76,6 +76,7 @@ export class ClientChatController {
     type: String,
   })
   async getMessages(
+    @Req() req: any,
     @Query('roomId') roomId: string,
     @Query('cursor') cursor?: string,
   ) {
@@ -83,12 +84,9 @@ export class ClientChatController {
       throw new BadRequestException('Room ID is required');
     }
 
-    return this.chatService.getMessages(roomId, cursor);
+    return this.chatService.getClientMessages(roomId, req.user.id, cursor);
   }
 
-  /**
-   * Send message to room
-   */
   @Post('messages')
   @ApiOperation({
     summary: 'Send message to room',
@@ -111,8 +109,7 @@ export class ClientChatController {
       {
         id: req.user.id,
         name: req.user.fullName || req.user.name || 'Customer',
-
-        type: req.user.type || 'user',
+        type: req.user.type || 'USER',
       },
       content,
     );

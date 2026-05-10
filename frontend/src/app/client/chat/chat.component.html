@@ -1,62 +1,104 @@
-<!-- ICON CHAT -->
-<div class="chat-icon" (click)="open()">
-  💬
-</div>
+<div class="chat-wrapper">
+  <!-- Launcher: Hidden when isOpen is true -->
+  <button class="chat-launcher" *ngIf="!isOpen()" (click)="toggleChat()">
+    <ng-icon name="heroChatBubbleLeftRight"></ng-icon>
+  </button>
 
-<!-- BOX CHAT -->
-<div class="chat-box" *ngIf="isOpen">
-
-  <!-- HEADER -->
-  <div class="header">
-    <span>Chat</span>
-    <button (click)="close()">x</button>
-  </div>
-
-  <!-- BODY -->
-  <div class="body">
-
-    <div *ngFor="let m of messages">
-
-      <!-- TEXT -->
-      <div *ngIf="m.type === 'text'">
-        <b>{{m.sender}}:</b> {{m.content}}
+  <div class="chat-popup" *ngIf="isOpen()">
+    <header class="popup-header">
+      <div class="header-content">
+        <button *ngIf="currentRoom() && isLoggedIn()" (click)="backToList()" class="back-btn">
+          <ng-icon name="heroArrowLeft"></ng-icon>
+        </button>
+        <div class="header-info">
+          <h3 class="header-title">
+            <ng-container *ngIf="!currentRoom()">Inbox</ng-container>
+            <ng-container *ngIf="currentRoom()">
+              {{ currentRoom().type === 'GENERAL' ? 'Customer Support' : currentRoom().orderCode }}
+            </ng-container>
+          </h3>
+          <div class="status-badge" *ngIf="isLoggedIn() && !currentRoom()">
+            <span class="status-dot"></span>
+            <span>Online</span>
+          </div>
+        </div>
       </div>
+      <button class="close-btn" (click)="toggleChat()">
+        <ng-icon name="heroXMark"></ng-icon>
+      </button>
+    </header>
 
-      <!-- IMAGE -->
-      <div *ngIf="m.type === 'image'">
-        <b>{{m.sender}}:</b><br>
-        <img [src]="m.fileUrl" style="max-width: 100%; border-radius: 10px;" />
-      </div>
+    <main class="popup-body">
+      <!-- Logic Login -->
+      <ng-container *ngIf="!isLoggedIn()">
+        <div class="empty-state">
+          <div class="icon-box">
+            <ng-icon name="heroLockClosed"></ng-icon>
+          </div>
+          <p class="state-text">Please login to start chat</p>
+          <button class="btn-primary" (click)="toggleChat()">Close</button>
+        </div>
+      </ng-container>
 
-      <!-- VOICE -->
-      <div *ngIf="m.type === 'voice'">
-        <b>{{m.sender}}:</b><br>
-        <audio controls [src]="m.fileUrl"></audio>
-      </div>
+      <ng-container *ngIf="isLoggedIn()">
+        <!-- List Rooms View -->
+        <ng-container *ngIf="!currentRoom()">
+          <div *ngIf="isLoadingRooms()" class="loading-area">
+            <div *ngFor="let i of [1, 2, 3, 4]" class="skeleton-bar"></div>
+          </div>
 
-    </div>
+          <div class="room-list" *ngIf="!isLoadingRooms()">
+            <div *ngFor="let room of rooms()" class="room-card" (click)="selectRoom(room)">
+              <div class="room-avatar">
+                <ng-icon
+                  [name]="room.type === 'GENERAL' ? 'heroUserGroup' : 'heroShoppingBag'"
+                ></ng-icon>
+              </div>
+              <div class="room-info">
+                <div class="room-top">
+                  <span class="room-name">
+                    {{ room.type === 'GENERAL' ? 'Customer Support' : room.orderCode }}
+                  </span>
+                  <span class="room-time">{{ room.createdAt | date: 'dd/MM/yyyy' }}</span>
+                </div>
+                <p class="room-msg">
+                  {{ room.lastMessage?.content || 'Start a new conversation' }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </ng-container>
 
+        <!-- Chat View -->
+        <ng-container *ngIf="currentRoom()">
+          <div class="messages-viewport" #scrollMe (scroll)="onScroll()">
+            <div
+              *ngFor="let msg of messages()"
+              class="message-row"
+              [class.row-customer]="msg.senderRole === 'customer'"
+              [class.row-staff]="msg.senderRole !== 'customer'"
+            >
+              <div class="bubble">
+                <p class="content">{{ msg.content }}</p>
+                <span class="time">{{ msg.createdAt | date: 'HH:mm' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="input-area">
+            <div class="input-group">
+              <input
+                [(ngModel)]="messageContent"
+                (keyup.enter)="send()"
+                placeholder="Type your message..."
+              />
+              <button class="btn-send" (click)="send()" [disabled]="!messageContent.trim()">
+                <ng-icon name="heroPaperAirplane"></ng-icon>
+              </button>
+            </div>
+          </footer>
+        </ng-container>
+      </ng-container>
+    </main>
   </div>
-
-  <!-- FOOTER -->
-  <div class="footer">
-
-    <!-- TEXT INPUT -->
-    <input [(ngModel)]="message" placeholder="Nhập..." />
-
-    <!-- IMAGE UPLOAD -->
-    <input type="file" hidden #fileInput (change)="uploadImage($event)" />
-
-    <button (click)="fileInput.click()">📷</button>
-
-    <!-- VOICE RECORD -->
-    <button (click)="toggleVoice()">
-      🎤
-    </button>
-
-    <!-- SEND -->
-    <button (click)="send()">Send</button>
-
-  </div>
-
 </div>

@@ -1,17 +1,19 @@
 <div id="wrap">
-  <app-header ></app-header>
+  <app-header></app-header>
   <main class="cd-main-content">
     <router-outlet></router-outlet>
-    <app-chat></app-chat>
-    <app-footer></app-footer>
 
     <app-quickview
       *ngIf="quickViewService.isOpen()"
       [isOpen]="quickViewService.isOpen()"
       [product]="quickViewService.product()"
-      (closeView)="quickViewService.close()">
+      (closeView)="quickViewService.close()"
+    >
     </app-quickview>
   </main>
-
-
+  <app-chat></app-chat>
+  <div class="chat-anchor">
+    <app-chat *ngIf="isChatOpen" (closeChat)="toggleChat()"></app-chat>
+  </div>
+  <app-footer></app-footer>
 </div>

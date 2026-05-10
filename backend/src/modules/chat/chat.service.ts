@@ -166,14 +166,28 @@ export class ChatService {
   /**
    * Emits message events via sockets to the room and administrative oversight module
    */
-  private broadcastMessage(roomId: string, message: ChatMessage): void {
+  private async broadcastMessage(
+    roomId: string,
+    message: ChatMessage,
+  ): Promise<void> {
     const payload = this.serializeMessage(message);
 
-    this.socketService.emitToRoom(
-      `chat_room_${roomId}`,
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+    if (!room) return;
+
+    this.socketService.emitToUser(
+      room.customerId,
       SocketEvents.CHAT_MESSAGE,
       payload,
     );
+
+    if (room.assignedStaffId) {
+      this.socketService.emitToUser(
+        room.assignedStaffId,
+        SocketEvents.CHAT_MESSAGE,
+        payload,
+      );
+    }
 
     this.socketService.emitToModule(
       'adminchat',
@@ -471,6 +485,12 @@ export class ChatService {
       .leftJoinAndSelect('room.order', 'order')
       .leftJoinAndSelect('room.assignedStaff', 'staff');
 
+    if (filters.customerId) {
+      query.andWhere('room.customerId = :customerId', {
+        customerId: filters.customerId,
+      });
+    }
+
     if (filters.status) {
       query.andWhere('room.status = :status', {
         status: filters.status,
@@ -649,5 +669,50 @@ export class ChatService {
       content: message.content,
       createdAt: message.createdAt,
     };
+  }
+
+  async getMyRooms(customerId: string, page = 1, limit = 10, search?: string) {
+    return this.paginateRooms(page, limit, search, { customerId });
+  }
+
+  async initClientRoom(
+    customerId: string,
+    type: string,
+    orderId?: string,
+  ): Promise<any> {
+    const room = await this.findOrCreateRoom({
+      customerId,
+      type,
+      orderId,
+    });
+
+    return this.serializeRoom(room);
+  }
+
+  async getClientMessages(roomId: string, customerId: string, cursor?: string) {
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+
+    if (!room) {
+      throw new NotFoundException('Chat room not found');
+    }
+
+    if (room.customerId !== customerId) {
+      throw new ForbiddenException('Unauthorized access to this chat room');
+    }
+
+    return this.getMessages(roomId, cursor);
+  }
+
+  async clientSendMessage(
+    roomId: string,
+    customerId: string,
+    customerName: string,
+    content: string,
+  ) {
+    return this.clientSendMessages(
+      roomId,
+      { id: customerId, name: customerName },
+      content,
+    );
   }
 }
