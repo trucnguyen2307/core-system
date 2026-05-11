@@ -29,7 +29,7 @@
 
       <input
         type="text"
-        placeholder="Search customer..."
+        placeholder="Search customer or order code..."
         class="w-full px-4 py-2 rounded-xl border border-gray-200 outline-none focus:border-black"
         (input)="onSearch($any($event.target).value)"
       />
@@ -69,9 +69,17 @@
 
               <div class="flex-1 min-w-0 pr-6">
                 <div class="flex items-center justify-between gap-2">
-                  <h3 class="font-semibold text-sm truncate text-gray-900">
-                    {{ room.customer?.fullName || 'Unknown User' }}
-                  </h3>
+                  <div class="min-w-0">
+                    <h3 class="font-semibold text-sm truncate text-gray-900">
+                      {{ room.customer?.fullName || 'Unknown User' }}
+                    </h3>
+
+                    @if (room.type === 'ORDER' && room.order?.order_code) {
+                      <div class="text-[11px] text-orange-600 font-medium mt-0.5 truncate">
+                        #{{ room.order?.order_code }}
+                      </div>
+                    }
+                  </div>
 
                   <span class="text-xs text-gray-400 whitespace-nowrap">
                     {{ room.updatedAt | date: 'HH:mm' }}
@@ -262,7 +270,8 @@
 
   <!-- RIGHT SIDEBAR -->
   @if (selectedRoom) {
-    <div class="w-80 border-l border-gray-200 overflow-y-auto">
+    <div class="w-80 border-l border-gray-200 overflow-y-auto bg-gray-50/30">
+      <!-- CUSTOMER INFO -->
       <div class="p-6 border-b border-gray-200 bg-white">
         <div class="flex flex-col items-center text-center">
           <img
@@ -281,32 +290,72 @@
           <p class="text-sm text-gray-500">
             {{ selectedRoom.customer?.phone }}
           </p>
+
+          <div class="mt-4 flex items-center gap-2">
+            <span
+              class="px-3 py-1 rounded-full text-xs font-medium"
+              [class.bg-blue-100]="selectedRoom.type === 'GENERAL'"
+              [class.text-blue-700]="selectedRoom.type === 'GENERAL'"
+              [class.bg-orange-100]="selectedRoom.type === 'ORDER'"
+              [class.text-orange-700]="selectedRoom.type === 'ORDER'"
+            >
+              {{ selectedRoom.type }} CHAT
+            </span>
+
+            @if (selectedRoom.blocked) {
+              <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">
+                BLOCKED
+              </span>
+            }
+          </div>
         </div>
       </div>
 
+      <!-- ORDER SECTION -->
       <div class="p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-semibold text-gray-900">Customer Orders</h3>
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <h3 class="font-semibold text-gray-900">
+              @if (selectedRoom.type === 'GENERAL') {
+                Customer Orders
+              } @else {
+                Related Order
+              }
+            </h3>
 
-          <span class="px-2 py-1 text-xs rounded-full bg-black text-white">
-            {{ selectedRoom.customer?.orders?.length || 0 }}
+            <p class="text-xs text-gray-500 mt-1">
+              @if (selectedRoom.type === 'GENERAL') {
+                All orders from this customer
+              } @else {
+                Order attached to this conversation
+              }
+            </p>
+          </div>
+
+          <span class="px-2 py-1 text-xs rounded-full bg-black text-white font-medium">
+            {{ selectedOrders.length }}
           </span>
         </div>
 
-        @if (!selectedRoom.customer?.orders?.length) {
+        @if (!selectedOrders.length) {
           <div
-            class="p-4 rounded-xl bg-white border border-gray-200 text-sm text-gray-500 text-center"
+            class="p-5 rounded-2xl bg-white border border-dashed border-gray-300 text-sm text-gray-500 text-center"
           >
             No orders found
           </div>
         }
 
         <div class="space-y-4">
-          @for (order of selectedRoom.customer?.orders; track order.id) {
-            <div class="bg-white rounded-2xl border border-gray-200 p-4">
+          @for (order of selectedOrders; track order.id) {
+            <div
+              class="bg-white rounded-2xl border border-gray-200 p-4 hover:border-black/20 transition"
+            >
+              <!-- HEADER -->
               <div class="flex items-start justify-between gap-3">
-                <div>
-                  <div class="font-semibold text-sm text-gray-900">#{{ order.order_code }}</div>
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm text-gray-900 truncate">
+                    #{{ order.order_code }}
+                  </div>
 
                   <div class="text-xs text-gray-500 mt-1">
                     {{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}
@@ -314,33 +363,77 @@
                 </div>
 
                 <span
-                  class="px-2 py-1 rounded-full text-[11px] font-medium bg-blue-100 text-blue-700"
+                  class="shrink-0 px-2 py-1 rounded-full text-[11px] font-medium bg-blue-100 text-blue-700"
                 >
                   {{ order.status }}
                 </span>
               </div>
 
-              <div class="mt-4 space-y-2 text-sm">
+              <!-- INFO -->
+              <div class="mt-4 space-y-3 text-sm">
                 <div class="flex justify-between gap-4">
-                  <span class="text-gray-500"> Amount </span>
+                  <span class="text-gray-500">Amount</span>
 
-                  <span class="font-medium text-gray-900">
+                  <span class="font-semibold text-gray-900">
                     {{ order.total_amount | number }}₫
                   </span>
                 </div>
 
                 <div class="flex justify-between gap-4">
-                  <span class="text-gray-500"> Receiver </span>
+                  <span class="text-gray-500">Receiver</span>
 
                   <span class="font-medium text-right text-gray-900">
                     {{ order.receiver_name || 'N/A' }}
                   </span>
                 </div>
+
+                <div class="flex justify-between gap-4">
+                  <span class="text-gray-500">Phone</span>
+
+                  <span class="font-medium text-right text-gray-900">
+                    {{ order.receiver_phone || 'N/A' }}
+                  </span>
+                </div>
               </div>
 
-              <div class="mt-4 p-3 rounded-xl text-xs text-gray-600">
-                {{ order.shipping_address }}
+              <!-- ADDRESS -->
+              <div
+                class="mt-4 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs text-gray-600 leading-relaxed"
+              >
+                {{ order.shipping_address || 'No address provided' }}
               </div>
+
+              <!-- PRODUCTS -->
+              @if (order.order_items?.length) {
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                  <div class="text-xs font-semibold text-gray-700 mb-3">
+                    Products ({{ order.order_items.length }})
+                  </div>
+
+                  <div class="space-y-3">
+                    @for (item of order.order_items; track item.id) {
+                      <div class="flex items-center gap-3">
+                        <img
+                          [src]="item.product?.image_url"
+                          class="w-12 h-12 rounded-xl object-cover border border-gray-200"
+                        />
+
+                        <div class="flex-1 min-w-0">
+                          <div class="text-sm font-medium text-gray-900 truncate">
+                            {{ item.product?.name }}
+                          </div>
+
+                          <div class="text-xs text-gray-500 mt-1">Qty: {{ item.quantity }}</div>
+                        </div>
+
+                        <div class="text-sm font-semibold text-gray-900">
+                          {{ item.price | number }}₫
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
             </div>
           }
         </div>

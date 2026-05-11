@@ -41,6 +41,9 @@ export class ChatListComponent implements OnInit, OnDestroy {
   @ViewChild('messagesContainer')
   public messagesContainer?: ElementRef<HTMLDivElement>;
 
+  @ViewChild('roomsContainer')
+  public roomsContainer?: ElementRef<HTMLDivElement>;
+
   public chatService = inject(ChatService);
   public socketService = inject(SocketService);
 
@@ -55,13 +58,20 @@ export class ChatListComponent implements OnInit, OnDestroy {
   public isLoadingMessages = false;
   public isLoadingMore = false;
 
+  public isLoadingMoreRooms = false;
+  public hasMoreRooms = true;
+
   public hasMoreMessages = false;
   public nextCursor: string | null = null;
 
   public activeMenuId: string | null = null;
   public messageText = '';
 
+  public selectedOrders: any[] = [];
+
   private subscriptions: Subscription[] = [];
+
+  private searchTimeout: any;
 
   public params: ChatPaginationParams = {
     page: 1,
@@ -78,6 +88,7 @@ export class ChatListComponent implements OnInit, OnDestroy {
   public onClickOutside(event: MouseEvent): void {
     if (!this.eRef.nativeElement.contains(event.target)) {
       this.activeMenuId = null;
+
       this.cdr.detectChanges();
     }
   }
@@ -94,11 +105,22 @@ export class ChatListComponent implements OnInit, OnDestroy {
 
   private listenToRooms(): void {
     const sub = this.chatService.chatRooms$.subscribe((rooms: ChatRoom[]) => {
-      this.chatRooms = rooms || [];
+      if (!this.params.search?.trim()) {
+        this.chatRooms = rooms || [];
+      }
 
       if (this.selectedRoom) {
-        const found = rooms.find((r) => r.id === this.selectedRoom!.id);
-        this.selectedRoom = found ? { ...found } : null;
+        const found = this.chatRooms.find((r) => r.id === this.selectedRoom!.id);
+
+        if (found) {
+          this.selectedRoom = { ...found };
+
+          this.prepareSelectedOrders();
+        } else {
+          this.selectedRoom = null;
+          this.selectedOrders = [];
+          this.messages = [];
+        }
       }
 
       this.cdr.detectChanges();
@@ -111,15 +133,32 @@ export class ChatListComponent implements OnInit, OnDestroy {
     const newRoomSub = this.socketService
       .onEvent<ChatRoom>(SocketEvents.CHAT_ROOM_NEW)
       .subscribe((room) => {
-        this.chatService.upsertRoom(room);
+        if (!this.params.search?.trim()) {
+          this.chatRooms = [room, ...this.chatRooms];
+        }
+
         this.totalItems++;
+
         this.cdr.detectChanges();
       });
 
     const updatedRoomSub = this.socketService
       .onEvent<ChatRoom>(SocketEvents.CHAT_ROOM_UPDATED)
       .subscribe((room) => {
-        this.chatService.upsertRoom(room);
+        const index = this.chatRooms.findIndex((r) => r.id === room.id);
+
+        if (index !== -1) {
+          this.chatRooms[index] = room;
+
+          this.chatRooms = [...this.chatRooms];
+        }
+
+        if (this.selectedRoom?.id === room.id) {
+          this.selectedRoom = { ...room };
+
+          this.prepareSelectedOrders();
+        }
+
         this.cdr.detectChanges();
       });
 
@@ -128,13 +167,17 @@ export class ChatListComponent implements OnInit, OnDestroy {
       .subscribe((message) => {
         this.chatService.bumpRoom(message);
 
-        if (!this.selectedRoom || this.selectedRoom.id !== message.roomId) return;
+        if (!this.selectedRoom || this.selectedRoom.id !== message.roomId) {
+          return;
+        }
 
         const exists = this.messages.some((m) => m.id === message.id);
 
         if (!exists) {
           this.messages = [...this.messages, { ...message }];
+
           this.cdr.detectChanges();
+
           this.scrollToBottom(true);
         }
       });
@@ -142,21 +185,45 @@ export class ChatListComponent implements OnInit, OnDestroy {
     const presenceSub = this.socketService
       .onEvent<{ id: string; status: ChatRoomStatus }>(SocketEvents.USER_PRESENCE_CHANGED)
       .subscribe((data) => {
-        this.chatService.updateRoomStatus(data.id, data.status);
+        const roomIndex = this.chatRooms.findIndex((r) => r.id === data.id);
+
+        if (roomIndex !== -1) {
+          this.chatRooms[roomIndex] = {
+            ...this.chatRooms[roomIndex],
+            status: data.status,
+          };
+
+          this.chatRooms = [...this.chatRooms];
+        }
+
         this.cdr.detectChanges();
       });
 
     this.subscriptions.push(newRoomSub, updatedRoomSub, messageSub, presenceSub);
   }
 
-  public fetchChatRooms(): void {
-    this.isLoading = true;
+  public fetchChatRooms(loadMore = false): void {
+    if (this.isLoading || this.isLoadingMoreRooms) {
+      return;
+    }
+
+    if (loadMore) {
+      if (!this.hasMoreRooms) {
+        return;
+      }
+
+      this.isLoadingMoreRooms = true;
+    } else {
+      this.isLoading = true;
+    }
 
     this.chatService
       .paginate(this.params)
       .pipe(
         finalize(() => {
           this.isLoading = false;
+          this.isLoadingMoreRooms = false;
+
           this.cdr.detectChanges();
         }),
       )
@@ -164,19 +231,55 @@ export class ChatListComponent implements OnInit, OnDestroy {
         next: (res: PaginatedResponse<ChatRoom>) => {
           this.totalItems = res.meta.total;
           this.totalPages = res.meta.totalPages;
+
+          this.hasMoreRooms = this.params.page < this.totalPages;
+
+          const incomingRooms = Array.isArray(res.data) ? res.data : [];
+
+          if (loadMore) {
+            const merged = [...this.chatRooms, ...incomingRooms];
+
+            this.chatRooms = merged.filter(
+              (room, index, self) => index === self.findIndex((r) => r.id === room.id),
+            );
+          } else {
+            this.chatRooms = incomingRooms;
+          }
+
+          this.cdr.detectChanges();
         },
-        error: (err: Error) => console.error(err),
+
+        error: (err: Error) => {
+          console.error('FETCH CHAT ROOMS ERROR => ', err);
+        },
       });
   }
 
+  public onRoomsScroll(event: Event): void {
+    const target = event.target as HTMLDivElement;
+
+    const reachBottom = target.scrollHeight - target.scrollTop - target.clientHeight <= 100;
+
+    if (reachBottom && !this.isLoadingMoreRooms && !this.isLoading && this.hasMoreRooms) {
+      this.params.page += 1;
+
+      this.fetchChatRooms(true);
+    }
+  }
+
   public selectRoom(room: ChatRoom, event?: Event): void {
-    if (event) event.stopPropagation();
+    if (event) {
+      event.stopPropagation();
+    }
 
-    if (this.selectedRoom?.id === room.id && this.isLoadingMessages) return;
-
-    if (this.selectedRoom?.id === room.id && this.messages.length) return;
+    if (this.isLoadingMessages && this.selectedRoom?.id === room.id) {
+      return;
+    }
 
     this.selectedRoom = { ...room };
+
+    this.prepareSelectedOrders();
+
     this.messages = [];
     this.nextCursor = null;
     this.hasMoreMessages = false;
@@ -184,56 +287,115 @@ export class ChatListComponent implements OnInit, OnDestroy {
     this.messageText = '';
     this.isLoadingMessages = true;
 
+    const selectedRoomId = room.id;
+
     this.cdr.detectChanges();
 
     this.chatService
-      .getMessages(room.id)
+      .getMessages(selectedRoomId)
       .pipe(
         finalize(() => {
-          this.isLoadingMessages = false;
-          this.cdr.detectChanges();
+          if (this.selectedRoom?.id === selectedRoomId) {
+            this.isLoadingMessages = false;
+
+            this.cdr.detectChanges();
+          }
         }),
       )
       .subscribe({
         next: (res) => {
-          this.messages = [...res.data];
-          this.nextCursor = res.nextCursor;
-          this.hasMoreMessages = res.hasMore;
+          if (this.selectedRoom?.id !== selectedRoomId) {
+            return;
+          }
+
+          this.messages = Array.isArray(res?.data) ? [...res.data] : [];
+
+          this.nextCursor = res?.nextCursor || null;
+
+          this.hasMoreMessages = !!res?.hasMore;
 
           this.cdr.detectChanges();
 
           requestAnimationFrame(() => this.scrollToBottom());
         },
-        error: (err: Error) => console.error(err),
+
+        error: (err: Error) => {
+          console.error('GET MESSAGES ERROR => ', err);
+
+          if (this.selectedRoom?.id === selectedRoomId) {
+            this.messages = [];
+            this.isLoadingMessages = false;
+
+            this.cdr.detectChanges();
+          }
+        },
       });
   }
 
-  public loadOlderMessages(): void {
-    if (!this.selectedRoom || !this.nextCursor || this.isLoadingMore || !this.hasMoreMessages)
+  private prepareSelectedOrders(): void {
+    if (!this.selectedRoom) {
+      this.selectedOrders = [];
+
       return;
+    }
+
+    if (this.selectedRoom.type === 'GENERAL') {
+      this.selectedOrders = this.selectedRoom.customer?.orders || [];
+
+      return;
+    }
+
+    if (this.selectedRoom.type === 'ORDER' && this.selectedRoom.order) {
+      this.selectedOrders = [this.selectedRoom.order];
+
+      return;
+    }
+
+    this.selectedOrders = [];
+  }
+
+  public loadOlderMessages(): void {
+    if (!this.selectedRoom || !this.nextCursor || this.isLoadingMore || !this.hasMoreMessages) {
+      return;
+    }
 
     const container = this.messagesContainer?.nativeElement;
-    if (!container) return;
+
+    if (!container) {
+      return;
+    }
+
+    const selectedRoomId = this.selectedRoom.id;
 
     this.isLoadingMore = true;
+
     const previousHeight = container.scrollHeight;
 
     this.chatService
-      .getMessages(this.selectedRoom.id, this.nextCursor)
+      .getMessages(selectedRoomId, this.nextCursor)
       .pipe(
         finalize(() => {
-          this.isLoadingMore = false;
-          this.cdr.detectChanges();
+          if (this.selectedRoom?.id === selectedRoomId) {
+            this.isLoadingMore = false;
+
+            this.cdr.detectChanges();
+          }
         }),
       )
       .subscribe({
         next: (res) => {
+          if (this.selectedRoom?.id !== selectedRoomId) {
+            return;
+          }
+
           const merged = [...res.data, ...this.messages];
 
           const unique = merged.filter((m, i, self) => i === self.findIndex((x) => x.id === m.id));
 
           this.messages = unique;
+
           this.nextCursor = res.nextCursor;
+
           this.hasMoreMessages = res.hasMore;
 
           this.cdr.detectChanges();
@@ -242,7 +404,10 @@ export class ChatListComponent implements OnInit, OnDestroy {
             container.scrollTop = container.scrollHeight - previousHeight;
           });
         },
-        error: (err: Error) => console.error(err),
+
+        error: (err: Error) => {
+          console.error(err);
+        },
       });
   }
 
@@ -261,7 +426,10 @@ export class ChatListComponent implements OnInit, OnDestroy {
 
   private scrollToBottom(smooth = false): void {
     const container = this.messagesContainer?.nativeElement;
-    if (!container) return;
+
+    if (!container) {
+      return;
+    }
 
     requestAnimationFrame(() => {
       container.scrollTo({
@@ -272,37 +440,54 @@ export class ChatListComponent implements OnInit, OnDestroy {
   }
 
   public sendMessage(): void {
-    if (!this.selectedRoom || !this.messageText.trim()) return;
+    if (!this.selectedRoom || !this.messageText.trim()) {
+      return;
+    }
 
     const content = this.messageText.trim();
+
     this.messageText = '';
 
     this.chatService.sendMessage(this.selectedRoom.id, content).subscribe({
-      error: (err: Error) => console.error(err),
+      error: (err: Error) => {
+        console.error('SEND MESSAGE ERROR => ', err);
+      },
     });
   }
 
   public deselectRoom(): void {
     this.selectedRoom = null;
+    this.selectedOrders = [];
     this.messages = [];
     this.nextCursor = null;
     this.hasMoreMessages = false;
     this.isLoadingMessages = false;
     this.isLoadingMore = false;
     this.messageText = '';
+
     this.cdr.detectChanges();
   }
 
   public toggleMenu(roomId: string, event: Event): void {
     event.stopPropagation();
+
     this.activeMenuId = this.activeMenuId === roomId ? null : roomId;
+
     this.cdr.detectChanges();
   }
 
   public onSearch(term: string): void {
-    this.params.search = term;
-    this.params.page = 1;
-    this.fetchChatRooms();
+    clearTimeout(this.searchTimeout);
+
+    this.searchTimeout = setTimeout(() => {
+      this.params.search = term?.trim() || '';
+      this.params.page = 1;
+
+      this.chatRooms = [];
+      this.hasMoreRooms = true;
+
+      this.fetchChatRooms();
+    }, 300);
   }
 
   public onDelete(id: string, event: Event): void {
@@ -324,7 +509,11 @@ export class ChatListComponent implements OnInit, OnDestroy {
       if (result.isConfirmed) {
         this.chatService.remove(id).subscribe({
           next: () => {
-            if (this.selectedRoom?.id === id) this.deselectRoom();
+            this.chatRooms = this.chatRooms.filter((room) => room.id !== id);
+
+            if (this.selectedRoom?.id === id) {
+              this.deselectRoom();
+            }
 
             this.totalItems--;
 
@@ -338,8 +527,10 @@ export class ChatListComponent implements OnInit, OnDestroy {
               showConfirmButton: false,
             });
           },
+
           error: (err: Error) => {
             console.error(err);
+
             Swal.fire('Error', 'Could not delete the conversation.', 'error');
           },
         });
@@ -353,7 +544,10 @@ export class ChatListComponent implements OnInit, OnDestroy {
     this.activeMenuId = null;
 
     const currentRoom = this.chatRooms.find((r) => r.id === id);
-    if (!currentRoom) return;
+
+    if (!currentRoom) {
+      return;
+    }
 
     const isBlocking = !currentRoom.blocked;
 
@@ -371,6 +565,17 @@ export class ChatListComponent implements OnInit, OnDestroy {
       if (result.isConfirmed) {
         this.chatService.toggleBlock(currentRoom).subscribe({
           next: () => {
+            currentRoom.blocked = isBlocking;
+
+            this.chatRooms = [...this.chatRooms];
+
+            if (this.selectedRoom?.id === currentRoom.id) {
+              this.selectedRoom = {
+                ...this.selectedRoom,
+                blocked: isBlocking,
+              };
+            }
+
             this.cdr.detectChanges();
 
             Swal.fire({
@@ -381,8 +586,10 @@ export class ChatListComponent implements OnInit, OnDestroy {
               showConfirmButton: false,
             });
           },
+
           error: (err: Error) => {
             console.error(err);
+
             Swal.fire('Error', 'Action failed.', 'error');
           },
         });
