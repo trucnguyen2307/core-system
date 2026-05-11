@@ -43,7 +43,7 @@
               {{ product.name }}
             </a>
           </h3>
-          <h4 class="price mb-4">{{ product.price || 0 | currency: 'VND' }}</h4>
+          <h4 class="price mb-4">{{ product.price || 0 | number: '1.0-0' }} đ</h4>
           <p>{{ product.description }}</p>
 
           <div class="quickview-actions">

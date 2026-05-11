@@ -38,7 +38,7 @@
               <div class="rating-strs">
                 <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-half-o"></i>
               </div>
-              <span class="price"><span class="currency-symbol">$</span>{{ product()?.price | number:'1.0-0' }}</span>
+              <span class="price">{{ product()?.price | number: '1.0-0' }} <span class="currency-symbol">đ</span></span>
 
               <ul class="item-owner">
                 <li>Category:<span> <a href="javascript:void(0);">{{ product()?.category_id || 'N/A' }}</a></span></li>
