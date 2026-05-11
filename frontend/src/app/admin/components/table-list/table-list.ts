@@ -260,6 +260,15 @@ export class TableListComponent<T extends Record<string, any> = any> {
     return [];
   }
 
+  removeBrokenImage(row: T, col: TableColumn<T>, image: string) {
+    const key = col.key as string;
+    const current = (row as any)?.[key];
+
+    if (Array.isArray(current)) {
+      (row as any)[key] = current.filter((item) => item !== image);
+    }
+  }
+
   getCellLink(col: TableColumn<T>, row: T): string | any[] | null | undefined {
     return col.link?.(row);
   }

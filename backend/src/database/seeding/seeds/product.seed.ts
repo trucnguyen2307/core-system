@@ -26,7 +26,7 @@ export class ProductSeed {
     const getCat = (code: string) =>
       categories.find((category) => category.category_code === code);
 
-    const productImage = (fileName: string) => `uploads/products/${fileName}`;
+    const productImage = (fileName: string) => `assets/products/${fileName}`;
 
     const productsData: Partial<Product>[] = [
       {

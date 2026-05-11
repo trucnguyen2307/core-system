@@ -8,7 +8,7 @@ import {
   TableFilterOption,
 } from '@admin/components/table-list/model/table-list.interface';
 import { PaginatedResponse } from '@models/pagination-model';
-import { Observable, tap } from 'rxjs';
+import { Observable, switchMap } from 'rxjs';
 import { ActionHelper } from '@core/utils/action.helper';
 import { Feedback } from '../model/feedback.model';
 import { AdminFeedbackService } from '../service/feedback.service';
@@ -138,14 +138,15 @@ export class FeedbackList {
 
   listFeedbacks: (params: any) => Observable<PaginatedResponse<Feedback>> = (params) =>
     this.feedbackService.paginate(params).pipe(
-      tap((res) => {
-        if (!res.data) return;
+      switchMap(async (res) => {
+        if (!res.data) return res;
 
+        const data = await this.filterExistingFeedbackImages(res.data);
         const productMap = new Map<number, { label: string; value: any }>();
         const customerMap = new Map<string, { label: string; value: any }>();
         const staffMap = new Map<string, { label: string; value: any }>();
 
-        res.data.forEach((feedback) => {
+        data.forEach((feedback) => {
           const productId = feedback.product?.id ?? feedback.product_id;
           if (productId) {
             productMap.set(productId, {
@@ -175,8 +176,49 @@ export class FeedbackList {
         this.mergeFilterOptions('product_id', Array.from(productMap.values()));
         this.mergeFilterOptions('user_id', Array.from(customerMap.values()));
         this.mergeFilterOptions('staff_id', Array.from(staffMap.values()));
+
+        return {
+          ...res,
+          data,
+        };
       }),
     );
+
+  private async filterExistingFeedbackImages(feedbacks: Feedback[]): Promise<Feedback[]> {
+    return Promise.all(
+      feedbacks.map(async (feedback) => {
+        if (!feedback.images?.length) return feedback;
+
+        const checks = await Promise.all(
+          feedback.images.map(async (image) => ({
+            image,
+            exists: await this.imageExists(image),
+          })),
+        );
+
+        return {
+          ...feedback,
+          images: checks.filter((item) => item.exists).map((item) => item.image),
+        };
+      }),
+    );
+  }
+
+  private async imageExists(imageUrl: string): Promise<boolean> {
+    if (!imageUrl) return false;
+    if (imageUrl.startsWith('data:')) return true;
+
+    try {
+      const response = await fetch(imageUrl, {
+        method: 'HEAD',
+        cache: 'no-store',
+      });
+
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
 
   private truncate(value: string, maxLength: number) {
     return value.length > maxLength ? `${value.slice(0, maxLength)}...` : value;

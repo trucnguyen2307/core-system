@@ -113,9 +113,48 @@ export class ProductDetailComponent implements OnInit {
 
   loadReviews(productId: number) {
     this.feedbackService.paginate({ limit: 20, product_id: productId }).subscribe({
-      next: (res) => this.reviews.set(res.data),
+      next: async (res) => {
+        const reviews = await this.filterExistingReviewImages(res.data);
+        this.reviews.set(reviews);
+      },
       error: () => this.reviews.set([]),
     });
+  }
+
+  private async filterExistingReviewImages(reviews: ClientFeedback[]): Promise<ClientFeedback[]> {
+    return Promise.all(
+      reviews.map(async (review) => {
+        if (!review.images?.length) return review;
+
+        const checks = await Promise.all(
+          review.images.map(async (image) => ({
+            image,
+            exists: await this.imageExists(image),
+          })),
+        );
+
+        return {
+          ...review,
+          images: checks.filter((item) => item.exists).map((item) => item.image),
+        };
+      }),
+    );
+  }
+
+  private async imageExists(imageUrl: string): Promise<boolean> {
+    if (!imageUrl) return false;
+    if (imageUrl.startsWith('data:')) return true;
+
+    try {
+      const response = await fetch(imageUrl, {
+        method: 'HEAD',
+        cache: 'no-store',
+      });
+
+      return response.ok;
+    } catch {
+      return false;
+    }
   }
 
   loadRelatedProducts(productData: Product) {
@@ -202,6 +241,19 @@ export class ProductDetailComponent implements OnInit {
 
   changeMainImage(imgUrl: string) {
     this.mainImage.set(imgUrl);
+  }
+
+  removeMissingReviewImage(reviewId: number, imageUrl: string) {
+    this.reviews.update((reviews) =>
+      reviews.map((review) =>
+        review.id === reviewId
+          ? {
+              ...review,
+              images: (review.images || []).filter((image) => image !== imageUrl),
+            }
+          : review,
+      ),
+    );
   }
 
   increaseQty() {
