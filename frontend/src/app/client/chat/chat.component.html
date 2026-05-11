@@ -31,10 +31,13 @@
                 }}
               }
             </h3>
-            @if (isLoggedIn() && !currentRoom()) {
-              <div class="status-badge">
+            @if (isLoggedIn()) {
+              <div
+                class="status-badge"
+                [ngClass]="getStatusClass(currentRoom() ? currentRoom().status : 'ONLINE')"
+              >
                 <span class="status-dot"></span>
-                <span>Online</span>
+                <span>{{ currentRoom() ? getRoomStatus(currentRoom()) : 'Online' }}</span>
               </div>
             }
           </div>
@@ -93,17 +96,27 @@
                         <ng-icon
                           [name]="room.type === 'GENERAL' ? 'heroUserGroup' : 'heroShoppingBag'"
                         ></ng-icon>
+                        @if (room.status === 'ONLINE' && !room.blocked) {
+                          <span class="online-indicator"></span>
+                        }
                       </div>
                       <div class="room-info">
                         <div class="room-top">
-                          <span class="room-name">{{
-                            room.type === 'GENERAL'
-                              ? 'Support'
-                              : '#' + (room.order?.order_code || 'Order')
+                          <div class="room-title-group">
+                            <span class="room-name">{{
+                              room.type === 'GENERAL' ? 'Support' : '#' + room.order?.order_code
+                            }}</span>
+
+                            <div class="room-status-badge" [class]="getRoomStatus(room)">
+                              <span class="status-dot"></span>
+                              <span>{{ getRoomStatus(room) }}</span>
+                            </div>
+                          </div>
+                          <span class="room-time">{{
+                            room.lastMessage?.createdAt | date: 'HH:mm'
                           }}</span>
-                          <span class="room-time">{{ room.createdAt | date: 'dd/MM' }}</span>
                         </div>
-                        <p class="room-msg">
+                        <p class="room-msg" [class.is-unread]="room.hasUnread">
                           {{ room.lastMessage?.content || 'Start a conversation' }}
                         </p>
                       </div>
@@ -144,7 +157,6 @@
                       <div class="mini-img-box">
                         <img [src]="item.product?.image_url" class="mini-img" />
                       </div>
-
                       <div class="mini-info">
                         <span class="mini-name">{{ item.product?.name || 'Product' }}</span>
                         <span class="mini-qty">x{{ item.quantity }}</span>
@@ -154,12 +166,17 @@
                 </div>
               </div>
             }
+
             <div class="messages-viewport" #scrollMe (scroll)="onScroll()">
+              @if (isLoadingMessages() && messages().length > 0) {
+                <div class="load-more-spinner">Loading older messages...</div>
+              }
+
               @for (msg of messages(); track msg.id) {
                 <div
                   class="message-row"
-                  [class.row-customer]="msg.senderRole === 'customer'"
-                  [class.row-staff]="msg.senderRole !== 'customer'"
+                  [class.row-customer]="msg.senderRole === 'customer' || msg.senderType === 'USER'"
+                  [class.row-staff]="msg.senderRole !== 'customer' && msg.senderType !== 'USER'"
                 >
                   <div class="bubble">
                     <p class="content">{{ msg.content }}</p>
@@ -170,17 +187,24 @@
             </div>
 
             <footer class="input-area">
-              <div class="input-group">
-                <input
-                  [ngModel]="messageContent()"
-                  (ngModelChange)="messageContent.set($event)"
-                  (keyup.enter)="send()"
-                  placeholder="Type a message..."
-                />
-                <button class="btn-send" (click)="send()" [disabled]="!messageContent().trim()">
-                  <ng-icon name="heroPaperAirplane"></ng-icon>
-                </button>
-              </div>
+              @if (currentRoom().blocked) {
+                <div class="blocked-notice">
+                  <ng-icon name="heroLockClosed"></ng-icon>
+                  <span>This conversation has been blocked by administrator</span>
+                </div>
+              } @else {
+                <div class="input-group">
+                  <input
+                    [ngModel]="messageContent()"
+                    (ngModelChange)="messageContent.set($event)"
+                    (keyup.enter)="send()"
+                    placeholder="Type a message..."
+                  />
+                  <button class="btn-send" (click)="send()" [disabled]="!messageContent().trim()">
+                    <ng-icon name="heroPaperAirplane"></ng-icon>
+                  </button>
+                </div>
+              }
             </footer>
           }
         }
