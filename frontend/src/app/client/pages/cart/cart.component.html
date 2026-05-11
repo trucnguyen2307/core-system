@@ -85,7 +85,7 @@
                   </td>
 
                   <td>
-                    <span class="c-price">₫{{ item.price | number: '1.0-0' }}</span>
+                    <span class="c-price">{{ item.price | number: '1.0-0' }} đ</span>
                   </td>
 
                   <td>
@@ -108,7 +108,7 @@
 
                   <td>
                     <span class="c-price c-price-total"
-                      >₫{{ getItemTotal(item) | number: '1.0-0' }}</span
+                      >{{ getItemTotal(item) | number: '1.0-0' }} đ</span
                     >
                   </td>
 
@@ -150,7 +150,7 @@
                     <span class="c-summary-item-name">{{
                       item.product?.name || 'Product #' + item.product_id
                     }}</span>
-                    <span>₫{{ getItemTotal(item) | number: '1.0-0' }}</span>
+                    <span>{{ getItemTotal(item) | number: '1.0-0' }} đ</span>
                   </div>
                 }
               }
@@ -160,7 +160,7 @@
                     selectedIds().size !== 1 ? 's' : ''
                   }})</span
                 >
-                <span class="c-total-price">₫{{ subtotal() | number: '1.0-0' }}</span>
+                <span class="c-total-price">{{ subtotal() | number: '1.0-0' }} đ</span>
               </div>
 
               <a

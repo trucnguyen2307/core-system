@@ -30,7 +30,7 @@
 
       <div class="item-name fr-grd text-center">
         <a [routerLink]="['/product-detail', product.id]" class="i-tittle">{{ product.name }}</a>
-        <span class="price">{{ product.price | currency: 'USD' }}</span>
+        <span class="price">{{ product.price | number: '1.0-0' }} đ</span>
         <a class="deta animated fadeInRight" [routerLink]="['/product-detail', product.id]">View Detail</a>
       </div>
 
@@ -50,7 +50,7 @@
       <div class="cap-text">
         <div class="item-name">
           <a [routerLink]="['/product-detail', product.id]" class="i-tittle">{{ product.name }}</a>
-          <span class="price">{{ product.price | currency: 'USD' }}</span>
+          <span class="price">{{ product.price | number: '1.0-0' }} đ</span>
 
           <div class="stras">
             <span class="rating-stars">

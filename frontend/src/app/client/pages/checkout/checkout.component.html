@@ -66,7 +66,7 @@
                 <div class="co-result-row co-result-row--total">
                   <span>TOTAL</span>
                   <strong class="co-gold"
-                    >₫{{ orderResult()!.total_amount | number: '1.0-0' }}</strong
+                    >{{ orderResult()!.total_amount | number: '1.0-0' }} đ</strong
                   >
                 </div>
               </div>
@@ -193,7 +193,7 @@
                         <p class="co-item-qty">Qty: {{ item.quantity }}</p>
                       </div>
                       <span class="co-item-price"
-                        >₫{{ item.price * item.quantity | number: '1.0-0' }}</span
+                        >{{ item.price * item.quantity | number: '1.0-0' }} đ</span
                       >
                     </div>
                   }
@@ -264,7 +264,7 @@
                   </div>
                   <span class="co-delivery-price">
                     @if (method.price > 0) {
-                      ₫{{ method.price | number: '1.0-0' }}
+                      {{ method.price | number: '1.0-0' }} đ
                     } @else {
                       <span class="co-free">Free</span>
                     }
@@ -279,13 +279,13 @@
               <div class="co-summary-body">
                 <div class="co-summary-row">
                   <span class="co-summary-label">Subtotal</span>
-                  <span class="co-summary-val">₫{{ subtotal() | number: '1.0-0' }}</span>
+                  <span class="co-summary-val">{{ subtotal() | number: '1.0-0' }} đ</span>
                 </div>
                 <div class="co-summary-row">
                   <span class="co-summary-label">Shipping</span>
                   <span class="co-summary-val">
                     @if (deliveryPrice() > 0) {
-                      ₫{{ deliveryPrice() | number: '1.0-0' }}
+                      {{ deliveryPrice() | number: '1.0-0' }} đ
                     } @else {
                       <span class="co-free co-free--bold">Free</span>
                     }
@@ -295,7 +295,7 @@
 
               <div class="co-summary-total">
                 <span>TOTAL</span>
-                <span class="co-gold co-total-price">₫{{ total() | number: '1.0-0' }}</span>
+                <span class="co-gold co-total-price">{{ total() | number: '1.0-0' }} đ</span>
               </div>
 
               <button

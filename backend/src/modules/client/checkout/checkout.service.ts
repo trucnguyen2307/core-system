@@ -50,7 +50,7 @@ export class CheckoutService {
     const [cart, deliveryMethod] = await Promise.all([
       this.cartRepo.findOne({
         where: { user_id: userId, status: CartStatus.ACTIVE },
-        relations: ['cart_items'],
+        relations: ['cart_items', 'cart_items.product'],
       }),
       this.deliveryMethodRepo.findOne({ where: { id: dto.delivery_method_id } }),
     ]);
@@ -64,13 +64,14 @@ export class CheckoutService {
     }
     if (!items.length) throw new BadRequestException('No items selected for checkout.');
 
-    const totalVND =
-      items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0) +
-      Number(deliveryMethod.price);
-
-    const paypalOrderId = await this.paypalService.createOrder(
-      this.paypalService.vndToUsd(totalVND),
-    );
+    const paypalOrderId = await this.paypalService.createOrder({
+      items: items.map((item) => ({
+        name: item.product?.name ?? `Product #${item.product_id}`,
+        quantity: item.quantity,
+        unitAmountVnd: Number(item.price),
+      })),
+      shippingAmountVnd: Number(deliveryMethod.price),
+    });
 
     this.pendingPaypal.set(paypalOrderId, {
       userId,
