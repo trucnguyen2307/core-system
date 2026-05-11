@@ -45,6 +45,7 @@ export class ProductCategoryComponent implements OnInit {
   appliedMaxPrice = signal<number | null>(null);
   viewMode = signal<'grid' | 'list'>('grid');
   currentSearch = signal<string | null>(null);
+  searchInput = signal<string>('');
 
   private productService = inject(ClientProductService);
   private categoriesSevice = inject(ClientCategoryService);
@@ -73,17 +74,11 @@ export class ProductCategoryComponent implements OnInit {
     const searchKeyword = this.currentSearch();
 
     if (selectedCategory) {
-      return [
-        { label: 'Shop', link: '/product-category' },
-        { label: selectedCategory.name },
-      ];
+      return [{ label: 'Shop', link: '/product-category' }, { label: selectedCategory.name }];
     }
 
     if (searchKeyword) {
-      return [
-        { label: 'Shop', link: '/product-category' },
-        { label: `Search: ${searchKeyword}` },
-      ];
+      return [{ label: 'Shop', link: '/product-category' }, { label: `Search: ${searchKeyword}` }];
     }
 
     return [{ label: 'Shop' }];
@@ -106,6 +101,7 @@ export class ProductCategoryComponent implements OnInit {
       const keyword = params['search'] ? String(params['search']).trim() : null;
       this.currentCategoryId.set(categoryId);
       this.currentSearch.set(keyword || null);
+      this.searchInput.set(keyword || '');
       this.loadProducts(1);
     });
   }
@@ -124,6 +120,18 @@ export class ProductCategoryComponent implements OnInit {
   onSortChange(event: Event) {
     const selectElement = event.target as HTMLSelectElement;
     this.currentSort.set(selectElement.value);
+    this.loadProducts(1);
+  }
+
+  searchProducts() {
+    const keyword = this.searchInput().trim();
+    this.currentSearch.set(keyword || null);
+    this.loadProducts(1);
+  }
+
+  clearSearch() {
+    this.searchInput.set('');
+    this.currentSearch.set(null);
     this.loadProducts(1);
   }
 
@@ -150,7 +158,7 @@ export class ProductCategoryComponent implements OnInit {
 
     let params: any = {
       page: page,
-      limit: 10,
+      limit: 9,
     };
 
     const sortValue = this.currentSort();
