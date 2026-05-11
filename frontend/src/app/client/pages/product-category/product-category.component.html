@@ -63,7 +63,23 @@
         <div class="col-md-10">
           <div class="sidebar-layout">
             <div class="item-fltr">
-              <div class="short-by">Showing products</div>
+              <div class="product-search-bar">
+                <i class="fa fa-search"></i>
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  [(ngModel)]="searchInput"
+                  (keyup.enter)="searchProducts()"
+                />
+                @if (currentSearch()) {
+                  <button type="button" class="search-clear-btn" (click)="clearSearch()" aria-label="Clear search">
+                    &times;
+                  </button>
+                }
+                <button type="button" class="search-submit-btn" (click)="searchProducts()">
+                  Search
+                </button>
+              </div>
 
               <div class="lst-grd">
                 <a
