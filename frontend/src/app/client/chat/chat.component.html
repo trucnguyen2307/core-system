@@ -1,104 +1,190 @@
 <div class="chat-wrapper">
-  <!-- Launcher: Hidden when isOpen is true -->
-  <button class="chat-launcher" *ngIf="!isOpen()" (click)="toggleChat()">
-    <ng-icon name="heroChatBubbleLeftRight"></ng-icon>
-  </button>
+  @if (!isOpen()) {
+    <button class="chat-launcher" (click)="toggleChat()">
+      <ng-icon name="heroChatBubbleLeftRight"></ng-icon>
+    </button>
+  }
 
-  <div class="chat-popup" *ngIf="isOpen()">
-    <header class="popup-header">
-      <div class="header-content">
-        <button *ngIf="currentRoom() && isLoggedIn()" (click)="backToList()" class="back-btn">
-          <ng-icon name="heroArrowLeft"></ng-icon>
-        </button>
-        <div class="header-info">
-          <h3 class="header-title">
-            <ng-container *ngIf="!currentRoom()">Inbox</ng-container>
-            <ng-container *ngIf="currentRoom()">
-              {{ currentRoom().type === 'GENERAL' ? 'Customer Support' : currentRoom().orderCode }}
-            </ng-container>
-          </h3>
-          <div class="status-badge" *ngIf="isLoggedIn() && !currentRoom()">
-            <span class="status-dot"></span>
-            <span>Online</span>
-          </div>
-        </div>
-      </div>
-      <button class="close-btn" (click)="toggleChat()">
-        <ng-icon name="heroXMark"></ng-icon>
-      </button>
-    </header>
-
-    <main class="popup-body">
-      <!-- Logic Login -->
-      <ng-container *ngIf="!isLoggedIn()">
-        <div class="empty-state">
-          <div class="icon-box">
-            <ng-icon name="heroLockClosed"></ng-icon>
-          </div>
-          <p class="state-text">Please login to start chat</p>
-          <button class="btn-primary" (click)="toggleChat()">Close</button>
-        </div>
-      </ng-container>
-
-      <ng-container *ngIf="isLoggedIn()">
-        <!-- List Rooms View -->
-        <ng-container *ngIf="!currentRoom()">
-          <div *ngIf="isLoadingRooms()" class="loading-area">
-            <div *ngFor="let i of [1, 2, 3, 4]" class="skeleton-bar"></div>
-          </div>
-
-          <div class="room-list" *ngIf="!isLoadingRooms()">
-            <div *ngFor="let room of rooms()" class="room-card" (click)="selectRoom(room)">
-              <div class="room-avatar">
-                <ng-icon
-                  [name]="room.type === 'GENERAL' ? 'heroUserGroup' : 'heroShoppingBag'"
-                ></ng-icon>
-              </div>
-              <div class="room-info">
-                <div class="room-top">
-                  <span class="room-name">
-                    {{ room.type === 'GENERAL' ? 'Customer Support' : room.orderCode }}
-                  </span>
-                  <span class="room-time">{{ room.createdAt | date: 'dd/MM/yyyy' }}</span>
-                </div>
-                <p class="room-msg">
-                  {{ room.lastMessage?.content || 'Start a new conversation' }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </ng-container>
-
-        <!-- Chat View -->
-        <ng-container *ngIf="currentRoom()">
-          <div class="messages-viewport" #scrollMe (scroll)="onScroll()">
-            <div
-              *ngFor="let msg of messages()"
-              class="message-row"
-              [class.row-customer]="msg.senderRole === 'customer'"
-              [class.row-staff]="msg.senderRole !== 'customer'"
+  @if (isOpen()) {
+    <div class="chat-popup">
+      <header class="popup-header">
+        <div class="header-content">
+          @if ((currentRoom() || showOrderSelection()) && isLoggedIn()) {
+            <button
+              (click)="showOrderSelection() ? showOrderSelection.set(false) : backToList()"
+              class="back-btn"
             >
-              <div class="bubble">
-                <p class="content">{{ msg.content }}</p>
-                <span class="time">{{ msg.createdAt | date: 'HH:mm' }}</span>
+              <ng-icon name="heroArrowLeft"></ng-icon>
+            </button>
+          }
+          <div class="header-info">
+            <h3 class="header-title">
+              @if (showOrderSelection()) {
+                Select Order
+              } @else if (!currentRoom()) {
+                Inbox
+              } @else {
+                {{
+                  currentRoom().type === 'GENERAL'
+                    ? 'Support'
+                    : '#' + (currentRoom().order?.order_code || 'Order')
+                }}
+              }
+            </h3>
+            @if (isLoggedIn() && !currentRoom()) {
+              <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Online</span>
               </div>
-            </div>
+            }
           </div>
+        </div>
+        <div class="header-actions">
+          <button class="close-btn" (click)="toggleChat()">
+            <ng-icon name="heroXMark"></ng-icon>
+          </button>
+        </div>
+      </header>
 
-          <footer class="input-area">
-            <div class="input-group">
-              <input
-                [(ngModel)]="messageContent"
-                (keyup.enter)="send()"
-                placeholder="Type your message..."
-              />
-              <button class="btn-send" (click)="send()" [disabled]="!messageContent.trim()">
-                <ng-icon name="heroPaperAirplane"></ng-icon>
-              </button>
+      <main class="popup-body">
+        @if (!isLoggedIn()) {
+          <div class="empty-state">
+            <div class="icon-box"><ng-icon name="heroLockClosed"></ng-icon></div>
+            <p class="state-text">Please login to start chat</p>
+            <button class="btn-primary" (click)="toggleChat()">Close</button>
+          </div>
+        } @else {
+          @if (showOrderSelection()) {
+            <div class="selection-list">
+              @if (isLoadingOrders()) {
+                <div class="loading-area">
+                  @for (i of [1, 2, 3]; track i) {
+                    <div class="skeleton-bar"></div>
+                  }
+                </div>
+              } @else {
+                @for (order of userOrders(); track order.id) {
+                  <div class="selection-item" (click)="openOrderChat(order.id)">
+                    <div class="item-icon"><ng-icon name="heroShoppingBag"></ng-icon></div>
+                    <div class="item-details">
+                      <span class="item-code">#{{ order.order_code }}</span>
+                      <span class="item-date">{{ order.createdAt | date: 'dd/MM/yyyy' }}</span>
+                    </div>
+                    <ng-icon name="heroChevronRight" class="chevron"></ng-icon>
+                  </div>
+                } @empty {
+                  <div class="empty-state">No orders available</div>
+                }
+              }
             </div>
-          </footer>
-        </ng-container>
-      </ng-container>
-    </main>
-  </div>
+          } @else if (!currentRoom()) {
+            <div class="room-container">
+              @if (isLoadingRooms()) {
+                <div class="loading-area">
+                  @for (i of [1, 2, 3, 4]; track i) {
+                    <div class="skeleton-bar"></div>
+                  }
+                </div>
+              } @else {
+                <div class="room-list">
+                  @for (room of rooms(); track room.id) {
+                    <div class="room-card" (click)="selectRoom(room)">
+                      <div class="room-avatar" [class.is-order]="room.type === 'ORDER'">
+                        <ng-icon
+                          [name]="room.type === 'GENERAL' ? 'heroUserGroup' : 'heroShoppingBag'"
+                        ></ng-icon>
+                      </div>
+                      <div class="room-info">
+                        <div class="room-top">
+                          <span class="room-name">{{
+                            room.type === 'GENERAL'
+                              ? 'Support'
+                              : '#' + (room.order?.order_code || 'Order')
+                          }}</span>
+                          <span class="room-time">{{ room.createdAt | date: 'dd/MM' }}</span>
+                        </div>
+                        <p class="room-msg">
+                          {{ room.lastMessage?.content || 'Start a conversation' }}
+                        </p>
+                      </div>
+                    </div>
+                  }
+                </div>
+                <button class="fab-add" (click)="openOrderSelection()" title="New Order Chat">
+                  <ng-icon name="heroPlus"></ng-icon>
+                </button>
+              }
+            </div>
+          } @else {
+            @if (currentRoom().type === 'ORDER' && currentRoom().order) {
+              <div class="order-context-card">
+                <div class="order-main-info">
+                  <div class="order-status-group">
+                    <span class="status-label">Status</span>
+                    <span
+                      class="status-pill"
+                      [ngClass]="getStatusClass(currentRoom().order.status)"
+                    >
+                      {{ currentRoom().order.status }}
+                    </span>
+                  </div>
+                  <div class="order-price-group">
+                    <span class="status-label">Total</span>
+                    <span
+                      class="status-pill order-total"
+                      [ngClass]="getStatusClass(currentRoom().order.status)"
+                      >{{ currentRoom().order.total_amount | number }}đ</span
+                    >
+                  </div>
+                </div>
+
+                <div class="order-items-scroll">
+                  @for (item of currentRoom().order?.order_items; track item.id) {
+                    <div class="mini-product">
+                      <div class="mini-img-box">
+                        <img [src]="item.product?.image_url" class="mini-img" />
+                      </div>
+
+                      <div class="mini-info">
+                        <span class="mini-name">{{ item.product?.name || 'Product' }}</span>
+                        <span class="mini-qty">x{{ item.quantity }}</span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+            <div class="messages-viewport" #scrollMe (scroll)="onScroll()">
+              @for (msg of messages(); track msg.id) {
+                <div
+                  class="message-row"
+                  [class.row-customer]="msg.senderRole === 'customer'"
+                  [class.row-staff]="msg.senderRole !== 'customer'"
+                >
+                  <div class="bubble">
+                    <p class="content">{{ msg.content }}</p>
+                    <span class="time">{{ msg.createdAt | date: 'HH:mm' }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <footer class="input-area">
+              <div class="input-group">
+                <input
+                  [ngModel]="messageContent()"
+                  (ngModelChange)="messageContent.set($event)"
+                  (keyup.enter)="send()"
+                  placeholder="Type a message..."
+                />
+                <button class="btn-send" (click)="send()" [disabled]="!messageContent().trim()">
+                  <ng-icon name="heroPaperAirplane"></ng-icon>
+                </button>
+              </div>
+            </footer>
+          }
+        }
+      </main>
+    </div>
+  }
 </div>

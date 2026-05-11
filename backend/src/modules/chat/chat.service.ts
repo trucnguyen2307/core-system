@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Brackets } from 'typeorm';
+import { Repository, Brackets, IsNull } from 'typeorm';
 
 import { ChatRoom } from './entities/chat-room.entity';
 import { ChatMessage } from './entities/chat-message.entity';
@@ -17,6 +17,14 @@ import { SocketService } from 'src/modules/socket/socket.service';
 import { SocketEvents } from 'src/modules/socket/socket.type';
 
 const MESSAGE_LIMIT = 20;
+
+const ROOM_RELATIONS = [
+  'customer',
+  'order',
+  'order.order_items',
+  'order.order_items.product',
+  'assignedStaff',
+];
 
 @Injectable()
 export class ChatService {
@@ -111,7 +119,7 @@ export class ChatService {
       if (isNewClaim) {
         const roomWithInfo = await manager.findOne(ChatRoom, {
           where: { id: roomId },
-          relations: ['customer', 'order', 'assignedStaff'],
+          relations: ROOM_RELATIONS,
         });
 
         this.socketService.emitToModule(
@@ -172,7 +180,11 @@ export class ChatService {
   ): Promise<void> {
     const payload = this.serializeMessage(message);
 
-    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+    const room = await this.roomRepo.findOne({
+      where: { id: roomId },
+      relations: ROOM_RELATIONS,
+    });
+
     if (!room) return;
 
     this.socketService.emitToUser(
@@ -206,7 +218,7 @@ export class ChatService {
     return this.roomRepo.manager.transaction(async (manager) => {
       const room = await manager.findOne(ChatRoom, {
         where: { id: roomId },
-        relations: ['customer', 'order', 'assignedStaff'],
+        relations: ROOM_RELATIONS,
         lock: { mode: 'pessimistic_write' },
       });
 
@@ -274,45 +286,73 @@ export class ChatService {
     };
 
     if (payload.type === 'ORDER') {
+      if (!payload.orderId) {
+        throw new BadRequestException('Order ID is required');
+      }
       where.orderId = payload.orderId;
+    } else {
+      where.orderId = IsNull();
     }
 
     let room = await this.roomRepo.findOne({
       where,
-      relations: ['customer', 'order', 'assignedStaff'],
+      relations: ROOM_RELATIONS,
     });
 
     if (room) {
-      room.status = ChatRoomStatus.ONLINE;
-      room = await this.roomRepo.save(room);
+      if (!room.blocked) {
+        room.status = ChatRoomStatus.ONLINE;
+        const updatedRoom = await this.roomRepo.save(room);
 
-      this.broadcastRoomUpdate(room, SocketEvents.CHAT_ROOM_UPDATED);
+        const fullRoom = await this.roomRepo.findOne({
+          where: { id: updatedRoom.id },
+          relations: ROOM_RELATIONS,
+        });
+
+        this.broadcastRoomUpdate(fullRoom, SocketEvents.CHAT_ROOM_UPDATED);
+
+        return fullRoom;
+      }
 
       return room;
     }
 
-    const created = this.roomRepo.create({
-      customerId: payload.customerId,
-      type: payload.type,
-      orderId: payload.orderId || null,
-      status: ChatRoomStatus.ONLINE,
-      blocked: false,
-    });
+    try {
+      const created = this.roomRepo.create({
+        customerId: payload.customerId,
+        type: payload.type,
+        orderId: payload.orderId || null,
+        status: ChatRoomStatus.ONLINE,
+        blocked: false,
+      });
 
-    const saved = await this.roomRepo.save(created);
+      const saved = await this.roomRepo.save(created);
 
-    const roomWithRelations = await this.roomRepo.findOne({
-      where: { id: saved.id },
-      relations: ['customer', 'order', 'assignedStaff'],
-    });
+      const roomWithRelations = await this.roomRepo.findOne({
+        where: { id: saved.id },
+        relations: ROOM_RELATIONS,
+      });
 
-    this.socketService.emitToModule(
-      'adminchat',
-      SocketEvents.CHAT_ROOM_NEW,
-      this.serializeRoom(roomWithRelations),
-    );
+      this.socketService.emitToModule(
+        'adminchat',
+        SocketEvents.CHAT_ROOM_NEW,
+        this.serializeRoom(roomWithRelations),
+      );
 
-    return roomWithRelations;
+      return roomWithRelations;
+    } catch (error) {
+      if (
+        error.code === 'ER_DUP_ENTRY' ||
+        error.errno === 1062 ||
+        error.code === '23505'
+      ) {
+        return await this.roomRepo.findOne({
+          where,
+          relations: ROOM_RELATIONS,
+        });
+      }
+      throw error;
+    }
   }
 
   /**
@@ -367,7 +407,7 @@ export class ChatService {
   ): Promise<ChatRoom> {
     const room = await this.roomRepo.findOne({
       where: { id: roomId },
-      relations: ['customer', 'order', 'assignedStaff'],
+      relations: ROOM_RELATIONS,
     });
 
     if (!room) {
@@ -380,7 +420,7 @@ export class ChatService {
 
     const fullRoom = await this.roomRepo.findOne({
       where: { id: roomId },
-      relations: ['customer', 'order', 'assignedStaff'],
+      relations: ROOM_RELATIONS,
     });
 
     this.broadcastRoomUpdate(fullRoom, SocketEvents.CHAT_ROOM_UPDATED);
@@ -432,7 +472,7 @@ export class ChatService {
   async blockRoom(roomId: string, blocked: boolean): Promise<ChatRoom> {
     const room = await this.roomRepo.findOne({
       where: { id: roomId },
-      relations: ['customer', 'order', 'assignedStaff'],
+      relations: ROOM_RELATIONS,
     });
 
     if (!room) {
@@ -454,7 +494,7 @@ export class ChatService {
   async unblockRoom(roomId: string): Promise<ChatRoom> {
     const room = await this.roomRepo.findOne({
       where: { id: roomId },
-      relations: ['customer', 'order', 'assignedStaff'],
+      relations: ROOM_RELATIONS,
     });
 
     if (!room) {
@@ -470,9 +510,6 @@ export class ChatService {
     return saved;
   }
 
-  /**
-   * Fetches chat rooms using filtered and searchable pagination
-   */
   async paginateRooms(
     page = 1,
     limit = 10,
@@ -482,7 +519,10 @@ export class ChatService {
     const query = this.roomRepo
       .createQueryBuilder('room')
       .leftJoinAndSelect('room.customer', 'customer')
-      .leftJoinAndSelect('room.order', 'order')
+      .leftJoinAndSelect('customer.orders', 'customerOrders')
+      .leftJoinAndSelect('room.order', 'roomOrder')
+      .leftJoinAndSelect('roomOrder.order_items', 'orderItems')
+      .leftJoinAndSelect('orderItems.product', 'product')
       .leftJoinAndSelect('room.assignedStaff', 'staff');
 
     if (filters.customerId) {
@@ -520,7 +560,7 @@ export class ChatService {
         new Brackets((qb) => {
           qb.where('customer.fullName ILike :search', {
             search: `%${search}%`,
-          }).orWhere('order.order_code ILike :search', {
+          }).orWhere('roomOrder.order_code ILike :search', {
             search: `%${search}%`,
           });
         }),
@@ -637,6 +677,19 @@ export class ChatService {
                 transaction_code: payment.transaction_code,
                 payment_method_id: payment.payment_method_id,
                 createdAt: payment.createdAt,
+              })) || [],
+            order_items:
+              room.order.order_items?.map((item) => ({
+                id: item.id,
+                quantity: item.quantity,
+                price: item.price,
+                product: item.product
+                  ? {
+                      id: item.product.id,
+                      name: item.product.name,
+                      image_url: item.product.image_url,
+                    }
+                  : null,
               })) || [],
             createdAt: room.order.createdAt,
           }

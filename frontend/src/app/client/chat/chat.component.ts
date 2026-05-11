@@ -1,17 +1,19 @@
 import {
   Component,
   OnInit,
-  OnDestroy,
-  ViewChild,
+  viewChild,
   ElementRef,
   inject,
   signal,
   effect,
+  untracked,
+  DestroyRef,
+  ChangeDetectorRef,
   NgZone,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Subject, takeUntil } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ChatService } from './chat.service';
 import { SocketService } from '@core/socket/socket.service';
 import { SocketEvents } from '@core/socket/socket.type';
@@ -26,64 +28,61 @@ import { AuthService } from '@/auth/auth.service';
   styleUrls: ['./chat.component.css'],
   host: { ngSkipHydration: 'true' },
 })
-export class ChatComponent implements OnInit, OnDestroy {
-  private chatService = inject(ChatService);
-  private socketService = inject(SocketService);
-  private authService = inject(AuthService);
-  private destroy$ = new Subject<void>();
-  private zone = inject(NgZone);
+export class ChatComponent implements OnInit {
+  private readonly chatService = inject(ChatService);
+  private readonly socketService = inject(SocketService);
+  private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly zone = inject(NgZone);
 
-  @ViewChild('scrollMe') private myScrollContainer!: ElementRef;
+  private readonly myScrollContainer = viewChild<ElementRef<HTMLDivElement>>('scrollMe');
 
-  isOpen = signal<boolean>(false);
-  isLoadingRooms = signal<boolean>(false);
-  hasLoadedRooms = signal<boolean>(false);
-  isLoadingMessages = signal<boolean>(false);
+  isOpen = signal(false);
+  isLoadingRooms = signal(false);
+  hasLoadedRooms = signal(false);
+  isLoadingMessages = signal(false);
+  showOrderSelection = signal(false);
+  isLoadingOrders = signal(false);
 
   rooms = signal<any[]>([]);
   messages = signal<any[]>([]);
+  userOrders = signal<any[]>([]);
   currentRoom = signal<any>(null);
-
-  messageContent = '';
-  nextCursor: string | null = null;
-  hasMore = false;
+  messageContent = signal('');
 
   isLoggedIn = this.authService.currentUser;
 
+  private nextCursor: string | null = null;
+  private hasMore = false;
   private shouldAutoScroll = true;
+  private isLoadingOlder = false;
+  private readonly messageSet = new Set<string>();
 
   constructor() {
     effect(() => {
-      const user = this.authService.currentUser();
-      if (user) {
-        this.socketService.connect();
-        this.initSocket();
-      } else {
-        this.resetChat();
-      }
-    });
-
-    effect(() => {
-      if (!this.shouldAutoScroll) return;
-      if (this.messages().length > 0) {
-        setTimeout(() => this.scrollToBottom(), 50);
-      }
+      const user = this.isLoggedIn();
+      untracked(() => {
+        if (user) {
+          this.socketService.connect();
+          this.initSocket();
+        } else {
+          this.resetChat();
+        }
+      });
     });
   }
 
   ngOnInit() {}
 
-  ngOnDestroy() {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
   private resetChat() {
     this.rooms.set([]);
     this.messages.set([]);
     this.currentRoom.set(null);
+    this.showOrderSelection.set(false);
     this.hasLoadedRooms.set(false);
     this.isOpen.set(false);
+    this.messageSet.clear();
     this.socketService.disconnect();
   }
 
@@ -96,15 +95,15 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   loadRooms() {
     this.isLoadingRooms.set(true);
-
     this.chatService
       .getMyRooms({ page: 1, limit: 15 })
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res: any) => {
           this.rooms.set(res?.data || []);
           this.isLoadingRooms.set(false);
           this.hasLoadedRooms.set(true);
+          this.cdr.markForCheck();
         },
         error: () => {
           this.isLoadingRooms.set(false);
@@ -113,35 +112,67 @@ export class ChatComponent implements OnInit, OnDestroy {
       });
   }
 
+  openOrderSelection() {
+    this.showOrderSelection.set(true);
+    this.isLoadingOrders.set(true);
+
+    this.authService
+      .fetchMyOrders()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res: any) => {
+          this.userOrders.set(res?.data || res || []);
+          this.isLoadingOrders.set(false);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.isLoadingOrders.set(false);
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
   selectRoom(room: any) {
     this.currentRoom.set(room);
+    this.showOrderSelection.set(false);
     this.messages.set([]);
+    this.messageSet.clear();
     this.nextCursor = null;
     this.hasMore = false;
+    this.shouldAutoScroll = true;
     this.loadMessages(room.id);
   }
 
   backToList() {
     this.currentRoom.set(null);
+    this.showOrderSelection.set(false);
     this.messages.set([]);
+    this.messageSet.clear();
   }
 
   loadMessages(roomId: string, cursor?: string) {
     this.isLoadingMessages.set(true);
-
     this.chatService
       .getMessages(roomId, cursor)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res: any) => {
           const msgs = res?.data || [];
+          const filtered = msgs.filter(
+            (m: any) => !this.messageSet.has(m.id) && this.messageSet.add(m.id),
+          );
 
-          this.messages.update((prev) => (cursor ? [...msgs, ...prev] : [...msgs]));
+          if (cursor) {
+            this.messages.update((prev) => [...filtered, ...prev]);
+          } else {
+            this.messages.set(filtered);
+            this.queueScrollBottom();
+          }
 
           this.nextCursor = res?.nextCursor || null;
           this.hasMore = !!res?.hasMore;
-
           this.isLoadingMessages.set(false);
+          this.cdr.markForCheck();
         },
         error: () => this.isLoadingMessages.set(false),
       });
@@ -149,110 +180,172 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   send() {
     const room = this.currentRoom();
-    const content = this.messageContent.trim();
+    const content = this.messageContent().trim();
     if (!content || !room) return;
 
-    const tempContent = content;
-    this.messageContent = '';
-
+    this.messageContent.set('');
     this.shouldAutoScroll = true;
 
-    this.chatService
-      .sendMessage(room.id, tempContent)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (res: any) => {
-          const newMsg = res?.data || res;
-          if (newMsg) this.handleNewMessage(newMsg);
-        },
-        error: () => {
-          this.messageContent = tempContent;
-        },
-      });
+    this.chatService.sendMessage(room.id, content).subscribe({
+      next: (res: any) => {
+        const msg = res?.data || res;
+        if (msg) this.handleNewMessage(msg);
+      },
+      error: () => this.messageContent.set(content),
+    });
   }
 
   private initSocket() {
     this.socketService
       .onEvent(SocketEvents.CHAT_MESSAGE)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((msg: any) => {
-        this.shouldAutoScroll = true;
-        this.handleNewMessage(msg);
+        this.zone.runOutsideAngular(() => {
+          this.handleNewMessage(msg);
+          this.zone.run(() => {
+            this.cdr.markForCheck();
+          });
+        });
       });
   }
 
   private handleNewMessage(msg: any) {
+    const roomId = msg.roomId || msg.room;
     const room = this.currentRoom();
 
-    if (room && (msg.roomId === room.id || msg.room === room.id)) {
-      this.messages.update((prev) => {
-        const exists = prev.some((m) => m.id === msg.id);
-        return exists ? prev : [...prev, msg];
-      });
+    if (room && room.id === roomId && !this.messageSet.has(msg.id)) {
+      this.messageSet.add(msg.id);
+      this.messages.update((prev) => [...prev, msg]);
+      if (this.shouldAutoScroll && !this.isLoadingOlder) {
+        this.queueScrollBottom();
+      }
     }
 
-    this.rooms.update((prevRooms) => {
-      return prevRooms.map((r) => {
-        if (r.id === (msg.roomId || msg.room)) {
-          return { ...r, lastMessage: msg, updatedAt: msg.createdAt };
-        }
-        return r;
-      });
+    this.rooms.update((prev) => {
+      const roomIndex = prev.findIndex((r) => r.id === roomId);
+      if (roomIndex === -1) return prev;
+
+      const updatedRooms = [...prev];
+      const updatedRoom = {
+        ...updatedRooms[roomIndex],
+        lastMessage: msg,
+        updatedAt: msg.createdAt,
+      };
+
+      updatedRooms.splice(roomIndex, 1);
+      return [updatedRoom, ...updatedRooms];
     });
   }
 
   onScroll() {
-    const el = this.myScrollContainer?.nativeElement;
-    if (!el) return;
-
-    const isNearTop = el.scrollTop < 80;
-
-    if (!isNearTop || this.isLoadingMessages() || !this.hasMore || !this.currentRoom()) {
+    const el = this.myScrollContainer()?.nativeElement;
+    if (
+      !el ||
+      this.isLoadingOlder ||
+      this.isLoadingMessages() ||
+      !this.hasMore ||
+      !this.currentRoom()
+    )
       return;
-    }
-
-    this.zone.run(() => {
-      this.loadMoreMessages();
-    });
+    if (el.scrollTop <= 50) this.loadMoreMessages();
   }
 
   loadMoreMessages() {
     const room = this.currentRoom();
-    if (!room || !this.nextCursor) return;
+    const el = this.myScrollContainer()?.nativeElement;
+    if (!room || !this.nextCursor || !el || this.isLoadingOlder) return;
 
-    const el = this.myScrollContainer.nativeElement;
     const prevHeight = el.scrollHeight;
-
+    this.isLoadingOlder = true;
     this.shouldAutoScroll = false;
     this.isLoadingMessages.set(true);
 
     this.chatService
       .getMessages(room.id, this.nextCursor)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res: any) => {
           const msgs = res?.data || [];
-
-          this.messages.update((prev) => [...msgs, ...prev]);
-
+          const filtered = msgs.filter(
+            (m: any) => !this.messageSet.has(m.id) && this.messageSet.add(m.id),
+          );
+          this.messages.update((prev) => [...filtered, ...prev]);
           this.nextCursor = res?.nextCursor || null;
           this.hasMore = !!res?.hasMore;
-
           this.isLoadingMessages.set(false);
+          requestAnimationFrame(() => {
+            el.scrollTop = el.scrollHeight - prevHeight;
+            this.isLoadingOlder = false;
+            this.cdr.markForCheck();
+          });
+        },
+        error: () => {
+          this.isLoadingMessages.set(false);
+          this.isLoadingOlder = false;
+        },
+      });
+  }
 
-          setTimeout(() => {
-            const newHeight = el.scrollHeight;
-            el.scrollTop = newHeight - prevHeight;
+  private queueScrollBottom() {
+    const el = this.myScrollContainer()?.nativeElement;
+    if (!el) return;
+    requestAnimationFrame(() => {
+      el.scrollTop = el.scrollHeight;
+      this.cdr.markForCheck();
+    });
+  }
+
+  openOrderChat(orderId: string) {
+    if (!this.isOpen()) this.isOpen.set(true);
+    this.isLoadingMessages.set(true);
+
+    this.chatService
+      .getOrderRoom(orderId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res: any) => {
+          console.log(res);
+          const roomData = res?.data || res;
+          this.rooms.update((prev) => {
+            const existingRoom = prev.find((r) => r.id === roomData.id);
+            if (existingRoom) {
+              this.selectRoom(existingRoom);
+              return prev;
+            } else {
+              this.selectRoom(roomData);
+              return [roomData, ...prev];
+            }
           });
         },
         error: () => this.isLoadingMessages.set(false),
       });
   }
 
-  private scrollToBottom() {
-    if (!this.myScrollContainer) return;
+  getStatusClass(status: string): string {
+    switch (status) {
+      case 'PENDING':
+        return 'status-pending';
 
-    const el = this.myScrollContainer.nativeElement;
-    el.scrollTo({ top: el.scrollHeight });
+      case 'PROCESSING':
+        return 'status-processing';
+
+      case 'SHIPPED':
+        return 'status-shipped';
+
+      case 'DELIVERED':
+        return 'status-delivered';
+
+      case 'COMPLETED':
+        return 'status-completed';
+
+      case 'ASSIGNED':
+        return 'status-assigned';
+
+      case 'CANCELLED':
+        return 'status-cancelled';
+
+      default:
+        return '';
+    }
   }
 }
