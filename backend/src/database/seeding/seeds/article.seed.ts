@@ -15,7 +15,7 @@ export class ArticleSeed {
     const count = await this.articleRepository.count();
     if (count > 0) return;
 
-    const articleImage = (fileName: string) => `uploads/articles/${fileName}`;
+    const articleImage = (fileName: string) => `assets/articles/${fileName}`;
 
     const articles: Partial<Article>[] = [
       {

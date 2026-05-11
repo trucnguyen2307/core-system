@@ -151,7 +151,10 @@
                             <div class="review-images">
                               @for (image of thread.customer.images; track image) {
                                 <a [href]="image" target="_blank" rel="noopener">
-                                  <img [src]="image" alt="Customer feedback image">
+                                  <img
+                                    [src]="image"
+                                    alt="Customer feedback image"
+                                    (error)="removeMissingReviewImage(thread.customer.id, image)">
                                 </a>
                               }
                             </div>
