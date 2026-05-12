@@ -16,11 +16,7 @@ import { Order } from 'src/modules/admin/orders/orders.entity';
 import { Staff } from 'src/modules/admin/staffs/staffs.entity';
 
 @Entity('chat_rooms')
-@Index(['customerId', 'type'], {
-  unique: true,
-  where: "order_id IS NULL AND type = 'GENERAL'",
-})
-@Index(['orderId'], { unique: true, where: 'order_id IS NOT NULL' })
+@Index(['customerId', 'type', 'orderId'], { unique: true })
 export class ChatRoom {
   @PrimaryGeneratedColumn('uuid')
   id: string;

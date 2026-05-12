@@ -29,7 +29,6 @@ export class ChatService extends BaseService {
    * Get or create order support room
    */
   getOrderRoom(orderId: string): Observable<any> {
-    // Gọi GET /chat/order-room?orderId=...
     return this.getMany<any>(`${this.endpoint}/order-room`, { orderId });
   }
 
