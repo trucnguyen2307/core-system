@@ -2,8 +2,8 @@
 
 <div class="wishlist-sidebar" [class.open]="isOpen">
   <div class="ws-header">
-    <h4>Yêu thích ({{ wishlistCount() }})</h4>
-    <i class="lnr lnr-cross" (click)="closeSidebar()" title="Đóng"></i>
+    <h4>Wishlist ({{ wishlistCount() }})</h4>
+    <i class="lnr lnr-cross" (click)="closeSidebar()" title="Close"></i>
   </div>
 
   <div class="ws-body">
@@ -17,7 +17,14 @@
             (keydown.enter)="goToProduct(item.id)"
           >
             <div class="ws-img">
-              <img [src]="item.image_url || 'assets/images/noimage.png'" alt="{{ item.name }}" onerror="this.onerror=null;this.src='assets/images/noimage.png'" />
+              <img
+                [src]="item.image_url"
+                alt="{{ item.name }}"
+                onerror="
+                  this.onerror = null;
+                  this.src = 'assets/images/noimage.png';
+                "
+              />
             </div>
             <div class="ws-info">
               <h6>{{ item.name }}</h6>
@@ -27,7 +34,7 @@
               href="javascript:void(0);"
               class="ws-remove"
               (click)="removeFromWishlist(item, $event)"
-              title="Xóa"
+              title="Remove"
             >
               <i class="lnr lnr-trash"></i>
             </a>
@@ -37,10 +44,8 @@
     } @else {
       <div class="ws-empty">
         <i class="lnr lnr-heart"></i>
-        <p>Danh sách yêu thích của bạn đang trống.</p>
-        <a href="javascript:void(0);" class="btn" (click)="closeSidebar()">
-          TIẾP TỤC MUA SẮM
-        </a>
+        <p>Your wishlist is empty.</p>
+        <a href="javascript:void(0);" class="btn" (click)="closeSidebar()"> CONTINUE SHOPPING </a>
       </div>
     }
   </div>
