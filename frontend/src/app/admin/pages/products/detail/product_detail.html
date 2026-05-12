@@ -66,7 +66,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           @for (image of existingProductImages(); track image.id) {
             <div class="group relative aspect-square overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
-              <img [src]="image.image_url" [alt]="'Product image ' + image.id" class="h-full w-full object-cover" />
+              <img [src]="image.image_url || 'assets/images/noimage.png'" [alt]="'Product image ' + image.id" class="h-full w-full object-cover" onerror="this.onerror=null;this.src='assets/images/noimage.png'" />
               <button
                 type="button"
                 (click)="removeExistingImage(image)"

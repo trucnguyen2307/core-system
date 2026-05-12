@@ -81,7 +81,7 @@ export class Dashboard implements OnInit, OnDestroy {
   stats = signal<DashboardStats | null>(null);
 
   readonly vnd = (val: number) =>
-    new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(val ?? 0));
+    `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(val ?? 0))} $`;
   loading = signal(true);
 
   currentTime = signal(new Date());

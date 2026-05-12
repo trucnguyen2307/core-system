@@ -68,9 +68,9 @@ export class CheckoutService {
       items: items.map((item) => ({
         name: item.product?.name ?? `Product #${item.product_id}`,
         quantity: item.quantity,
-        unitAmountVnd: Number(item.price),
+        unitAmount: Number(item.price),
       })),
-      shippingAmountVnd: Number(deliveryMethod.price),
+      shippingAmount: Number(deliveryMethod.price),
     });
 
     this.pendingPaypal.set(paypalOrderId, {

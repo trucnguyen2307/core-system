@@ -27,8 +27,8 @@ export class ProductList {
 
   readonly exporting = signal(false);
 
-  readonly vnd = (val: number) =>
-    new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(val));
+  readonly usd = (val: number) =>
+    `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(val ?? 0))} $`;
 
   readonly productColumns: TableColumn<Product>[] = [
     {
@@ -61,7 +61,7 @@ export class ProductList {
       label: 'Price',
       type: 'text',
       align: 'left',
-      value: (row) => this.vnd(row.price),
+      value: (row) => this.usd(row.price),
     },
     {
       key: 'stock',

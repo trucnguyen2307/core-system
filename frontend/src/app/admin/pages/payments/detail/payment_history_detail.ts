@@ -83,6 +83,9 @@ export class PaymentDetailComponent {
     status: ['', Validators.required],
   });
 
+  private readonly usd = (val: number | string) =>
+    `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(val ?? 0))} $`;
+
   constructor() {
     const id = this.route.snapshot.params['id'];
 
@@ -102,10 +105,7 @@ export class PaymentDetailComponent {
         this.form.patchValue({
           order_code: data.order?.order_code || '—',
           payment_method: data.payment_method?.name || '—',
-          amount: Number(data.amount).toLocaleString('vi-VN', {
-            style: 'currency',
-            currency: 'VND',
-          }),
+          amount: this.usd(data.amount),
           transaction_code: data.transaction_code || '—',
           createdAt: new Date(data.createdAt).toLocaleDateString('vi-VN'),
           status: data.status,

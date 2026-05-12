@@ -13,6 +13,7 @@
             [src]="mainImage()"
             [alt]="product.name"
             class="img-fluid quickview-main-image"
+            onerror="this.onerror=null;this.src='assets/images/noimage.png'"
           />
 
           @if (galleryImages().length > 1) {
@@ -24,7 +25,7 @@
                   [class.active]="mainImage() === image"
                   (click)="changeMainImage(image)"
                 >
-                  <img [src]="image" [alt]="product.name" />
+                  <img [src]="image" [alt]="product.name" onerror="this.onerror=null;this.src='assets/images/noimage.png'" />
                 </button>
               }
             </div>
@@ -43,7 +44,7 @@
               {{ product.name }}
             </a>
           </h3>
-          <h4 class="price mb-4">{{ product.price || 0 | number: '1.0-0' }} đ</h4>
+          <h4 class="price mb-4">{{ product.price || 0 | number: '1.0-2' }} $</h4>
           <p>{{ product.description }}</p>
 
           <div class="quickview-actions">

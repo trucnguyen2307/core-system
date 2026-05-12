@@ -20,6 +20,7 @@ import { ArticlesController } from 'src/modules/admin/articles/article.controlle
 import { ProductImagesController } from 'src/modules/admin/product-images/product-images.controller';
 import { PaymentRefundsController } from 'src/modules/admin/payment-refunds/payment-refund.controller';
 import { PaymentMethodController } from 'src/modules/admin/payment-methods/payment-methods.controller';
+import { LibraryController } from 'src/modules/admin/library/library.controller';
 import { AdminChatController } from 'src/modules/chat/admin-chat.controller';
 
 const PERMISSIONS_METADATA_KEY = 'permissions';
@@ -56,6 +57,7 @@ export class PermissionSeed {
       ProductImagesController,
       PaymentRefundsController,
       PaymentMethodController,
+      LibraryController,
       AdminChatController,
     ];
 
@@ -92,6 +94,7 @@ export class PermissionSeed {
       ARTICLE: 'Article',
       PRODUCT_IMAGE: 'Product Image',
       PAYMENT_REFUND: 'Payment Refund',
+      LIBRARY: 'Library',
     };
 
     const permissionsToInsert: Partial<Permission>[] = [];

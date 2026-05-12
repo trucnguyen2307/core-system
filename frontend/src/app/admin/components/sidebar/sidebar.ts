@@ -151,7 +151,7 @@ export class SidebarComponent {
    */
   menuItems = computed(() => {
     const userModules = this.authService.userModules() || [];
-    const publicModules = ['dashboard', 'library'];
+    const publicModules = ['dashboard'];
 
     const hasPermission = (moduleName: string) =>
       publicModules.includes(moduleName) || userModules.includes(moduleName);

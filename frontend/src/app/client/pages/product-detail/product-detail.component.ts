@@ -72,7 +72,7 @@ export class ProductDetailComponent implements OnInit {
           const uniqueGalleryImages = Array.from(new Set(galleryImages));
 
           this.galleryImages.set(uniqueGalleryImages);
-          this.mainImage.set(uniqueGalleryImages[0] || '/images/no-image.jpg');
+          this.mainImage.set(uniqueGalleryImages[0] || 'assets/images/noimage.png');
           this.breadcrumbData.set(this.createBreadcrumbData(productData));
           this.loadReviews(productData.id);
           this.loadRelatedProducts(productData);

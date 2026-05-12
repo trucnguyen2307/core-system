@@ -46,7 +46,7 @@
           <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">
             Refund Amount
           </p>
-          <p class="font-bold text-emerald-600">{{ refund()?.amount | number: '1.0-0' }} ₫</p>
+          <p class="font-bold text-emerald-600">{{ refund()?.amount | number: '1.0-2' }} $</p>
         </div>
         <div>
           <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">
@@ -110,8 +110,9 @@
           <div class="flex items-center gap-4">
             @if (or.orderItem?.product?.image_url) {
               <img
-                [src]="or.orderItem!.product.image_url"
+                [src]="or.orderItem!.product.image_url || 'assets/images/noimage.png'"
                 class="h-14 w-14 rounded-xl border border-gray-100 object-cover shrink-0"
+                onerror="this.onerror=null;this.src='assets/images/noimage.png'"
               />
             }
             <div class="flex-1 min-w-0">
@@ -129,7 +130,7 @@
             <div class="text-right shrink-0">
               <p class="text-xs text-gray-400">Refund req.</p>
               <p class="text-sm font-bold text-gray-800">
-                {{ or.refund_amount | number: '1.0-0' }} ₫
+                {{ or.refund_amount | number: '1.0-2' }} $
               </p>
             </div>
           </div>

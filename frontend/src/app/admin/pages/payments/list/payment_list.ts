@@ -24,6 +24,9 @@ export class PaymentComponent {
 
   @ViewChild(TableListComponent) private table?: TableListComponent<Payment>;
 
+  private readonly usd = (val: number | string) =>
+    `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(val ?? 0))} $`;
+
   readonly statusOptions = Object.values(PaymentStatus);
 
   readonly filters = signal<TableFilterOption[]>([
@@ -75,11 +78,7 @@ export class PaymentComponent {
       label: 'Amount',
       type: 'text',
       align: 'center',
-      value: (row) =>
-        Number(row.amount).toLocaleString('vi-VN', {
-          style: 'currency',
-          currency: 'VND',
-        }),
+      value: (row) => this.usd(row.amount),
     },
     {
       key: 'transaction_code',

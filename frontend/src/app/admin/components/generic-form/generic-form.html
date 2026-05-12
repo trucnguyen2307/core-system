@@ -197,7 +197,7 @@
               [class.border-gray-300]="previewUrl()"
             >
               @if (previewUrl()) {
-                <img [src]="previewUrl()" class="w-full h-full object-cover" />
+                <img [src]="previewUrl()" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='assets/images/noimage.png'" />
 
                 <div
                   class="absolute inset-0 rounded-xl bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3"
