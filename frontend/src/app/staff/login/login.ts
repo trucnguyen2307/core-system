@@ -14,18 +14,14 @@ export class StaffLogin {
   private cdr = inject(ChangeDetectorRef);
   private authService = inject(AuthService);
 
-  // UI States
   isSignup = false;
   loading = false;
   showPassword = false;
   error = '';
 
-  // Form Data
   email = '';
   password = '';
   confirmPassword = '';
-
-  // ================= UI METHODS =================
 
   togglePassword() {
     this.showPassword = !this.showPassword;
@@ -42,8 +38,6 @@ export class StaffLogin {
     this.password = '';
     this.confirmPassword = '';
   }
-
-  // ================= CORE LOGIC =================
 
   login() {
     if (!this.validateLogin()) return;
@@ -69,25 +63,24 @@ export class StaffLogin {
       .subscribe({
         next: () => {},
         error: (err) => {
-          this.error = err?.error?.message || 'Sai email hoặc mật khẩu';
+          this.error = err?.error?.message || 'Invalid email or password';
         },
       });
   }
 
-  // ================= HELPERS =================
   private validateLogin(): boolean {
     if (!this.email || !this.password) {
-      this.error = 'Vui lòng nhập đầy đủ email và mật khẩu';
+      this.error = 'Please enter both email and password';
       return false;
     }
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     if (!emailPattern.test(this.email)) {
-      this.error = 'Email không đúng định dạng';
+      this.error = 'Invalid email format';
       return false;
     }
 
     if (this.password.length < 6) {
-      this.error = 'Mật khẩu phải có ít nhất 6 ký tự';
+      this.error = 'Password must be at least 6 characters long';
       return false;
     }
 
