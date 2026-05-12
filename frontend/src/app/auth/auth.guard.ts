@@ -19,3 +19,17 @@ export const authGuard: CanActivateFn = (route, state) => {
     }),
   );
 };
+
+export const adminModuleGuard: CanActivateFn = (route) => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+  const moduleName = route.data?.['module'] as string | undefined;
+
+  if (!moduleName) return true;
+
+  const modules = authService.userModules();
+  if (modules.includes(moduleName)) return true;
+
+  router.navigate(['/admin/dashboard']);
+  return false;
+};

@@ -49,7 +49,7 @@ export class DeliveryMethodDetail {
     },
     {
       key: 'price',
-      label: 'Shipping Price',
+      label: 'Shipping Price (USD)',
       type: 'number',
       required: true,
       placeholder: 'Enter shipping cost',

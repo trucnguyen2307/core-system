@@ -24,6 +24,9 @@ export class DeliveryMethodList {
 
   @ViewChild(TableListComponent) private table?: TableListComponent<DeliveryMethod>;
 
+  private readonly usd = (val: number | string) =>
+    `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(val ?? 0))} $`;
+
   fetchData = (params: any): Observable<PaginatedResponse<DeliveryMethod>> =>
     this.deliveryMethodService.paginate(params);
 
@@ -55,10 +58,7 @@ export class DeliveryMethodList {
       value: (row: DeliveryMethod) => {
         const price = Number(row.price ?? 0);
 
-        return new Intl.NumberFormat('vi-VN', {
-          style: 'currency',
-          currency: 'VND',
-        }).format(price);
+        return this.usd(price);
       },
     },
     {

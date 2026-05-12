@@ -35,6 +35,9 @@ export class OrderRefundList {
 
   @ViewChild(TableListComponent) private table?: TableListComponent<OrderRefund>;
 
+  private readonly usd = (val: number | string) =>
+    `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(val ?? 0))} $`;
+
   fetchData = (params: any): Observable<PaginatedResponse<OrderRefund>> =>
     this.refundService.paginate(params);
 
@@ -62,11 +65,7 @@ export class OrderRefundList {
       label: 'Refund Amount',
       type: 'text',
       align: 'center',
-      value: (row: OrderRefund) =>
-        new Intl.NumberFormat('vi-VN', {
-          style: 'currency',
-          currency: 'VND',
-        }).format(row.refund_amount),
+      value: (row: OrderRefund) => this.usd(row.refund_amount),
     },
     {
       key: 'status',

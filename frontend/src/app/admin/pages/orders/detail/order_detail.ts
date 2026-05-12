@@ -230,13 +230,13 @@ export class OrderDetail implements OnInit, OnDestroy {
     },
     {
       key: 'delivery_price',
-      label: 'Shipping Fee',
+      label: 'Shipping Fee (USD)',
       type: 'number',
       readonly: true,
     },
     {
       key: 'total_amount',
-      label: 'Total Amount',
+      label: 'Total Amount (USD)',
       type: 'number',
       readonly: true,
     },

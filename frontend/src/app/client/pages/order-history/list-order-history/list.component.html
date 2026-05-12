@@ -38,7 +38,7 @@
               </div>
             </td>
             <td class="amount-cell">
-              {{ order.total_amount | currency: 'VND' : 'symbol' : '1.0-0' }}
+              {{ order.total_amount | number: '1.0-2' }} $
             </td>
 
             <!-- Timeline Column -->

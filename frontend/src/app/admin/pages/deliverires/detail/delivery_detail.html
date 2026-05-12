@@ -24,9 +24,10 @@
                 class="w-16 h-16 rounded-xl bg-white border border-gray-100 flex items-center justify-center overflow-hidden"
               >
                 <img
-                  [src]="item.product?.image_url"
+                  [src]="item.product?.image_url || 'assets/images/noimage.png'"
                   class="w-full h-full object-cover"
                   [alt]="item.product?.name"
+                  onerror="this.onerror=null;this.src='assets/images/noimage.png'"
                 />
               </div>
               <div class="flex-1">
@@ -35,7 +36,7 @@
               </div>
               <div class="text-right">
                 <p class="text-sm font-bold text-gray-900">x{{ item.quantity }}</p>
-                <p class="text-xs text-blue-600 font-medium">{{ item.price | currency }}</p>
+                <p class="text-xs text-blue-600 font-medium">{{ item.price | number: '1.0-2' }} $</p>
               </div>
             </div>
           }
@@ -46,8 +47,8 @@
         >
           <span class="text-gray-500 font-medium">Total Payable Amount</span>
           <span class="text-xl font-black text-blue-600">{{
-            deliveryInfo()?.totalAmount | currency
-          }}</span>
+            deliveryInfo()?.totalAmount | number: '1.0-2'
+          }} $</span>
         </div>
       </div>
     </div>

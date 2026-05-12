@@ -17,11 +17,11 @@
             (keydown.enter)="goToProduct(item.id)"
           >
             <div class="ws-img">
-              <img [src]="item.image_url || 'images/item-img-1-1.jpg'" alt="{{ item.name }}" />
+              <img [src]="item.image_url || 'assets/images/noimage.png'" alt="{{ item.name }}" onerror="this.onerror=null;this.src='assets/images/noimage.png'" />
             </div>
             <div class="ws-info">
               <h6>{{ item.name }}</h6>
-              <span class="ws-price">{{ item.price | number: '1.0-0' }} đ</span>
+              <span class="ws-price">{{ item.price | number: '1.0-2' }} $</span>
             </div>
             <a
               href="javascript:void(0);"

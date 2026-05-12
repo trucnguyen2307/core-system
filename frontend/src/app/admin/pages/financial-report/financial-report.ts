@@ -44,7 +44,7 @@ export class FinancialReport implements OnInit {
   ];
 
   readonly vnd = (val: number) =>
-    new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(val ?? 0));
+    `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(val ?? 0))} $`;
 
   readonly paymentStatusConfig: Record<string, { label: string; cls: string }> = {
     SUCCESS:  { label: 'Success',  cls: 'bg-emerald-50 text-emerald-700 border border-emerald-100' },
@@ -132,7 +132,7 @@ export class FinancialReport implements OnInit {
         boxPadding: 5,
         callbacks: {
           label: (ctx) =>
-            ` ${ctx.dataset.label}: ${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(ctx.parsed.y ?? 0)}`,
+            ` ${ctx.dataset.label}: ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(ctx.parsed.y ?? 0)} $`,
         },
       },
     },

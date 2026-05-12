@@ -5,12 +5,12 @@ import * as paypalSdk from '@paypal/checkout-server-sdk';
 export interface PaypalOrderItem {
   name: string;
   quantity: number;
-  unitAmountVnd: number;
+  unitAmount: number;
 }
 
 export interface PaypalOrderPayload {
   items: PaypalOrderItem[];
-  shippingAmountVnd: number;
+  shippingAmount: number;
 }
 
 @Injectable()
@@ -30,15 +30,15 @@ export class PaypalService {
       quantity: String(item.quantity),
       unit_amount: {
         currency_code: 'USD',
-        value: this.formatVndAsUsd(item.unitAmountVnd),
+        value: this.formatUsd(item.unitAmount),
       },
     }));
 
     const itemTotal = payload.items.reduce(
-      (sum, item) => sum + this.toUsdCents(item.unitAmountVnd) * item.quantity,
+      (sum, item) => sum + this.toCents(item.unitAmount) * item.quantity,
       0,
     );
-    const shippingTotal = this.toUsdCents(payload.shippingAmountVnd);
+    const shippingTotal = this.toCents(payload.shippingAmount);
     const total = itemTotal + shippingTotal;
 
     const request = new paypalSdk.orders.OrdersCreateRequest();
@@ -76,13 +76,12 @@ export class PaypalService {
     return response.result.status === 'COMPLETED';
   }
 
-  private formatVndAsUsd(amountVnd: number): string {
-    return this.fromCents(this.toUsdCents(amountVnd));
+  private formatUsd(amount: number): string {
+    return this.fromCents(this.toCents(amount));
   }
 
-  private toUsdCents(amountVnd: number): number {
-    const usd = Number(amountVnd || 0) / 25000;
-    return Math.max(1, Math.round(usd * 100));
+  private toCents(amount: number): number {
+    return Math.max(1, Math.round(Number(amount || 0) * 100));
   }
 
   private fromCents(cents: number): string {

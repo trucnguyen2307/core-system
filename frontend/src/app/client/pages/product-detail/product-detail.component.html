@@ -16,6 +16,7 @@
                   class="img-responsive"
                   [src]="mainImage()"
                   [alt]="product()?.name"
+                  onerror="this.onerror=null;this.src='assets/images/noimage.png'"
                   style="width: 100%; max-height: 500px; object-fit: contain;">
               </div>
 
@@ -27,6 +28,7 @@
                       [class.active]="mainImage() === image"
                       [src]="image"
                       [alt]="product()?.name || 'Product image'"
+                      onerror="this.onerror=null;this.src='assets/images/noimage.png'"
                       style="height: 105px; width: 100%; object-fit: cover;">
                   </div>
                 }
@@ -38,7 +40,7 @@
               <div class="rating-strs">
                 <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-half-o"></i>
               </div>
-              <span class="price">{{ product()?.price | number: '1.0-0' }} <span class="currency-symbol">đ</span></span>
+              <span class="price">{{ product()?.price | number: '1.0-2' }} <span class="currency-symbol">$</span></span>
 
               <ul class="item-owner">
                 <li>Category:<span> <a href="javascript:void(0);">{{ product()?.category_id || 'N/A' }}</a></span></li>

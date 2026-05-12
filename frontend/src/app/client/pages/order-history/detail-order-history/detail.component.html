@@ -220,7 +220,7 @@
                 />
               </div>
               <div class="col col-product">
-                <img [src]="item.product?.image_url" class="item-img" />
+                <img [src]="item.product?.image_url || 'assets/images/noimage.png'" class="item-img" onerror="this.onerror=null;this.src='assets/images/noimage.png'" />
                 <div class="item-info">
                   <p class="item-name">{{ item.product?.name }}</p>
                   <p class="item-code">{{ item.product?.product_code }}</p>
@@ -236,7 +236,7 @@
               </div>
               <div class="col col-qty">x{{ item.quantity }}</div>
               <div class="col col-price">
-                {{ item.price | currency: 'VND' : 'symbol' : '1.0-0' }}
+                {{ item.price | number: '1.0-2' }} $
               </div>
               <div class="col col-actions">
                 <button class="btn feedback-btn" (click)="toggleFeedback(item.id)" title="Feedback">
@@ -431,13 +431,11 @@
       </div>
       <div class="summary-row">
         <span>Shipping Fee</span
-        ><span>{{ order().delivery_price | currency: 'VND' : 'symbol' : '1.0-0' }}</span>
+        ><span>{{ order().delivery_price | number: '1.0-2' }} $</span>
       </div>
       <div class="summary-row total">
         <span>Grand Total</span
-        ><span class="total-amount">{{
-          order().total_amount | currency: 'VND' : 'symbol' : '1.0-0'
-        }}</span>
+        ><span class="total-amount">{{ order().total_amount | number: '1.0-2' }} $</span>
       </div>
     </div>
   }

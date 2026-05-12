@@ -30,6 +30,9 @@ export class OrderList implements OnInit, OnDestroy {
 
   @ViewChild(TableListComponent) private table?: TableListComponent<Order>;
 
+  private readonly usd = (val: number | string) =>
+    `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(val ?? 0))} $`;
+
   // REALTIME
   ngOnInit() {
     this.socketService
@@ -125,22 +128,14 @@ export class OrderList implements OnInit, OnDestroy {
       label: 'Delivery Price',
       type: 'text',
       align: 'center',
-      value: (row: Order) =>
-        new Intl.NumberFormat('vi-VN', {
-          style: 'currency',
-          currency: 'VND',
-        }).format(Number(row.delivery_price ?? 0)),
+      value: (row: Order) => this.usd(row.delivery_price ?? 0),
     },
     {
       key: 'total_amount',
       label: 'Total Amount',
       type: 'text',
       align: 'center',
-      value: (row: Order) =>
-        new Intl.NumberFormat('vi-VN', {
-          style: 'currency',
-          currency: 'VND',
-        }).format(row.total_amount),
+      value: (row: Order) => this.usd(row.total_amount),
     },
     {
       key: 'status',

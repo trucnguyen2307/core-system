@@ -83,7 +83,7 @@ export class ProductDetail implements OnDestroy {
       },
       {
         key: 'price',
-        label: 'Price',
+        label: 'Price (USD)',
         type: 'number',
         required: true,
       },

@@ -1,13 +1,24 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 import { existsSync } from 'fs';
 import { readdir, stat, unlink } from 'fs/promises';
 import { extname, join, relative, resolve } from 'path';
+import { Repository } from 'typeorm';
+import { ProductImage } from '../product-images/entities/product-image.entity';
+import { Product } from '../products/entities/product.entity';
 import { LibraryImage } from './library.types';
 
 @Injectable()
 export class LibraryService {
   private readonly uploadsRoot = resolve(process.cwd(), 'uploads');
   private readonly imageExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
+
+  constructor(
+    @InjectRepository(Product)
+    private readonly productRepo: Repository<Product>,
+    @InjectRepository(ProductImage)
+    private readonly productImageRepo: Repository<ProductImage>,
+  ) {}
 
   async findAll(
     baseUrl: string,
@@ -73,9 +84,11 @@ export class LibraryService {
 
   async remove(filePath: string): Promise<{ deleted: boolean }> {
     const absolutePath = this.resolveUploadPath(filePath);
+    const normalizedPath = this.normalizeStoredUploadPath(filePath);
 
     if (!existsSync(absolutePath)) {
-      throw new NotFoundException('Image not found');
+      await this.removeProductImageReferences(normalizedPath);
+      return { deleted: false };
     }
 
     const fileStat = await stat(absolutePath);
@@ -84,8 +97,41 @@ export class LibraryService {
     }
 
     await unlink(absolutePath);
+    await this.removeProductImageReferences(normalizedPath);
 
     return { deleted: true };
+  }
+
+  private async removeProductImageReferences(imagePath: string): Promise<void> {
+    const variants = this.getPathVariants(imagePath);
+    const pathWithoutLeadingSlash = imagePath.replace(/^\/+/, '');
+    const pathWithoutUploads = pathWithoutLeadingSlash.replace(/^uploads\//, '');
+
+    await this.productRepo
+      .createQueryBuilder()
+      .update(Product)
+      .set({ image_url: null })
+      .where('image_url IN (:...variants)', { variants })
+      .orWhere('image_url LIKE :uploadUrlSuffix', {
+        uploadUrlSuffix: `%/${pathWithoutLeadingSlash}`,
+      })
+      .orWhere('image_url LIKE :assetUrlSuffix', {
+        assetUrlSuffix: `%/${pathWithoutUploads}`,
+      })
+      .execute();
+
+    await this.productImageRepo
+      .createQueryBuilder()
+      .delete()
+      .from(ProductImage)
+      .where('image_url IN (:...variants)', { variants })
+      .orWhere('image_url LIKE :uploadUrlSuffix', {
+        uploadUrlSuffix: `%/${pathWithoutLeadingSlash}`,
+      })
+      .orWhere('image_url LIKE :assetUrlSuffix', {
+        assetUrlSuffix: `%/${pathWithoutUploads}`,
+      })
+      .execute();
   }
 
   private async scanDirectory(directory: string, baseUrl: string): Promise<LibraryImage[]> {
@@ -141,6 +187,31 @@ export class LibraryService {
     }
 
     return absolutePath;
+  }
+
+  private normalizeStoredUploadPath(filePath: string): string {
+    const cleanPath = filePath
+      .replace(/^https?:\/\/[^/]+/i, '')
+      .replace(/^\/+/, '')
+      .replace(/\\/g, '/');
+
+    return cleanPath.startsWith('uploads/') ? cleanPath : `uploads/${cleanPath}`;
+  }
+
+  private getPathVariants(imagePath: string): string[] {
+    const pathWithoutLeadingSlash = imagePath.replace(/^\/+/, '');
+    const pathWithoutUploads = pathWithoutLeadingSlash.replace(/^uploads\//, '');
+
+    return Array.from(
+      new Set([
+        pathWithoutLeadingSlash,
+        `/${pathWithoutLeadingSlash}`,
+        pathWithoutUploads,
+        `/${pathWithoutUploads}`,
+        `http://localhost:3000/${pathWithoutLeadingSlash}`,
+        `https://localhost:3000/${pathWithoutLeadingSlash}`,
+      ]),
+    );
   }
 
   private parsePositiveInteger(

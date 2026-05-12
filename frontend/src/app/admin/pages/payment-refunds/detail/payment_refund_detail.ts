@@ -43,7 +43,7 @@ export class PaymentRefundDetail {
       { key: 'payment_method', label: 'Payment Method', type: 'text', readonly: true },
       {
         key: 'original_amount',
-        label: 'Original Payment Amount (VND)',
+        label: 'Original Payment Amount (USD)',
         type: 'text',
         readonly: true,
       },
@@ -53,7 +53,7 @@ export class PaymentRefundDetail {
         type: 'text',
         readonly: true,
       },
-      { key: 'amount', label: 'Refund Amount (VND)', type: 'text', readonly: true },
+      { key: 'amount', label: 'Refund Amount (USD)', type: 'text', readonly: true },
       {
         key: 'transaction_code',
         label: 'Refund Transaction Code',
@@ -79,8 +79,8 @@ export class PaymentRefundDetail {
     failure_reason: [''],
   });
 
-  readonly vnd = (val: number) =>
-    new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(val));
+  readonly usd = (val: number) =>
+    `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(val ?? 0))} $`;
 
   constructor() {
     const id = this.route.snapshot.params['id'];
@@ -100,9 +100,9 @@ export class PaymentRefundDetail {
         this.form.patchValue({
           order_code: data.orderRefund?.order?.order_code || '-',
           payment_method: data.payment?.payment_method?.name || '-',
-          original_amount: this.vnd(data.payment?.amount ?? 0),
+          original_amount: this.usd(data.payment?.amount ?? 0),
           payment_transaction_code: data.payment?.transaction_code || '-',
-          amount: this.vnd(data.amount),
+          amount: this.usd(data.amount),
           transaction_code: data.transaction_code || '',
           failure_reason: data.failure_reason || '',
         });

@@ -4,7 +4,7 @@
 
       <div class="thumb">
         <div class="on-sale">Sale</div>
-        <img [src]="product.image_url || 'images/item-img-1-1.jpg'" [alt]="product.name" style="width: 100%; object-fit: cover; aspect-ratio: 3/4" />
+        <img [src]="product.image_url || 'assets/images/noimage.png'" [alt]="product.name" onerror="this.onerror=null;this.src='assets/images/noimage.png'" style="width: 100%; object-fit: cover; aspect-ratio: 3/4" />
 
         <div class="overlay">
           <div class="position-center-center">
@@ -30,7 +30,7 @@
 
       <div class="item-name fr-grd text-center">
         <a [routerLink]="['/product-detail', product.id]" class="i-tittle">{{ product.name }}</a>
-        <span class="price">{{ product.price | number: '1.0-0' }} đ</span>
+        <span class="price">{{ product.price | number: '1.0-2' }} $</span>
         <a class="deta animated fadeInRight" [routerLink]="['/product-detail', product.id]">View Detail</a>
       </div>
 
@@ -44,13 +44,13 @@
 
       <div class="thumb">
         <div class="on-sale">Sale</div>
-        <img [src]="product.image_url || 'images/item-img-1-1.jpg'" [alt]="product.name" style="width: 100%; object-fit: cover; aspect-ratio: 3/4" />
+        <img [src]="product.image_url || 'assets/images/noimage.png'" [alt]="product.name" onerror="this.onerror=null;this.src='assets/images/noimage.png'" style="width: 100%; object-fit: cover; aspect-ratio: 3/4" />
       </div>
 
       <div class="cap-text">
         <div class="item-name">
           <a [routerLink]="['/product-detail', product.id]" class="i-tittle">{{ product.name }}</a>
-          <span class="price">{{ product.price | number: '1.0-0' }} đ</span>
+          <span class="price">{{ product.price | number: '1.0-2' }} $</span>
 
           <div class="stras">
             <span class="rating-stars">

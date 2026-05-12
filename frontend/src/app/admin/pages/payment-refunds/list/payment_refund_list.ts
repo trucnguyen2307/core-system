@@ -35,8 +35,8 @@ export class PaymentRefundList {
       }),
     );
 
-  readonly vnd = (val: number) =>
-    new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(val));
+  readonly usd = (val: number) =>
+    `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(val ?? 0))} $`;
 
   readonly statusConfig = [
     { value: RefundStatus.PENDING, label: 'Pending', class: 'text-amber-600' },
@@ -58,14 +58,14 @@ export class PaymentRefundList {
       label: 'Original Amount',
       type: 'text',
       align: 'center',
-      value: (row) => this.vnd(row.payment?.amount ?? 0),
+      value: (row) => this.usd(row.payment?.amount ?? 0),
     },
     {
       key: 'amount',
       label: 'Refund Amount',
       type: 'text',
       align: 'center',
-      value: (row) => this.vnd(row.amount),
+      value: (row) => this.usd(row.amount),
     },
     {
       key: 'status',

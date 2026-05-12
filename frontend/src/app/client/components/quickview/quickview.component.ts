@@ -159,7 +159,7 @@ export class QuickViewComponent implements OnInit, OnDestroy, OnChanges {
 
     const uniqueGallery = Array.from(new Set(gallery));
     this.galleryImages.set(uniqueGallery);
-    this.mainImage.set(uniqueGallery[0] || '/images/no-image.jpg');
+    this.mainImage.set(uniqueGallery[0] || 'assets/images/noimage.png');
   }
 
   private normalizeImageUrl(imageUrl: string): string {

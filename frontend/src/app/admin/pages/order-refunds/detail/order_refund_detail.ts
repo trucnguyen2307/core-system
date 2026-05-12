@@ -43,7 +43,7 @@ export class OrderRefundDetail {
     { key: 'order_item_id', label: 'Order Item ID', type: 'text', disabled: true },
     { key: 'quantity', label: 'Quantity', type: 'number', disabled: true },
     { key: 'type', label: 'Refund Type', type: 'text', disabled: true },
-    { key: 'refund_amount', label: 'Refund Amount (VND)', type: 'number', disabled: true },
+    { key: 'refund_amount', label: 'Refund Amount (USD)', type: 'number', disabled: true },
     { key: 'reason', label: 'Reason', type: 'textarea', disabled: true },
     { key: 'status', label: 'Current Status', type: 'text', disabled: true },
     { key: 'staff_code', label: 'Processed By', type: 'text', disabled: true },

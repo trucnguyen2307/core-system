@@ -31,8 +31,9 @@
         <div class="flex items-center gap-4 flex-1">
           @if (item.product.image_url) {
             <img
-              [src]="item.product.image_url"
+              [src]="item.product.image_url || 'assets/images/noimage.png'"
               class="h-16 w-16 rounded-xl border border-gray-200 object-cover shadow-sm"
+              onerror="this.onerror=null;this.src='assets/images/noimage.png'"
             />
           }
           <div class="min-w-0">
@@ -41,12 +42,10 @@
               {{ item.product.product_code }}
             </p>
             <div class="mt-2 flex items-center gap-4 text-xs text-gray-500">
-              <span
-                >Price:
-                <b class="text-gray-700">{{
-                  item.price | currency: 'VND' : 'symbol' : '1.0-0'
-                }}</b></span
-              >
+              <span>
+                Price:
+                <b class="text-gray-700">{{ item.price | number: '1.0-2' }} $</b>
+              </span>
               <span
                 >QTY: <b class="text-gray-700">{{ item.quantity }}</b></span
               >
