@@ -52,7 +52,7 @@ export class CategoriesController extends BaseController<
     if (file) {
       dto.image_url = file;
     }
-    console.log(dto);
+
     return await this.categoryService.createCategory(dto, 'categories');
   }
 

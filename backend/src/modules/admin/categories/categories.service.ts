@@ -27,18 +27,19 @@ export class CategoriesService extends BaseService<Category, number> {
     folder: string,
   ): Promise<Category> {
     let imagePath: string | undefined;
+    const { image_url, isActive, ...categoryData } =
+      dto as CreateCategoryDto & {
+        isActive?: unknown;
+      };
 
-    if (
-      dto.image_url &&
-      typeof dto.image_url === 'object' &&
-      'buffer' in dto.image_url
-    ) {
-      imagePath = await this.uploadImageService.upload(dto.image_url, folder);
+    if (image_url && typeof image_url === 'object' && 'buffer' in image_url) {
+      imagePath = await this.uploadImageService.upload(image_url, folder);
     }
 
     const entity: DeepPartial<Category> = {
-      ...dto,
+      ...categoryData,
       image_url: imagePath,
+      isActive: this.parseBoolean(isActive, true),
     };
 
     return this.categoryRepository.save(this.categoryRepository.create(entity));
@@ -54,25 +55,28 @@ export class CategoriesService extends BaseService<Category, number> {
 
     let newImagePath = existing.image_url;
     let oldImagePath = existing.image_url;
+    const { image_url, isActive, ...categoryData } =
+      dto as UpdateCategoryDto & {
+        isActive?: unknown;
+      };
 
-    if (
-      dto.image_url &&
-      typeof dto.image_url === 'object' &&
-      'buffer' in dto.image_url
-    ) {
-      newImagePath = await this.uploadImageService.upload(
-        dto.image_url,
-        folder,
-      );
+    if (image_url && typeof image_url === 'object' && 'buffer' in image_url) {
+      newImagePath = await this.uploadImageService.upload(image_url, folder);
     }
 
-    const saved = await this.categoryRepository.save({
+    const updateData: DeepPartial<Category> = {
       ...existing,
-      ...dto,
+      ...categoryData,
       image_url: newImagePath,
-    });
+    };
 
-    if (dto.image_url && oldImagePath && oldImagePath !== newImagePath) {
+    if (isActive !== undefined) {
+      updateData.isActive = this.parseBoolean(isActive, existing.isActive);
+    }
+
+    const saved = await this.categoryRepository.save(updateData);
+
+    if (image_url && oldImagePath && oldImagePath !== newImagePath) {
       this.uploadImageService.deleteFile(oldImagePath);
     }
 
@@ -113,5 +117,33 @@ export class CategoriesService extends BaseService<Category, number> {
       ...item,
       productCount: parseInt(item.productCount, 10) || 0,
     }));
+  }
+
+  private parseBoolean(value: unknown, defaultValue: boolean): boolean {
+    if (value === undefined || value === null || value === '') {
+      return defaultValue;
+    }
+
+    if (typeof value === 'boolean') {
+      return value;
+    }
+
+    if (typeof value === 'number') {
+      return value === 1;
+    }
+
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+
+      if (normalized === 'true' || normalized === '1') {
+        return true;
+      }
+
+      if (normalized === 'false' || normalized === '0') {
+        return false;
+      }
+    }
+
+    throw new BadRequestException('isActive must be a boolean value');
   }
 }

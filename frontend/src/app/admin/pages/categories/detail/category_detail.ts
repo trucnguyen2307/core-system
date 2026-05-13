@@ -125,7 +125,7 @@ export class Detail {
     this.router.navigate(['/admin/categories']);
   }
 
-onSubmit(payload: any) {
+  onSubmit(payload: any) {
     this.loading.set(true);
 
     const finalPayload: any = { ...payload };
@@ -149,6 +149,8 @@ onSubmit(payload: any) {
 
         if (value instanceof File) {
           formData.append(key, value);
+        } else if (typeof value === 'boolean') {
+          formData.append(key, value ? '1' : '0');
         } else {
           formData.append(key, String(value));
         }
