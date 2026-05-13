@@ -420,11 +420,17 @@
   background: #3b82f6;
   color: white;
 }
+.feedback-btn:disabled {
+  background: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+  opacity: 1;
+}
 .refund-btn {
   background: #f59e0b;
   color: white;
 }
-.btn:hover {
+.btn:not(:disabled):hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }

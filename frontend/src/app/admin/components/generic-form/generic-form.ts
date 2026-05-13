@@ -53,7 +53,8 @@ export class GenericFormComponent<TModel extends Record<string, any> = any> {
         fields.forEach((field) => {
           const ctrl = form.get(field.key as string);
           if (!ctrl) return;
-          const shouldDisable = isGlobalReadonly || field.disabled || field.readonly;
+          const shouldDisable =
+            isGlobalReadonly || field.hidden || field.disabled || field.readonly;
           if (shouldDisable && ctrl.enabled) ctrl.disable({ emitEvent: false });
           else if (!shouldDisable && ctrl.disabled) ctrl.enable({ emitEvent: false });
         });

@@ -10,6 +10,7 @@ import { RolesService } from '@admin/pages/roles/service/roles.service';
 import { Role } from '@admin/pages/roles/model/role.model';
 import Swal from 'sweetalert2';
 import { AccountType } from '../model/staff.dto';
+import { AuthService } from 'src/app/auth/auth.service';
 
 @Component({
   selector: 'app-staff-detail',
@@ -21,6 +22,7 @@ export class StaffDetail {
   private fb = inject(FormBuilder);
   private staffService = inject(StaffService);
   private rolesService = inject(RolesService);
+  private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
@@ -33,7 +35,7 @@ export class StaffDetail {
     staffCode: '',
     name: '',
     email: '',
-    type: '',
+    type: AccountType.STAFF,
     password: '',
     confirmPassword: '',
     currentPassword: '',
@@ -42,13 +44,7 @@ export class StaffDetail {
   };
 
   private get currentUserType(): string | null {
-    const data = localStorage.getItem('user_data');
-    if (!data) return null;
-    try {
-      return JSON.parse(data).type;
-    } catch {
-      return null;
-    }
+    return this.authService.currentUser()?.type?.toLowerCase() ?? null;
   }
 
   readonly fields = computed<GenericFormField<typeof this.formModelDefaults>[]>(() => {
@@ -136,12 +132,12 @@ export class StaffDetail {
     avatar: [''],
     name: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
-    type: [''],
+    type: [AccountType.STAFF],
     password: ['', [Validators.minLength(6)]],
     confirmPassword: [''],
     currentPassword: [''],
     role_id: [null as number | null, [Validators.required]],
-    status: [AccountStatus.PENDING],
+    status: [AccountStatus.ACTIVE],
   });
 
   constructor() {
@@ -164,7 +160,7 @@ export class StaffDetail {
           staffCode: staff.staffCode,
           name: staff.name ?? '',
           email: staff.email ?? '',
-          type: staff.type ?? '',
+          type: (staff.type as AccountType) ?? AccountType.STAFF,
           role_id: staff.role?.id ?? (staff as any).role_id ?? null,
           status: staff.status ?? AccountStatus.ACTIVE,
         });

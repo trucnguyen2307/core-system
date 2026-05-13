@@ -326,8 +326,24 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
   }
 
   toggleFeedback(itemId: number) {
+    const item = (this.order()?.order_items || []).find((orderItem: any) => orderItem.id === itemId);
+    if (item && !this.canFeedback(item)) {
+      toast.error('Feedback is only available after the item has been delivered');
+      return;
+    }
+
     this.activeFeedbackItemId.set(this.activeFeedbackItemId() === itemId ? null : itemId);
     this.activeRefundItemId.set(null);
+  }
+
+  canFeedback(item: any): boolean {
+    const orderStatus = String(this.order()?.status || '').toUpperCase();
+    const itemStatus = String(item?.status || '').toUpperCase();
+
+    return (
+      ['DELIVERED', 'COMPLETED'].includes(orderStatus) ||
+      ['DELIVERED', 'COMPLETE'].includes(itemStatus)
+    );
   }
 
   toggleSelectItem(itemId: number) {
@@ -455,6 +471,11 @@ export class OrderDetailComponent implements OnInit, OnDestroy {
 
   submitFeedback(item: any) {
     if (item.hasFeedback) return;
+
+    if (!this.canFeedback(item)) {
+      toast.error('Feedback is only available after the item has been delivered');
+      return;
+    }
 
     const productId = item.product_id || item.product?.id;
     if (!productId) {

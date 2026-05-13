@@ -1,6 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { BaseService } from 'src/common/base/base.service';
+import { OrderStatus } from 'src/common/enums/order-status.enum';
+import { OrderItemStatus } from 'src/common/enums/oder-item-status.enum';
 import { Feedback } from 'src/modules/admin/feedbacks/feedback.entity';
 import { OrderItem } from 'src/modules/admin/order-item/order-items.entity';
 import { Repository } from 'typeorm';
@@ -53,6 +55,18 @@ export class ClientFeedbackService extends BaseService<Feedback, number> {
       )
       .where('customerOrder.user_id = :userId', { userId })
       .andWhere('orderItem.product_id = :productId', { productId })
+      .andWhere('customerOrder.status IN (:...reviewableOrderStatuses)', {
+        reviewableOrderStatuses: [
+          OrderStatus.DELIVERED,
+          OrderStatus.COMPLETED,
+        ],
+      })
+      .andWhere('orderItem.status IN (:...reviewableItemStatuses)', {
+        reviewableItemStatuses: [
+          OrderItemStatus.DELIVERED,
+          OrderItemStatus.COMPLETE,
+        ],
+      })
       .andWhere('feedback.id IS NULL');
 
     if (orderItemId) {
@@ -68,7 +82,7 @@ export class ClientFeedbackService extends BaseService<Feedback, number> {
 
     if (!orderItem) {
       throw new BadRequestException(
-        'You need to buy this product before reviewing it',
+        'You can only review this product after it has been delivered',
       );
     }
 
