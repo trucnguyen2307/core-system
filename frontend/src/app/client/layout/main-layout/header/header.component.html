@@ -49,7 +49,9 @@
   <div class="container-full">
     <!-- Logo -->
     <div class="logo">
-      <a href="index.html"><img class="img-responsive" src="images/logo.svg" alt="" width="200px"/></a>
+      <a href="index.html"
+        ><img class="img-responsive" src="images/logo.svg" alt="" width="200px"
+      /></a>
     </div>
     <nav class="navbar ownmenu navbar-expand-lg">
       <button
@@ -85,17 +87,14 @@
         <ul class="navbar-right">
           <!-- WishList -->
           <li>
-            <a
-              href="javascript:void(0);"
-              title="Sản phẩm yêu thích"
-              (click)="isWishlistSidebarOpen = true"
-            >
+            <a href="javascript:void(0);" title="Wishlist" (click)="isWishlistSidebarOpen = true">
               <i class="lnr lnr-heart"></i>
               @if (wishlistCount() > 0) {
                 <span class="c-no">{{ wishlistCount() }}</span>
               }
             </a>
           </li>
+
           <li class="user-profile-container">
             <a *ngIf="!authService.currentUser()" [routerLink]="['/login']">
               <i class="lnr lnr-user"></i>
@@ -115,14 +114,15 @@
                   <strong>{{ user.fullName || user.name }}</strong>
                   <span>{{ user.email }}</span>
                 </div>
+
                 <ul class="user-actions">
                   <li style="padding: 10px 0px; cursor: pointer">
-                    <a (click)="goToProfile()"> <i class="lnr lnr-user"></i> Hồ sơ của tôi </a>
+                    <a (click)="goToProfile()"> <i class="lnr lnr-user"></i> My Profile </a>
                   </li>
 
                   <li style="padding: 10px 0px; cursor: pointer">
                     <a (click)="goToOrderHistory()">
-                      <i class="lnr lnr-layers"></i> Đơn hàng đã mua
+                      <i class="lnr lnr-layers"></i> Order History
                     </a>
                   </li>
 
@@ -130,13 +130,14 @@
 
                   <li style="padding: 10px 0px; cursor: pointer">
                     <a (click)="logout()" class="logout-link">
-                      <i class="lnr lnr-exit"></i> Đăng xuất
+                      <i class="lnr lnr-exit"></i> Logout
                     </a>
                   </li>
                 </ul>
               </div>
             </div>
           </li>
+
           <!-- USER BASKET -->
           <li>
             <a routerLink="/cart">
@@ -146,6 +147,7 @@
               }
             </a>
           </li>
+
           <!-- SEARCH BAR -->
           <li class="search-dropdown-wrapper">
             <a
@@ -174,7 +176,7 @@
               @if (searchQuery.trim().length > 0) {
                 <div class="autocomplete-results">
                   @if (isSearching()) {
-                    <div class="search-msg">Đang tìm kiếm...</div>
+                    <div class="search-msg">Searching...</div>
                   } @else if (suggestedProducts().length > 0) {
                     <ul class="suggestion-list">
                       @for (item of suggestedProducts(); track item.id) {
@@ -183,7 +185,10 @@
                             [src]="item.image_url || 'assets/images/noimage.png'"
                             alt=""
                             class="s-img"
-                            onerror="this.onerror=null;this.src='assets/images/noimage.png'"
+                            onerror="
+                              this.onerror = null;
+                              this.src = 'assets/images/noimage.png';
+                            "
                           />
                           <div class="s-info">
                             <span class="s-name">{{ item.name }}</span>
@@ -192,6 +197,7 @@
                         </li>
                       }
                     </ul>
+
                     @if (searchTotalPages() > 1) {
                       <div class="search-pagination">
                         <button
@@ -201,7 +207,9 @@
                         >
                           &lt;
                         </button>
+
                         <span>{{ searchPage() }} / {{ searchTotalPages() }}</span>
+
                         <button
                           type="button"
                           [disabled]="searchPage() === searchTotalPages()"
@@ -211,9 +219,10 @@
                         </button>
                       </div>
                     }
-                    <div class="view-all-btn" (click)="onSubmit()">Xem tất cả kết quả</div>
+
+                    <div class="view-all-btn" (click)="onSubmit()">View All Results</div>
                   } @else {
-                    <div class="search-msg">Không tìm thấy sản phẩm phù hợp.</div>
+                    <div class="search-msg">No matching products found.</div>
                   }
                 </div>
               }
@@ -223,6 +232,7 @@
       </div>
     </nav>
   </div>
+
   <div class="clearfix"></div>
 </header>
 
