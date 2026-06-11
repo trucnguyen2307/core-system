@@ -1,7 +1,7 @@
 export const environment = {
   production: true,
-  apiSocket: 'https://shopping-cart-vvmv.onrender.com',
-  apiUrl: 'https://shopping-cart-vvmv.onrender.com/api',
+  apiSocket: 'https://core-system-22c3.onrender.com',
+  apiUrl: 'https://core-system-22c3.onrender.com/api',
   apiVersion: 'v1',
   keys: {
     googleSiteKey: 'your-dev-google-key',
