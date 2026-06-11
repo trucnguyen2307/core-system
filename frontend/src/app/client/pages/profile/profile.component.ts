@@ -45,7 +45,7 @@ export class ProfileComponent implements OnInit {
 
   avatarUrl(avatar?: string | null): string {
     if (!avatar) return '';
-    return avatar.startsWith('http') ? avatar : `http://localhost:3000/${avatar}`;
+    return avatar.startsWith('http') ? avatar.replace(/https?:\/\/localhost:3000/, environment.apiSocket) : `${environment.apiSocket}/${avatar}`;
   }
 
   /** Process profile updates and password changes */

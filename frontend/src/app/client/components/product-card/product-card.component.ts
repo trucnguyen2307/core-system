@@ -5,6 +5,7 @@ import { Product } from '@admin/pages/products/model/product.model';
 import { CartService } from '@client/services/cart.service';
 import { WishlistService } from '@client/services/wishtlist.service';
 import { toast } from 'ngx-sonner';
+import { normalizeImageUrl } from '@core/utils/image-url.util';
 
 @Component({
   selector: 'app-product-card',
@@ -22,6 +23,10 @@ export class ProductCardComponent {
   private wishlistService = inject(WishlistService);
 
   isAddingToCart = signal(false);
+
+  getImageUrl(url: string | null | undefined): string {
+    return normalizeImageUrl(url);
+  }
 
   onQuickViewClick(event: Event) {
     event.preventDefault();
