@@ -13,12 +13,17 @@ import { isPlatformBrowser } from '@angular/common';
 })
 export class App implements OnInit {
   protected readonly title = signal('frontend');
+  protected isBrowser: boolean;
 
   private socketService = inject(SocketService);
   private platformId = inject(PLATFORM_ID);
 
+  constructor() {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
+
   ngOnInit() {
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!this.isBrowser) return;
 
     const userData =
       localStorage.getItem('client_user_data') || localStorage.getItem('admin_user_data');
