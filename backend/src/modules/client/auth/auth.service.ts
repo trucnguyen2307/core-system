@@ -56,12 +56,25 @@ export class AuthService {
     return value * map[unit];
   }
 
+  private get isProduction(): boolean {
+    return process.env.NODE_ENV === 'production';
+  }
+
   private getCookieOptions(maxAge: number) {
-    return { httpOnly: true, secure: false, sameSite: 'lax' as const, maxAge };
+    return {
+      httpOnly: true,
+      secure: this.isProduction,
+      sameSite: this.isProduction ? ('none' as const) : ('lax' as const),
+      maxAge,
+    };
   }
 
   private get clearCookieOptions() {
-    return { httpOnly: true, secure: false, sameSite: 'lax' as const };
+    return {
+      httpOnly: true,
+      secure: this.isProduction,
+      sameSite: this.isProduction ? ('none' as const) : ('lax' as const),
+    };
   }
 
   private buildPayload(user: User) {
@@ -358,7 +371,8 @@ export class AuthService {
     user.otpExpires = new Date(Date.now() + 15 * 60 * 1000);
     await this.userRepository.save(user);
 
-    const resetLink = `http://localhost:4200/reset-password?token=${token}&email=${encodeURIComponent(email)}`;
+    const frontendUrl = this.configService.get<string>('server.frontendUrl', 'http://localhost:4200').split(',')[0].trim();
+    const resetLink = `${frontendUrl}/reset-password?token=${token}&email=${encodeURIComponent(email)}`;
     await this.mailService.sendPasswordResetEmail(user.email, resetLink);
 
     return {

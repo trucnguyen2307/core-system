@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 export interface ContactPayload {
   fullname: string;
@@ -14,7 +15,7 @@ export interface ContactPayload {
   providedIn: 'root'
 })
 export class ContactService {
-  private readonly API_URL = 'http://localhost:3000/api/client/contact';
+  private readonly API_URL = `${environment.apiUrl}/client/contact`;
 
   constructor(private http: HttpClient) {}
 

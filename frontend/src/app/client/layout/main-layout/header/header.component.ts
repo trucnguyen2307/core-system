@@ -10,6 +10,7 @@ import { WishlistService } from '@client/services/wishtlist.service';
 import { AuthService } from '@/auth/auth.service';
 import { CartService } from '@client/services/cart.service';
 import { WishlistSidebarComponent } from '@client/components/wishlist-sidebar/wishlist-sidebar.component';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-header',
@@ -151,7 +152,7 @@ export class HeaderComponent implements OnInit {
 
   avatarUrl(avatar?: string | null): string {
     if (!avatar) return '';
-    return avatar.startsWith('http') ? avatar : `http://localhost:3000/${avatar}`;
+    return avatar.startsWith('http') ? avatar.replace(/https?:\/\/localhost:3000/, environment.apiSocket) : `${environment.apiSocket}/${avatar}`;
   }
 
   goToProfile() {

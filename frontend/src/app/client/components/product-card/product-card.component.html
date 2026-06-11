@@ -4,7 +4,7 @@
 
       <div class="thumb">
         <div class="on-sale">Sale</div>
-        <img [src]="product.image_url || 'assets/images/noimage.png'" [alt]="product.name" onerror="this.onerror=null;this.src='assets/images/noimage.png'" style="width: 100%; object-fit: cover; aspect-ratio: 3/4" />
+        <img [src]="getImageUrl(product.image_url)" [alt]="product.name" onerror="this.onerror=null;this.src='assets/images/noimage.png'" style="width: 100%; object-fit: cover; aspect-ratio: 3/4" />
 
         <div class="overlay">
           <div class="position-center-center">
@@ -44,7 +44,7 @@
 
       <div class="thumb">
         <div class="on-sale">Sale</div>
-        <img [src]="product.image_url || 'assets/images/noimage.png'" [alt]="product.name" onerror="this.onerror=null;this.src='assets/images/noimage.png'" style="width: 100%; object-fit: cover; aspect-ratio: 3/4" />
+        <img [src]="getImageUrl(product.image_url)" [alt]="product.name" onerror="this.onerror=null;this.src='assets/images/noimage.png'" style="width: 100%; object-fit: cover; aspect-ratio: 3/4" />
       </div>
 
       <div class="cap-text">

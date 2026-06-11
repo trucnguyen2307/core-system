@@ -50,12 +50,24 @@ export class AuthService {
     return value * map[unit];
   }
 
+  private get isProduction(): boolean {
+    return process.env.NODE_ENV === 'production';
+  }
+
   private getCookieOptions(maxAge: number) {
     return {
       httpOnly: true,
-      secure: false,
-      sameSite: 'lax' as const,
+      secure: this.isProduction,
+      sameSite: this.isProduction ? ('none' as const) : ('lax' as const),
       maxAge,
+    };
+  }
+
+  private get clearCookieOptions() {
+    return {
+      httpOnly: true,
+      secure: this.isProduction,
+      sameSite: this.isProduction ? ('none' as const) : ('lax' as const),
     };
   }
 
@@ -332,8 +344,8 @@ export class AuthService {
 
       return { message: 'Refresh successful' };
     } catch (error) {
-      res.clearCookie('accessToken');
-      res.clearCookie('refreshToken');
+      res.clearCookie('accessToken', this.clearCookieOptions);
+      res.clearCookie('refreshToken', this.clearCookieOptions);
 
       if (error instanceof UnauthorizedException) {
         throw error;
@@ -380,8 +392,8 @@ export class AuthService {
   // GET ME
   async getMe(req: Request, res: Response) {
     if (!req.user) {
-      res.clearCookie('accessToken');
-      res.clearCookie('refreshToken');
+      res.clearCookie('accessToken', this.clearCookieOptions);
+      res.clearCookie('refreshToken', this.clearCookieOptions);
       throw new UnauthorizedException('Session expired');
     }
 
