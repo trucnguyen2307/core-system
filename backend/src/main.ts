@@ -77,7 +77,7 @@ app.use(express.json());
     },
   });
 
-  await app.listen(serverConfig.port);
+  await app.listen(process.env.PORT || 3000, '0.0.0.0');
 
   console.log(
     `🚀 Swagger running at http://localhost:${serverConfig.port}/docs`,
