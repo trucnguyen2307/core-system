@@ -1,1 +1,4 @@
-<ngx-sonner-toaster position="top-center" [richColors]="true" /> <router-outlet></router-outlet>
+@if (isBrowser) {
+  <ngx-sonner-toaster position="top-center" [richColors]="true" />
+}
+<router-outlet></router-outlet>
