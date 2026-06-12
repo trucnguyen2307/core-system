@@ -10,6 +10,7 @@ import { Product } from '../products/entities/product.entity';
 import { User } from '../users/user.entity';
 import { Staff } from '../staffs/staffs.entity';
 import { BaseEntity } from 'src/common/base/base.entity';
+import { getBackendUrl } from 'src/common/helpers/base-url.helper';
 
 @Entity('feedbacks')
 export class Feedback extends BaseEntity {
@@ -26,7 +27,7 @@ export class Feedback extends BaseEntity {
   setImageUrls() {
     if (!Array.isArray(this.images)) return;
 
-    const baseUrl = 'http://localhost:3000';
+    const baseUrl = getBackendUrl();
 
     this.images = this.images.map((image) => {
       if (!image || image.startsWith('http') || image.startsWith('data:')) {

@@ -19,6 +19,7 @@ import { AccountType } from 'src/common/enums/account-type.enum';
 import { Delivery } from '../deliveries/deliveries.entity';
 import { OrderRefund } from '../order-refunds/order-refund.entity';
 import { Feedback } from '../feedbacks/feedback.entity';
+import { getBackendUrl } from 'src/common/helpers/base-url.helper';
 
 @Entity('staffs')
 export class Staff {
@@ -55,7 +56,7 @@ export class Staff {
 
   @AfterLoad()
   updateAvatarUrl() {
-    const baseUrl = 'http://localhost:3000';
+    const baseUrl = getBackendUrl();
     if (this.avatar && !this.avatar.startsWith('http')) {
       this.avatar = `${baseUrl}/${this.avatar}`;
     }

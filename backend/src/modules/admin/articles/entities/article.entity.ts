@@ -1,6 +1,7 @@
 import { BaseEntity } from 'src/common/base/base.entity';
 import { ArticleType } from 'src/common/enums/article-type.enum';
 import { Entity, Column, AfterLoad } from 'typeorm';
+import { getBackendUrl } from 'src/common/helpers/base-url.helper';
 
 @Entity('articles')
 export class Article extends BaseEntity {
@@ -21,7 +22,7 @@ export class Article extends BaseEntity {
 
   @AfterLoad()
   updateImage() {
-    const baseUrl = 'http://localhost:3000';
+    const baseUrl = getBackendUrl();
     if (!this.image) {
       this.image = `${baseUrl}/assets/images/noimage.png`;
       return;

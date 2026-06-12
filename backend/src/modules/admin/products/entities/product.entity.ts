@@ -8,6 +8,7 @@ import {
   AfterLoad,
 } from 'typeorm';
 import { Category } from 'src/modules/admin/categories/entities/category.entity';
+import { getBackendUrl } from 'src/common/helpers/base-url.helper';
 import { OrderItem } from '../../order-item/order-items.entity';
 import { BaseEntity } from 'src/common/base/base.entity';
 import { CartItem } from 'src/modules/client/cart-item/cart-item.entity';
@@ -27,7 +28,7 @@ export class Product extends BaseEntity {
 
   @AfterLoad()
   updateImageUrl() {
-    const baseUrl = 'http://localhost:3000';
+    const baseUrl = getBackendUrl();
     if (!this.image_url) {
       this.image_url = `${baseUrl}/assets/images/noimage.png`;
       return;
