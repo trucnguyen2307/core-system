@@ -28,12 +28,6 @@
               }
             ],
             "styles": ["src/styles.css"],
-            "server": "src/main.server.ts",
-            "outputMode": "server",
-            "security": {},
-            "ssr": {
-              "entry": "src/server.ts"
-            },
             "allowedCommonJsDependencies": [
               "debug",
               "xmlhttprequest-ssl"
