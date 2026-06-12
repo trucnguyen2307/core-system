@@ -7,6 +7,7 @@ import { Repository } from 'typeorm';
 import { ProductImage } from '../product-images/entities/product-image.entity';
 import { Product } from '../products/entities/product.entity';
 import { LibraryImage } from './library.types';
+import { getBackendUrl } from 'src/common/helpers/base-url.helper';
 
 @Injectable()
 export class LibraryService {
@@ -208,8 +209,7 @@ export class LibraryService {
         `/${pathWithoutLeadingSlash}`,
         pathWithoutUploads,
         `/${pathWithoutUploads}`,
-        `http://localhost:3000/${pathWithoutLeadingSlash}`,
-        `https://localhost:3000/${pathWithoutLeadingSlash}`,
+        `${getBackendUrl()}/${pathWithoutLeadingSlash}`,
       ]),
     );
   }

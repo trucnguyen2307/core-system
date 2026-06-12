@@ -1,4 +1,5 @@
 import { BaseEntity } from 'src/common/base/base.entity';
+import { getBackendUrl } from 'src/common/helpers/base-url.helper';
 import { AfterLoad, Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { OrderItem } from '../order-item/order-items.entity';
 import { Order } from '../orders/orders.entity';
@@ -63,7 +64,7 @@ export class OrderRefund extends BaseEntity {
 
   @AfterLoad()
   updateImageUrl() {
-    const baseUrl = 'http://localhost:3000';
+    const baseUrl = getBackendUrl();
     if (!this.evidence_image) {
       this.evidence_image = `${baseUrl}/assets/images/noimage.png`;
       return;

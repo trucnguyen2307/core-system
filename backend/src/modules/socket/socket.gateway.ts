@@ -19,7 +19,16 @@ import * as cookie from 'cookie';
 @UseGuards(WsJwtGuard)
 @WebSocketGateway({
   cors: {
-    origin: ['http://localhost:4200', 'http://localhost:3000'],
+    origin: (origin: string, callback: (err: Error | null, allow?: boolean) => void) => {
+      const allowed = (process.env.FRONTEND_URL ?? 'http://localhost:4200')
+        .split(',')
+        .map((u) => u.trim());
+      if (!origin || allowed.includes(origin) || origin.includes('localhost')) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS policy'));
+      }
+    },
     credentials: true,
   },
   transports: ['websocket'],

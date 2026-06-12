@@ -1,6 +1,7 @@
 import { AfterLoad, Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from 'src/common/base/base.entity';
 import { Product } from '../../products/entities/product.entity';
+import { getBackendUrl } from 'src/common/helpers/base-url.helper';
 
 @Entity('product_images')
 export class ProductImage extends BaseEntity {
@@ -12,7 +13,7 @@ export class ProductImage extends BaseEntity {
 
   @AfterLoad()
   updateImageUrl() {
-    const baseUrl = 'http://localhost:3000';
+    const baseUrl = getBackendUrl();
     if (this.image_url && !this.image_url.startsWith('http')) {
       this.image_url = `${baseUrl}/${this.image_url}`;
     }

@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { Product } from '../../products/entities/product.entity';
 import { BaseEntity } from 'src/common/base/base.entity';
+import { getBackendUrl } from 'src/common/helpers/base-url.helper';
 @Entity('categories')
 export class Category extends BaseEntity {
   @Column({ type: 'char', length: 2, unique: true })
@@ -20,7 +21,7 @@ export class Category extends BaseEntity {
 
   @AfterLoad()
   updateImageUrl() {
-    const baseUrl = 'http://localhost:3000';
+    const baseUrl = getBackendUrl();
 
     if (!this.image_url) {
       this.image_url = `${baseUrl}/assets/images/noimage.png`;

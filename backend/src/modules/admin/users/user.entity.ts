@@ -15,6 +15,7 @@ import { UserRefreshToken } from '../refresh-token/user_refresh-token.entity';
 import { Order } from '../orders/orders.entity';
 import { on } from 'events';
 import { Cart } from 'src/modules/client/cart/cart.entity';
+import { getBackendUrl } from 'src/common/helpers/base-url.helper';
 
 @Entity('users')
 export class User {
@@ -32,7 +33,7 @@ export class User {
 
   @AfterLoad()
   updateImageUrl() {
-    const baseUrl = 'http://localhost:3000';
+    const baseUrl = getBackendUrl();
     if (!this.avatar) {
       this.avatar = `${baseUrl}/assets/images/noimage.png`;
       return;
