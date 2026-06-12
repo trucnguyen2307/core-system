@@ -57,7 +57,7 @@ export class AuthService {
   }
 
   private get isProduction(): boolean {
-    return process.env.NODE_ENV === 'production';
+    return (process.env.BACKEND_URL ?? 'http://localhost:3000').startsWith('https://');
   }
 
   private getCookieOptions(maxAge: number) {
